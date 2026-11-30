@@ -1026,7 +1026,7 @@ $('flb').onclick=async()=>{
   try{const d=await showDirectoryPicker({mode:'readwrite',id:'btcpon'});await FL.use(d,true);alog('자동 저장 폴더 연결 — 거래(trades_*.csv)·신호(signals_*.csv)·로그(log_*.txt)를 이어 쓰기합니다','up')}catch(e){}
 };
 FL.init();
-if(PROF){const b=document.createElement('div');b.textContent='프로필 '+PROF;b.style.cssText='position:fixed;right:6px;bottom:118px;font-size:11px;padding:2px 8px;border-radius:8px;background:#f0b90b;color:#000;z-index:9999;opacity:.85;pointer-events:none';document.body.appendChild(b)}
+if(PROF){const b=document.createElement('span');b.textContent='프로필 '+PROF;b.style.cssText='font-size:11px;padding:2px 8px;border-radius:8px;background:#f0b90b;color:#000;font-weight:600;white-space:nowrap';const a=document.getElementById('pst');if(a&&a.parentNode)a.parentNode.insertBefore(b,a.nextSibling);else document.body.appendChild(b)}
 $('alclr').onclick=()=>{alogs=[];LS.set('alog',alogs);renderAlog()};
 renderAlog();paintSimp();$('sm').addEventListener('change',paintZn);
 $('pos').addEventListener('click',e=>{if(e.target&&e.target.id==='syncx')syncLive()});
