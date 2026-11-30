@@ -184,6 +184,7 @@ let acct=LS.get('acct',{bal:10000,pos:null,hist:[]}),slog=LS.get('slog',[]);
 if(!acct||typeof acct!=='object')acct={bal:10000,pos:null,hist:[]};
 if(!Array.isArray(acct.hist))acct.hist=[];
 if(!Array.isArray(slog))slog=[];
+try{const o=LS.get('ord',null);if(o&&typeof o==='object')['sl','tp','lev','mg'].forEach(k=>{const e=document.getElementById(k);if(e&&o[k]!=null&&o[k]!=='')e.value=o[k]})}catch(e){} // pon22: 손절/익절/레버리지/증거금 새로고침 후에도 유지
 if(!['spot','linear'].includes(cfg.mk))cfg.mk='linear';
 let FEE=0.00055;const TFS=['1m','5m','15m','1h','4h','1d'];
 let data=[],price=0,open24=0,ws=null,lastAlert=0,timer=null,loadId=0,actx=null;
@@ -197,7 +198,7 @@ const tradePaused=()=>cfg.auto&&cfg.alock&&cfg.atf&&cfg.tf!==cfg.atf;
 const TL=t=>{const d=KD(t);return`${String(d.getUTCFullYear()).slice(2)}-${KP(d.getUTCMonth()+1)}-${KP(d.getUTCDate())} ${KP(d.getUTCHours())}:${KP(d.getUTCMinutes())} KST`};
 const TK=(t,ty)=>{const d=KD(t);return ty===0?String(d.getUTCFullYear()):ty===1?`${d.getUTCFullYear()}-${KP(d.getUTCMonth()+1)}`:ty===2?`${KP(d.getUTCMonth()+1)}/${KP(d.getUTCDate())}`:`${KP(d.getUTCHours())}:${KP(d.getUTCMinutes())}`};
 let noSave=false;
-const save=()=>{if(noSave)return;LS.set('cfg',cfg);LS.set('acct',acct);LS.set('slog',slog.slice(0,5000))};
+const save=()=>{if(noSave)return;LS.set('cfg',cfg);LS.set('acct',acct);LS.set('slog',slog.slice(0,5000));try{const o={};['sl','tp','lev','mg'].forEach(k=>{const e=document.getElementById(k);if(e)o[k]=e.value});LS.set('ord',o)}catch(e){}};
 addEventListener('pagehide',()=>save());document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 let lastToastMsg='';
 
@@ -1005,12 +1006,12 @@ $('ix').onclick=()=>{
   toast('즉시 진입 ON');
 };
 $('p4').onclick=()=>{
-  Object.assign(cfg,{pure:true,sm:'zone',tl:'K',mb:3,xm:0,pr:14,ps:14,pk:3,pd:3,os:25,ob:75,msc:0,t50:false,t200:false,rf:false,arbx:false,arbm:'trade',rsz:false,arb:false,ib:false,pb:true,pbf:25,pbw:2});
+  Object.assign(cfg,{pure:true,sm:'any',tl:'K',mb:3,xm:10,pr:14,ps:14,pk:3,pd:3,os:25,ob:75,msc:0,t50:false,t200:false,rf:false,arbx:false,arbm:'trade',rsz:false,arb:false,ib:false,pb:true,pbf:25,pbw:2});
   if(acct.pos&&(acct.pos.tp||acct.pos.sl)){acct.pos.tp=null;acct.pos.sl=null;save();drawLines();renderPos();alog('열려 있던 포지션의 손절/익절도 해제했습니다','mut')}
   $('sl').value=0;$('tp').value=0;$('lev').value=2;$('lev').dispatchEvent(new Event('change'));$('ib').checked=false;$('pb').checked=true;
   syncUI();save();paintSimp();updMode();
   if(cfg.tf!=='4h'){[...$('tfs').children].find(b=>b.textContent==='4h').click()}else compute(false);
-  alog('4시간 눌림 권장 ON — 4시간봉, 구간 꺾임 신호, 신호 확정 후 신호 봉 저점(숏은 고점)~종가 폭의 25%만큼 되돌아오면 진입(2봉 안에), 반대 신호에 청산 후 반전, 레버리지 2배, 손절/익절 없음. 과거 6.7년 기준 수수료 후 +였으나 지정가 체결을 낙관적으로 가정했으므로 모의로 먼저 확인','up');
+  alog('4시간 눌림 권장 ON — 4시간봉, 꺾임 신호(전 구간), 반대 신호의 반전 폭이 10 이상일 때만 청산 후 반전, 신호 확정 후 신호 봉 저점(숏은 고점)~종가 폭의 25%만큼 되돌아오면 진입(2봉 안에), 레버리지 2배, 손절/익절 없음. 6.7년 백테스트에서 2023 이전·2024·2025 이후 세 기간 모두 신호당 +0.28~+0.40%였으나 거래 수가 기간당 100~300건이고 설정을 결과를 보고 골랐으며 지정가 체결을 낙관적으로 가정했으므로 모의로 먼저 확인','up');
   toast('4시간 눌림 권장 ON');
 };
 $('zn').onclick=()=>{
@@ -1025,7 +1026,7 @@ $('flb').onclick=async()=>{
   try{const d=await showDirectoryPicker({mode:'readwrite',id:'btcpon'});await FL.use(d,true);alog('자동 저장 폴더 연결 — 거래(trades_*.csv)·신호(signals_*.csv)·로그(log_*.txt)를 이어 쓰기합니다','up')}catch(e){}
 };
 FL.init();
-if(PROF){const b=document.createElement('div');b.textContent='프로필 '+PROF;b.style.cssText='position:fixed;right:6px;bottom:64px;font-size:11px;padding:2px 8px;border-radius:8px;background:#f0b90b;color:#000;z-index:9999;opacity:.85;pointer-events:none';document.body.appendChild(b)}
+if(PROF){const b=document.createElement('div');b.textContent='프로필 '+PROF;b.style.cssText='position:fixed;right:6px;bottom:118px;font-size:11px;padding:2px 8px;border-radius:8px;background:#f0b90b;color:#000;z-index:9999;opacity:.85;pointer-events:none';document.body.appendChild(b)}
 $('alclr').onclick=()=>{alogs=[];LS.set('alog',alogs);renderAlog()};
 renderAlog();paintSimp();$('sm').addEventListener('change',paintZn);
 $('pos').addEventListener('click',e=>{if(e.target&&e.target.id==='syncx')syncLive()});
@@ -1053,6 +1054,7 @@ $('sm').onchange=()=>{cfg.sm=$('sm').value;save();compute(false)};
 $('tl').onchange=()=>{cfg.tl=$('tl').value;save();compute(false)};
 $('preset').onclick=applyPreset;$('preset4h').onclick=applyPreset4h;
 ['sl','tp'].forEach(k=>$(k).addEventListener('change',()=>{if(cfg.btsl)compute(false)}));
+['sl','tp','lev','mg'].forEach(k=>$(k).addEventListener('change',()=>save()));
 setInterval(()=>{if(data.length)loadHtf()},60000);
 /* ---------- 휴대폰: 탭 · 빠른 주문 · 백그라운드 복귀 ---------- */
 function setTab(t){
