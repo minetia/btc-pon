@@ -109,6 +109,7 @@ h3{margin:0 0 6px;font-size:13px}
     
    </div>
    <div class="bar"><button id="bkp">백업(JSON) 내보내기</button><label class="btn" style="cursor:pointer;padding:5px 10px">백업 복원<input id="bkpf" type="file" accept=".json,application/json" hidden></label><span class="mut">포지션·이력·설정 전체 (API 키는 포함되지 않음)</span></div>
+   <div class="bar" style="margin-top:6px"><button id="flb">자동 저장 폴더 연결</button><span id="fls" class="mut"></span></div>
    <div class="mut">신호는 봉이 마감된 뒤에만 확정되어 표시·알림됩니다(리페인팅 없음). 롱: 과매도권에서 K가 D 상향교차 + K 상승 / 숏: 과매수권에서 K가 D 하향교차 + K 하락.</div>
   </div>
   <div class="box" data-t="a"><h3>신호 로그</h3><div class="sc"><table id="slog"></table></div></div>
@@ -154,22 +155,25 @@ h3{margin:0 0 6px;font-size:13px}
 <script>
 const $=id=>document.getElementById(id);
 // 다층 저장소: localStorage(주) + window.name(탭 단위 보조). 저장 실패를 숨기지 않고, 더 최신인 쪽으로 복구
+const PROF=(new URLSearchParams(location.search).get('p')||'').replace(/[^0-9A-Za-z_\-가-힣]/g,'').slice(0,20);
+const KEY=k=>PROF?PROF+'__'+k:k;
+if(PROF)document.title+=' · '+PROF;
 const LS=(()=>{
   let okL=true;try{localStorage.setItem('__p','1');localStorage.removeItem('__p')}catch(e){okL=false}
   let nm={ts:{},data:{}};try{if(typeof window.name==='string'&&window.name.startsWith('BTCTERM:'))nm=JSON.parse(window.name.slice(8))}catch(e){}
   nm.ts=nm.ts||{};nm.data=nm.data||{};
-  let ts={};if(okL){try{ts=JSON.parse(localStorage.getItem('__ts')||'{}')}catch(e){}}
+  let ts={};if(okL){try{ts=JSON.parse(localStorage.getItem(KEY('__ts'))||'{}')}catch(e){}}
   const api={mode:okL?'local':'tab',restored:[],
     get(k,d){
       let lv,has=false;
-      if(okL){try{const r=localStorage.getItem(k);if(r!=null){lv=JSON.parse(r);has=true}}catch(e){}}
+      if(okL){try{const r=localStorage.getItem(KEY(k));if(r!=null){lv=JSON.parse(r);has=true}}catch(e){}}
       const tl=ts[k]||0,tn=nm.ts[k]||0;
       if(k in nm.data&&(!has||tn>tl)){if(okL)api.restored.push(k);ts[k]=tn;return nm.data[k]}
       return has?lv:d;
     },
     set(k,v){
       const now=Date.now();ts[k]=now;nm.ts[k]=now;nm.data[k]=v;
-      if(okL){try{localStorage.setItem(k,JSON.stringify(v));localStorage.setItem('__ts',JSON.stringify(ts))}catch(e){api.mode='tab'}}
+      if(okL){try{localStorage.setItem(KEY(k),JSON.stringify(v));localStorage.setItem(KEY('__ts'),JSON.stringify(ts))}catch(e){api.mode='tab'}}
       try{window.name='BTCTERM:'+JSON.stringify(nm)}catch(e){}
     }};
   return api;
@@ -193,11 +197,61 @@ const tradePaused=()=>cfg.auto&&cfg.alock&&cfg.atf&&cfg.tf!==cfg.atf;
 const TL=t=>{const d=KD(t);return`${String(d.getUTCFullYear()).slice(2)}-${KP(d.getUTCMonth()+1)}-${KP(d.getUTCDate())} ${KP(d.getUTCHours())}:${KP(d.getUTCMinutes())} KST`};
 const TK=(t,ty)=>{const d=KD(t);return ty===0?String(d.getUTCFullYear()):ty===1?`${d.getUTCFullYear()}-${KP(d.getUTCMonth()+1)}`:ty===2?`${KP(d.getUTCMonth()+1)}/${KP(d.getUTCDate())}`:`${KP(d.getUTCHours())}:${KP(d.getUTCMinutes())}`};
 let noSave=false;
-const save=()=>{if(noSave)return;LS.set('cfg',cfg);LS.set('acct',acct);LS.set('slog',slog.slice(0,200))};
+const save=()=>{if(noSave)return;LS.set('cfg',cfg);LS.set('acct',acct);LS.set('slog',slog.slice(0,5000))};
 addEventListener('pagehide',()=>save());document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 let lastToastMsg='';
+
+/* ---------- 폴더 자동 저장 (File System Access, PC Edge/Chrome) ---------- */
+const FL=(()=>{
+  const sup=typeof window.showDirectoryPicker==='function';
+  let dir=null,perm=false,q=[],busy=false,msg='';
+  const CQ=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const H1='진입시각(KST),청산시각(KST),방향,진입가,청산가,증거금,레버리지,수수료,순손익,사유,자동';
+  const H2='확정시각(KST),봉시작(KST),TF,방향,신호가,점수,꺾임폭,심판차단,감지시각(KST),감지시 현재가';
+  const nmf=b=>b.replace('{p}',PROF||'main');
+  const tradeRow=h=>[h.t?TS(h.t):'',h.xt?TS(h.xt):'',h.side>0?'롱':'숏',h.ep,h.xp,h.m,h.lev,(+h.fee||0).toFixed(2),(+h.pnl||0).toFixed(2),h.why||'',h.auto?'Y':'N'].map(CQ).join(',');
+  const sigRow=x=>{const sp=TFSEC[x.tf]||0;return [TS(x.t+sp),TS(x.t),x.tf,x.side>0?'롱':'숏',x.px,x.sc==null?'':x.sc,x.mg==null?'':(+x.mg).toFixed(1),x.why||'',x.at?TS(Math.floor(x.at/1000)):'',x.live||''].map(CQ).join(',')};
+  const idb=(mode,val)=>new Promise(res=>{try{const r=indexedDB.open('btcpon-fl',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>{try{const s=r.result.transaction('h',mode==='get'?'readonly':'readwrite').objectStore('h'),k='dir_'+(PROF||'main'),x=mode==='get'?s.get(k):s.put(val,k);x.onsuccess=()=>res(x.result);x.onerror=()=>res(null)}catch(e){res(null)}};r.onerror=()=>res(null)}catch(e){res(null)}});
+  const paint=m=>{if(m!=null)msg=m;const b=document.getElementById('flb'),s=document.getElementById('fls');if(!b||!s)return;
+    if(!sup){b.disabled=true;s.textContent='이 브라우저는 폴더 저장을 지원하지 않습니다 (PC의 Edge/Chrome에서 사용). 폰에서는 백업(JSON)을 쓰세요.';return}
+    b.textContent=!dir?'자동 저장 폴더 연결':perm?'저장 폴더 변경':'저장 폴더 다시 허용 (누르기)';
+    s.textContent=msg||(!dir?'폴더를 고르면 거래·신호·로그가 CSV/텍스트 파일로 자동 저장됩니다':perm?'폴더 자동 저장 중':'브라우저를 다시 열면 한 번 눌러 허용해야 저장이 이어집니다')};
+  const push=(f,l)=>{q.push([f,l]);if(q.length>3000)q.splice(0,q.length-3000);flush()};
+  async function flush(){
+    if(busy||!dir||!perm||!q.length)return;busy=true;
+    try{
+      const items=q.splice(0,q.length),by={};items.forEach(([f,l])=>(by[f]=by[f]||[]).push(l));
+      for(const f in by){
+        const fh=await dir.getFileHandle(f,{create:true}),file=await fh.getFile();
+        let t='';if(file.size===0){if(f.startsWith('trades_'))t='﻿'+H1+'\n';else if(f.startsWith('signals_'))t='﻿'+H2+'\n'}
+        t+=by[f].join('\n')+'\n';
+        const w=await fh.createWritable({keepExistingData:true});await w.seek(file.size);await w.write(t);await w.close();
+      }
+      paint('폴더 자동 저장 중 · 마지막 '+new Date().toLocaleTimeString('ko-KR'));
+    }catch(e){perm=false;paint('폴더 저장 실패: '+(e&&e.message||e)+' — 다시 허용해 주세요')}
+    busy=false;if(q.length&&perm)flush();
+  }
+  async function check(){if(!dir)return false;try{perm=(await dir.queryPermission({mode:'readwrite'}))==='granted'}catch(e){perm=false}return perm}
+  async function seed(){
+    for(const [f,rows,fn] of [[nmf('trades_{p}.csv'),acct.hist.slice().reverse(),tradeRow],[nmf('signals_{p}.csv'),slog.slice().reverse(),sigRow]]){
+      const fh=await dir.getFileHandle(f,{create:true}),file=await fh.getFile();
+      if(file.size===0)rows.forEach(r=>q.push([f,fn(r)]));
+    }
+  }
+  const api={sup,
+    get dir(){return dir},get perm(){return perm},
+    paint,flush,
+    async use(d,doSeed){dir=d;await check();if(doSeed&&perm)await seed();await idb('put',d);paint(perm?'폴더 연결됨':'');flush()},
+    async regrant(){try{perm=(await dir.requestPermission({mode:'readwrite'}))==='granted'}catch(e){perm=false}paint();flush()},
+    async init(){if(!sup)return paint();const d=await idb('get');if(d){dir=d;await check()}paint()},
+    log(a){push(nmf('log_{p}.txt'),TS(a.t)+' '+String(a.m).replace(/\s*\n\s*/g,' '))},
+    sig(x){if(x)push(nmf('signals_{p}.csv'),sigRow(x))},
+    trade(h){if(h)push(nmf('trades_{p}.csv'),tradeRow(h))},
+    _q:()=>q.length};
+  return api;
+})();
 let alogs=LS.get('alog',[]);if(!Array.isArray(alogs))alogs=[];
-function alog(m,cls){alogs.unshift({t:Math.floor(NOW()/1000),m,cls:cls||''});alogs=alogs.slice(0,60);LS.set('alog',alogs);renderAlog()}
+function alog(m,cls){alogs.unshift({t:Math.floor(NOW()/1000),m,cls:cls||''});FL.log(alogs[0]);alogs=alogs.slice(0,1000);LS.set('alog',alogs);renderAlog()}
 function renderAlog(){const e=document.getElementById('alog');if(!e)return;e.innerHTML=alogs.length?alogs.slice(0,25).map(a=>`<div style="padding:3px 0;border-bottom:1px solid var(--bd)"><span class="mut">${TS(a.t)}</span> <span class="${a.cls}">${a.m}</span></div>`).join(''):'<div class="mut">자동매매 판단 기록이 없습니다. 신호가 나오면 진입/건너뜀 사유가 여기에 남습니다.</div>'}
 function toast(m){lastToastMsg=m;const e=document.createElement('div');e.className='t';e.textContent=m;$('toast').appendChild(e);while($('toast').children.length>3)$('toast').firstChild.remove();setTimeout(()=>e.remove(),6000)}
 function status(m,err){const e=$('st');e.textContent=m;e.className=err?'err':'mut'}
@@ -410,7 +464,7 @@ function compute(first){
     const items=(paused?[]:newS.map(q=>({...q,why:null})).concat(newB.map(q=>({...q,why:q.why,sc:null})))).sort((p,q)=>p.i-q.i).filter(q=>!slog.some(y=>y.t===data[q.i].time&&y.side===q.side&&y.tf===cfg.tf&&!!y.why===!!q.why)); // 이미 처리한 신호는 다시 기록·매매하지 않음
     for(let k=0;k<items.length;k++){
       const s=items[k],last=k===items.length-1,d=data[s.i],sd=s.side>0?'롱':'숏',cl=s.side>0?'up':'dn',bl=!!s.why;
-      slog.unshift({t:d.time,side:s.side,px:d.close,tf:cfg.tf,sc:s.sc,mg:s.mg<900?s.mg:null,why:s.why||null,at:NOW(),live:price});slog=slog.slice(0,200);save();renderLog();
+      slog.unshift({t:d.time,side:s.side,px:d.close,tf:cfg.tf,sc:s.sc,mg:s.mg<900?s.mg:null,why:s.why||null,at:NOW(),live:price});slog=slog.slice(0,5000);FL.sig(slog[0]);save();renderLog();
       const msg=bl?`${sd} 신호 ✕차단 · ${cfg.tf} · ${fmt(d.close,1)} · ${s.why} (${BR(s.i)})`:`${sd} 신호 확정 · ${cfg.tf} · ${fmt(d.close,1)} · 점수 ${s.sc}${GR(s.sc)} (${BR(s.i)})`;
       toast(msg);if(!bl||cfg.arbm==='trade')beep();
       if(!bl&&'Notification' in window&&Notification.permission==='granted')new Notification('BTC '+sd+' 신호',{body:msg});
@@ -762,7 +816,7 @@ async function closePos(reason,px,xtime){
   const pnl=p.side*(px-p.ep)*p.qty,fee=p.qty*px*FEE;
   acct.bal+=pnl-fee;
   acct.hist.unshift({t:p.t,xt:xtime||Math.floor(NOW()/1000),side:p.side,ep:p.ep,xp:px,m:p.m,lev:p.lev,pnl:pnl-fee-p.fee,fee:fee+p.fee,why:(p.live?'[LIVE] ':'')+reason,auto:p.auto});
-  acct.hist=acct.hist.slice(0,200);acct.pos=null;if(acct.bal<0)acct.bal=0;
+  acct.hist=acct.hist.slice(0,5000);FL.trade(acct.hist[0]);acct.pos=null;if(acct.bal<0)acct.bal=0;
   save();drawLines();renderAll();toast(`청산(${reason}) ${fmt(pnl-fee-p.fee)} USDT${p.live?' (추정)':''}`);if(reason==='수동')alog(`수동 청산 ${fmt(px,1)} · 순손익 ${fmt(pnl-fee-p.fee)} USDT`,'mut');dayCheck();
 }
 async function pbSet(s,d){
@@ -966,6 +1020,12 @@ $('zn').onclick=()=>{
   alog('구간 신호만 ON — 과매도(K·D 25 아래)에서 올라서는 롱, 과매수(75 위)에서 내려서는 숏 꺾임만 신호로 사용. 바닥 숏/천장 롱은 나오지 않음. 익절/손절·레버리지 설정은 그대로','up');
   toast('구간 신호만 ON');
 };
+$('flb').onclick=async()=>{
+  if(FL.dir&&!FL.perm){await FL.regrant();return}
+  try{const d=await showDirectoryPicker({mode:'readwrite',id:'btcpon'});await FL.use(d,true);alog('자동 저장 폴더 연결 — 거래(trades_*.csv)·신호(signals_*.csv)·로그(log_*.txt)를 이어 쓰기합니다','up')}catch(e){}
+};
+FL.init();
+if(PROF){const b=document.createElement('div');b.textContent='프로필 '+PROF;b.style.cssText='position:fixed;right:6px;bottom:64px;font-size:11px;padding:2px 8px;border-radius:8px;background:#f0b90b;color:#000;z-index:9999;opacity:.85;pointer-events:none';document.body.appendChild(b)}
 $('alclr').onclick=()=>{alogs=[];LS.set('alog',alogs);renderAlog()};
 renderAlog();paintSimp();$('sm').addEventListener('change',paintZn);
 $('pos').addEventListener('click',e=>{if(e.target&&e.target.id==='syncx')syncLive()});
