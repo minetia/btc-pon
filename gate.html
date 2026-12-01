@@ -109,7 +109,7 @@ code{font-size:13px;word-break:break-all}
     if(r.ok){
       var html=await r.text();
       document.open();document.write(html);document.close();
-      if(isAdmin){var al=document.createElement('a');al.href=location.pathname;al.textContent='관리자 페이지';al.setAttribute('style','position:fixed;right:12px;bottom:12px;z-index:2147483647;background:#171b22;color:#e6e9ee;border:1px solid #4c9aff;border-radius:999px;padding:8px 14px;font:600 13px/1 sans-serif;text-decoration:none;opacity:.9');document.body.appendChild(al)}
+      if(isAdmin){var put=function(){if(document.getElementById('btc-admin-link')||!document.documentElement)return;var al=document.createElement('a');al.id='btc-admin-link';al.href=location.pathname;al.textContent='관리자 페이지';al.setAttribute('style','position:fixed;right:12px;top:12px;z-index:2147483647;background:#171b22;color:#e6e9ee;border:1px solid #4c9aff;border-radius:999px;padding:8px 14px;font:600 13px/1 sans-serif;text-decoration:none;opacity:.9');document.documentElement.appendChild(al)};put();setInterval(put,1000)}
       return;
     }
     busy=false;var j={};try{j=await r.json()}catch(e){}
