@@ -304,7 +304,7 @@ code{font-size:13px;word-break:break-all}
   $('acode').addEventListener('keydown',function(e){if(e.key==='Enter')submitAccess()});
   $('b-otp').onclick=submitOtp;
   $('code').addEventListener('keydown',function(e){if(e.key==='Enter')submitOtp()});
-  $('b-open').onclick=function(){location.href=location.pathname+'?app='+app};
+  $('b-open').onclick=function(){var u=new URLSearchParams();if(q.get('p'))u.set('p',q.get('p'));u.set('app',app);u.set('go','1');if(q.get('as')==='user')u.set('as','user');location.href=location.pathname+'?'+u.toString()};
   if(q.get('bye')==='1'){say('탈퇴가 완료되었습니다. 계정과 접속 기록을 삭제했습니다.')}
   if(q.get('logout')==='1'){sb.auth.signOut().then(function(){say('로그아웃했습니다.')});return}
   var ep=q.get('error_description');if(ep){say('로그인에 실패했습니다: '+ep,true)}
