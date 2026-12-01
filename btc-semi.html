@@ -151,7 +151,7 @@ h3{margin:0 0 6px;font-size:13px}
     <label>반대신호<select id="opp"><option value="rev">즉시 청산 후 반대 진입</option><option value="exit">청산만</option></select></label>
     <label>일일 손실한도 %<input id="dl" type="number" value="5"></label><label title="방향 심판이 ✕로 차단한 신호를 어떻게 처리할지. 신호대로 매매: 차단된 신호도 진입·반전(심판은 표시만). 반대만 청산: 반대 포지션은 청산하되 새로 진입하지 않음. 무시: 아무것도 안 함(백테스트의 심판 ON과 동일)">심판 차단 신호<select id="arbm"><option value="trade">신호대로 진입·반전</option><option value="exit">반대 포지션만 청산</option><option value="skip">무시 (심판 존중)</option></select></label><label title="신호 봉이 마감된 뒤 이 봉 수 안에서만 진입합니다. 너무 늦은 신호는 건너뜁니다">신호 허용 지연(봉)<input id="late" type="number" min="0" max="10"></label></div>
    <label title="켜면 봉이 닫히기 전에도, 진행 중인 봉에서 신호 조건이 충분히 진행된 뒤 일정 시간 유지되면 미리 진입합니다. 신호는 마감 때 다시 확인하고, 사라졌으면 아래 설정대로 처리합니다"><input id="ib" type="checkbox">봉 진행 중 진입</label> <label title="봉이 이 비율만큼 진행된 뒤부터 진입합니다. 15분봉이면 67%는 약 10분입니다">진행률 %<input id="ibm" type="number" min="1" max="99" step="1" style="width:60px"></label> <label>마감 때 신호가 사라지면<select id="ibc"><option value="cancel">취소(종가 부근 청산)</option><option value="hold">유지</option></select></label><br><label title="신호가 확정되면 바로 들어가지 않고, 신호 봉의 저점(숏은 고점)에서 종가까지 오른 폭의 일부만큼 되돌아올 때 진입합니다. 되돌림이 없으면 진입하지 않습니다. 반대 포지션은 신호 확정 때 먼저 청산합니다"><input id="pb" type="checkbox">눌림 진입</label> <label>되돌림 %<input id="pbf" type="number" min="5" max="100" step="5" style="width:60px"></label> <label title="신호 확정 후 이 봉 수 안에 되돌림이 오지 않으면 진입을 포기합니다">대기 봉<input id="pbw" type="number" min="1" max="10" step="1" style="width:55px"></label>
-   <br><label title="신호가 확정되면, 하위 시간봉의 매도벽(숏)·매수벽(롱) 가장자리에 지정가를 걸고 가격이 거기까지 오면 진입합니다. 안 오면 진입하지 않습니다. 6.7년 검증에서 가장 성적이 좋았던 방식입니다"><input id="wl" type="checkbox"><b>벽 지정가 진입</b></label> <label title="이 봉 수 안에 벽까지 오지 않으면 포기">대기 봉<input id="wlw" type="number" min="1" max="50" step="1" style="width:55px"></label> <label title="숏은 하지 않고 현금으로 대기합니다. 검증에서 숏을 빼면 성적이 두 배 이상 좋아졌습니다"><input id="wlong" type="checkbox">롱 전용</label> <label title="가격이 EMA200 위일 때만 롱, 아래일 때만 숏. 역행 신호는 건너뜁니다"><input id="wtrend" type="checkbox">EMA200 추세만</label> <span class="mut" id="wls" style="font-size:12px"></span>
+   <br><label title="신호가 확정되면, 하위 시간봉의 매도벽(숏)·매수벽(롱) 가장자리에 지정가를 걸고 가격이 거기까지 오면 진입합니다. 안 오면 진입하지 않습니다. 6.7년 검증에서 가장 성적이 좋았던 방식입니다"><input id="wl" type="checkbox"><b>벽 지정가 진입</b></label> <label title="이 봉 수 안에 벽까지 오지 않으면 포기">대기 봉<input id="wlw" type="number" min="1" max="50" step="1" style="width:55px"></label> <label title="숏은 하지 않고 현금으로 대기합니다. 검증에서 숏을 빼면 성적이 두 배 이상 좋아졌습니다"><input id="wlong" type="checkbox">롱 전용</label> <label title="가격이 EMA200 위일 때만 롱, 아래일 때만 숏. 역행 신호는 건너뜁니다"><input id="wtrend" type="checkbox">EMA200 추세만</label> <label title="벽을 어느 봉에서 찾을지. 하위봉: 신호 봉보다 한 단계 작은 봉(기존). 같은 봉: 신호와 같은 봉의 벽. 6.7년 검증에서 4시간봉은 같은 봉 벽이 훨씬 안정적이었습니다">벽 기준<select id="wsrc"><option value="ltf">하위봉(기존)</option><option value="same">같은 봉</option></select></label> <label title="진입 후 ATR의 이 배수 위치에 익절을 자동으로 걸어 줍니다. 0이면 사용 안 함. 검증값은 2배 (익절은 가격이 닿아야 체결됩니다)">ATR 익절 ×<input id="watr" type="number" min="0" max="10" step="0.5" style="width:55px"></label> <span class="mut" id="wls" style="font-size:12px"></span>
    
    <label style="margin:4px 0"><input id="lv" type="checkbox">실거래 모드 (Bybit API)</label>
    <div id="lvbox" style="display:none">
@@ -160,7 +160,7 @@ h3{margin:0 0 6px;font-size:13px}
     <div class="mut">키는 저장되지 않고 이 탭 메모리에만 있습니다. 거래 권한만 부여하고 출금 권한은 끄세요. 페이지를 열어 둔 동안에만 동작합니다.</div>
    </div>
    <div class="mut" id="ast" style="margin-top:4px"></div>
-   <div class="bar" style="margin-top:6px"><button id="simp" title="분석·추세·점수와 무관하게 K/D 꺾임 또는 교차가 나오면 즉시 청산 후 반대 진입합니다">단순 모드 (신호=즉시 반전)</button><button id="d20" title="1일봉 · 꺾임 또는 교차 · 반대 신호는 꺾임 폭 K 20포인트 이상일 때만 청산/반전 · 레버리지 2배 (과거 6.7년 Bybit/Binance 수수료 후 +)">1일 권장 (반전 20)</button><button id="zn" title="과매도 구간에서는 롱, 과매수 구간에서는 숏 꺾임만 신호로 씁니다 (바닥에서 숏, 천장에서 롱 방지). 다시 누르면 꺾임(전 구간)으로 돌아갑니다">구간 신호만 (바닥 숏 방지)</button><button id="ix" title="봉이 닫히기를 기다리지 않고, 진행 중인 봉에서 K/D 교차·꺾임 조건이 나타나 15초 유지되면 바로 진입합니다. 마감 때 신호가 사라져도 포지션을 유지합니다. 눌림 진입은 꺼집니다">즉시 진입 (원 나오면 바로)</button><button id="pw" title="4시간봉 · 단순 모드 신호 · 1시간봉 매수벽에 지정가 진입 · 롱 전용 · EMA200 추세만 · 레버리지 1배 · 손절/익절 없음 (6.7년 검증: 거래당 +0.36%, 7년 중 7년 플러스, 최대 낙폭 -11%)">벽 지정가 (4h 권장)</button><button id="p4" title="4시간봉 · 구간 신호(꺾임) · 눌림 25% 진입, 2봉 대기 · 반대 신호에 청산 후 반전 · 레버리지 2배 · 손절/익절 없음 (6.7년 Bybit 수수료 후 +였으나 모의로 먼저 확인하세요)">4시간 눌림 권장</button><button id="syncsig" title="가장 최근 확정 신호 방향으로 포지션을 맞춥니다">최근 신호 방향으로 맞추기</button><button id="alclr">로그 지우기</button></div>
+   <div class="bar" style="margin-top:6px"><button id="simp" title="분석·추세·점수와 무관하게 K/D 꺾임 또는 교차가 나오면 즉시 청산 후 반대 진입합니다">단순 모드 (신호=즉시 반전)</button><button id="d20" title="1일봉 · 꺾임 또는 교차 · 반대 신호는 꺾임 폭 K 20포인트 이상일 때만 청산/반전 · 레버리지 2배 (과거 6.7년 Bybit/Binance 수수료 후 +)">1일 권장 (반전 20)</button><button id="zn" title="과매도 구간에서는 롱, 과매수 구간에서는 숏 꺾임만 신호로 씁니다 (바닥에서 숏, 천장에서 롱 방지). 다시 누르면 꺾임(전 구간)으로 돌아갑니다">구간 신호만 (바닥 숏 방지)</button><button id="ix" title="봉이 닫히기를 기다리지 않고, 진행 중인 봉에서 K/D 교차·꺾임 조건이 나타나 15초 유지되면 바로 진입합니다. 마감 때 신호가 사라져도 포지션을 유지합니다. 눌림 진입은 꺼집니다">즉시 진입 (원 나오면 바로)</button><button id="pw" title="4시간봉 · 단순 모드 신호 · 1시간봉 매수벽에 지정가 진입 · 롱 전용 · EMA200 추세만 · 레버리지 1배 · 손절/익절 없음 (초기 검증값이며, 이후 체결을 보수적으로 잡으면 크게 낮아져 수치는 확정이 아닙니다. 새 프리셋 '같은 봉 벽 + ATR 익절'을 권장)">벽 지정가 (4h 권장)</button><button id="pw2" title="4시간봉 · 신호와 같은 4시간봉 벽에 지정가 · ATR 2배 익절 · 양방향 · 레버리지 1배 · 손절 없음. 4h 벽 검증에서 체결을 0.1% 보수적으로 잡아도 거래당 +0.28%, 7년 중 7년 플러스, 방향 무작위 대조는 −0.07% (모의로 먼저 확인하세요)">4h 같은 봉 벽 + ATR 익절 (검증 통과)</button><button id="p4" title="4시간봉 · 구간 신호(꺾임) · 눌림 25% 진입, 2봉 대기 · 반대 신호에 청산 후 반전 · 레버리지 2배 · 손절/익절 없음 (6.7년 Bybit 수수료 후 +였으나 모의로 먼저 확인하세요)">4시간 눌림 권장</button><button id="syncsig" title="가장 최근 확정 신호 방향으로 포지션을 맞춥니다">최근 신호 방향으로 맞추기</button><button id="alclr">로그 지우기</button></div>
    <div id="alog" class="sc" style="margin-top:4px;font-size:12px"></div>
   </div>
   <div class="box" data-t="o"><h3>수동 주문 (현재 모드를 따름)</h3>
@@ -211,7 +211,7 @@ const LS=(()=>{
   return api;
 })();
 const MOB=matchMedia('(max-width:900px)').matches;
-const cfg=Object.assign({mk:'linear',semi:true,sp:true,sf:true,sr:6,sn:10,tf:'15m',pr:14,ps:14,pk:3,pd:3,os:25,ob:75,msc:0,hist:MOB?3000:5000,obz:true,mt:true,sm:'any',tl:'K',mb:3,t200:false,btsl:false,arb:true,arbx:false,late:2,arbf:true,alock:false,atf:'',pure:false,arbm:'trade',xm:0,spk:true,rsz:false,rk:1,ak:2,t50:false,rf:false,snd:true,auto:false,ib:false,ibm:67,ibc:'cancel',pb:false,pbf:25,pbw:2,wl:false,wlw:8,wlong:true,wtrend:true},LS.get('cfg',{}));
+const cfg=Object.assign({mk:'linear',semi:true,sp:true,sf:true,sr:6,sn:10,tf:'15m',pr:14,ps:14,pk:3,pd:3,os:25,ob:75,msc:0,hist:MOB?3000:5000,obz:true,mt:true,sm:'any',tl:'K',mb:3,t200:false,btsl:false,arb:true,arbx:false,late:2,arbf:true,alock:false,atf:'',pure:false,arbm:'trade',xm:0,spk:true,rsz:false,rk:1,ak:2,t50:false,rf:false,snd:true,auto:false,ib:false,ibm:67,ibc:'cancel',pb:false,pbf:25,pbw:2,wl:false,wlw:8,wlong:true,wtrend:true,wsrc:'ltf',watr:0},LS.get('cfg',{}));
 let acct=LS.get('acct',{bal:10000,pos:null,hist:[]}),slog=LS.get('slog',[]);
 if(!acct||typeof acct!=='object')acct={bal:10000,pos:null,hist:[]};
 if(!Array.isArray(acct.hist))acct.hist=[];
@@ -834,6 +834,7 @@ function applyPreset4h(){
   syncUI();save();buildTfs();load();toast('4h 실험 프리셋: 교차 진입 + D선 꺾임(6) 청산 · RSI34/Stoch21/K1 · 손절 없음(백테스트와 동일) — 모의로만 검증하세요');
 }
 // ---------- 벽 지정가 진입: 하위 시간봉의 OB(매도벽/매수벽) ----------
+const IVS={'1m':'1','5m':'5','15m':'15','1h':'60','4h':'240','1d':'D'};
 const LT={'1m':['1m','1'],'5m':['1m','1'],'15m':['5m','5'],'1h':['15m','15'],'4h':['1h','60'],'1d':['4h','240']};
 function obOf(b){ // 살아있는 존만 반환 (앱의 findOB 와 동일 규칙)
   const n=b.length,A=[];let a=null;
@@ -857,11 +858,12 @@ function obOf(b){ // 살아있는 존만 반환 (앱의 findOB 와 동일 규칙
 async function loadLtf(force){
   if(!cfg.wl)return;
   const now=Date.now();if(!force&&now-ltfAt<120000)return;ltfAt=now;
-  const [nm,iv]=LT[cfg.tf]||['15m','15'];
+  const same=cfg.wsrc==='same';const [nm,iv]=same?[cfg.tf,IVS[cfg.tf]||'15']:(LT[cfg.tf]||['15m','15']);
   try{
     const r=await fetch(`${REST[hostIdx]}/v5/market/kline?category=${cfg.mk}&symbol=BTCUSDT&interval=${iv}&limit=1000`);
     const j=await r.json();if(j.retCode!==0)return;
     const b=j.result.list.map(k=>({time:Math.floor(+k[0]/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4]})).reverse();
+    if(same&&b.length)b.pop(); // 같은 봉 벽은 마감된 봉만 사용 (진행 중인 봉 제외)
     LTOB=obOf(b);LTOB._tf=nm;
   }catch(e){}
 }
@@ -1064,7 +1066,12 @@ function wlCheck(){
   if(acct.pos&&acct.pos.side===WL.side){WL=null;drawLines();return}
   if(!(WL.side>0?price<=WL.L:price>=WL.L))return;
   const p=WL;WL=null;drawLines();
-  autoTrade(p.side,p.mg).then(r=>alog(`벽 지정가 진입 ${p.side>0?'롱':'숏'} — 신호가 ${fmt(p.sig,1)} → 벽 ${fmt(p.L,1)} 도달 · 현재가 ${fmt(price,1)} → ${r}`,p.side>0?'up':'dn'));
+  autoTrade(p.side,p.mg).then(async r=>{alog(`벽 지정가 진입 ${p.side>0?'롱':'숏'} — 신호가 ${fmt(p.sig,1)} → 벽 ${fmt(p.L,1)} 도달 · 현재가 ${fmt(price,1)} → ${r}`,p.side>0?'up':'dn');
+    if(cfg.watr>0&&acct.pos&&acct.pos.side===p.side&&!acct.pos.tp&&AN&&AN.atrp>0){
+      const q=acct.pos,tpP=q.ep*(1+q.side*cfg.watr*AN.atrp/100);q.tp=tpP;save();drawLines();renderPos();
+      alog(`ATR 익절 ×${cfg.watr} 설정 — ${fmt(tpP,1)} (진입가 ${fmt(q.ep,1)} · ATR ${fmt(AN.atrp,2)}%)`,'mut');
+      if(q.live){try{await bybit('/v5/position/trading-stop','POST',{category:'linear',symbol:'BTCUSDT',takeProfit:tpP.toFixed(1),tpslMode:'Full',positionIdx:0})}catch(e){alog('거래소 익절 설정 실패: '+e.message+' — 앱 안에서만 감시합니다','dn')}}
+    }});
 }
 async function pbSet(s,d){
   const sd=s.side>0?'롱':'숏',span=TFSEC[cfg.tf]||0,f=(cfg.pbf||25)/100,W=cfg.pbw||2;
@@ -1198,6 +1205,7 @@ function renderHist(){
   $('hist').innerHTML='<tr><th>진입 → 청산 (KST)</th><th>방향</th><th>진입가</th><th>청산가</th><th class="hf">수수료</th><th>순손익</th><th>사유</th></tr>'+
     (h.length?h.slice(0,50).map(x=>`<tr><td style="white-space:nowrap">${x.t?TS(x.t):'-'}<div class="mut" style="font-size:11px">→ ${x.xt?TS(x.xt):'-'}</div></td><td class="${x.side>0?'up':'dn'}">${x.side>0?'롱':'숏'}</td><td>${fmt(x.ep,1)}</td><td>${fmt(x.xp,1)}</td><td class="hf">${fmt(x.fee||0)}</td><td class="${x.pnl>=0?'up':'dn'}">${fmt(x.pnl)}</td><td>${x.why||''}</td></tr>`).join('')
             :'<tr><td colspan="7" class="mut" style="text-align:center;padding:10px">거래 이력이 없습니다</td></tr>');
+  stats();
   $('hcnt').textContent=h.length?`(${h.length}건 · 합계 ${fmt(h.reduce((a,x)=>a+(+x.pnl||0),0))} USDT)`:'';
 }
 function renderLog(){
@@ -1207,9 +1215,14 @@ function renderLog(){
 }
 function stats(){
   const h=acct.hist;if(!h.length){$('hs').textContent='거래 없음';return}
-  const w=h.filter(x=>x.pnl>0),l=h.filter(x=>x.pnl<=0),sum=a=>a.reduce((s,x)=>s+x.pnl,0);
-  const aw=w.length?sum(w)/w.length:0,al=l.length?sum(l)/l.length:0;
-  $('hs').textContent=`${h.length}건 · 승률 ${fmt(w.length/h.length*100,1)}% · 평균이익 ${fmt(aw)} / 평균손실 ${fmt(al)} · 손익비 ${al?fmt(Math.abs(aw/al)):'-'} · 순합계 ${fmt(sum(h))} USDT (수수료 합 ${fmt(h.reduce((a,x)=>a+(x.fee||0),0))})`;
+  const sum=a=>a.reduce((s,x)=>s+x.pnl,0);
+  const line=(nm,a)=>{
+    if(!a.length)return `<div>${nm}: 거래 없음</div>`;
+    const w=a.filter(x=>x.pnl>0),l=a.filter(x=>x.pnl<=0),aw=w.length?sum(w)/w.length:0,al=l.length?sum(l)/l.length:0;
+    const pc=a.map(x=>x.pnl/((x.m*x.lev)||1)*100),avg=pc.reduce((s,v)=>s+v,0)/pc.length; // 거래당 수익률(포지션 크기 기준, 수수료 반영)
+    return `<div>${nm}: ${a.length}건 · 승률 ${fmt(w.length/a.length*100,1)}% · 거래당 <b class="${avg>=0?'up':'dn'}">${avg>=0?'+':''}${fmt(avg,3)}%</b> · 평균이익 ${fmt(aw)} / 평균손실 ${fmt(al)} · 손익비 ${al?fmt(Math.abs(aw/al)):'-'} · 순합계 <b class="${sum(a)>=0?'up':'dn'}">${fmt(sum(a))}</b> USDT</div>`;
+  };
+  $('hs').innerHTML=line('전체',h)+line('<span class="up">롱</span>',h.filter(x=>x.side>0))+line('<span class="dn">숏</span>',h.filter(x=>x.side<0))+`<div>수수료 합 ${fmt(h.reduce((a,x)=>a+(x.fee||0),0))} USDT · 롱/숏 중 한쪽이 계속 잃으면 그쪽을 쉬게 하는 근거가 됩니다 (표본이 30건 이상 쌓인 뒤에 판단)</div>`;
 }
 function renderAll(){renderPos();renderHist();renderLog();tick()}
 
@@ -1245,25 +1258,36 @@ if(cfg.arbf===false&&!LS.get('cfg',{}).arbm)cfg.arbm='exit';
 $('arbm').value=cfg.arbm||'trade';$('arbm').onchange=()=>{cfg.arbm=$('arbm').value;save();alog('심판 차단 신호 처리: '+$('arbm').selectedOptions[0].text,'mut')};
 $('alock').checked=!!cfg.alock;$('alock').onchange=()=>{cfg.alock=$('alock').checked;if(cfg.alock&&cfg.auto)cfg.atf=cfg.tf;save();updMode();alog(cfg.alock?`매매 봉 고정: ${cfg.atf||cfg.tf}`:'매매 봉 고정 해제 (화면 봉을 따라감)','mut')};
 $('pb').checked=!!cfg.pb;$('pb').onchange=()=>{cfg.pb=$('pb').checked;if(!cfg.pb)PB=null;save();drawLines();alog(cfg.pb?`눌림 진입 ON — 신호 확정 후 신호 봉 저점(숏은 고점)~종가 폭의 ${cfg.pbf}%만큼 되돌아오면 진입, ${cfg.pbw}봉 안에 안 오면 포기`:'눌림 진입 OFF — 신호 확정 즉시 진입','mut')};
-$('wl').checked=!!cfg.wl;$('wlw').value=cfg.wlw;$('wlong').checked=!!cfg.wlong;$('wtrend').checked=!!cfg.wtrend;
+$('wl').checked=!!cfg.wl;$('wsrc').value=cfg.wsrc||'ltf';$('watr').value=cfg.watr||0;$('wlw').value=cfg.wlw;$('wlong').checked=!!cfg.wlong;$('wtrend').checked=!!cfg.wtrend;
 function wlUI(){const on=!!cfg.wl;
-  ['wlw','wlong','wtrend'].forEach(k=>{const e=$(k);if(!e)return;e.disabled=!on;const l=e.closest('label');if(l){l.style.opacity=on?1:.4;l.style.cursor=on?'':'not-allowed'}});
-  $('wls').textContent=on?`하위봉 ${(LT[cfg.tf]||['-'])[0]} 벽 ${LTOB.length}개 감시 중`:'← 켜야 아래 두 설정이 작동합니다';
+  ['wlw','wlong','wtrend','wsrc','watr'].forEach(k=>{const e=$(k);if(!e)return;e.disabled=!on;const l=e.closest('label');if(l){l.style.opacity=on?1:.4;l.style.cursor=on?'':'not-allowed'}});
+  $('wls').textContent=on?`${cfg.wsrc==='same'?'같은 봉':'하위봉'} ${cfg.wsrc==='same'?cfg.tf:(LT[cfg.tf]||['-'])[0]} 벽 ${LTOB.length}개 감시 중${cfg.watr>0?' · ATR 익절 ×'+cfg.watr:''}`:'← 켜야 오른쪽 설정이 작동합니다';
   $('wls').className=on?'mut':'dn';}
 $('wl').onchange=()=>{cfg.wl=$('wl').checked;if(!cfg.wl)WL=null;else{cfg.pb=false;$('pb').checked=false;cfg.ib=false;$('ib').checked=false}
   save();drawLines();loadLtf(true).then(wlUI);
   alog(cfg.wl?`벽 지정가 진입 ON — 신호가 확정되면 하위봉(${(LT[cfg.tf]||['-'])[0]}) 벽에 지정가를 걸고 ${cfg.wlw}봉 안에 도달하면 진입${cfg.wlong?' · 롱 전용':''}${cfg.wtrend?' · EMA200 추세만':''}. 눌림/봉 진행 중 진입은 꺼집니다`:'벽 지정가 진입 OFF','mut')};
 $('wlw').onchange=()=>{cfg.wlw=Math.max(1,Math.min(50,+$('wlw').value||8));$('wlw').value=cfg.wlw;save()};
 $('wlong').onchange=()=>{cfg.wlong=$('wlong').checked;save();alog(cfg.wlong?'롱 전용 ON — 숏 신호는 청산만 하고 진입하지 않습니다':'롱 전용 OFF — 숏도 진입합니다','mut')};
+$('wsrc').onchange=()=>{cfg.wsrc=$('wsrc').value;save();WL=null;LTOB=[];ltfAt=0;drawLines();loadLtf(true).then(wlUI);alog(cfg.wsrc==='same'?`벽 기준: 같은 봉(${cfg.tf})의 벽`:'벽 기준: 하위봉의 벽','mut')};
+$('watr').onchange=()=>{cfg.watr=Math.max(0,Math.min(10,+$('watr').value||0));$('watr').value=cfg.watr;save();wlUI();alog(cfg.watr>0?`ATR 익절 ×${cfg.watr} — 벽 지정가로 진입하면 ATR의 ${cfg.watr}배 위치에 익절을 겁니다`:'ATR 익절 OFF','mut')};
 $('wtrend').onchange=()=>{cfg.wtrend=$('wtrend').checked;save();alog(cfg.wtrend?'EMA200 추세 필터 ON — 가격이 EMA200 위일 때만 롱, 아래일 때만 숏':'EMA200 추세 필터 OFF','mut')};
 wlUI();setInterval(wlUI,5000);
+$('pw2').onclick=()=>{
+  Object.assign(cfg,{tf:'4h',pure:true,sm:'both',tl:'K',mb:3,xm:0,pr:14,ps:14,pk:3,pd:3,os:25,ob:75,msc:0,
+    t50:false,t200:false,rf:false,arbx:false,arbm:'trade',rsz:false,wl:true,wlw:8,wlong:false,wtrend:false,wsrc:'same',watr:2,pb:false,ib:false});
+  PB=null;WL=null;$('sl').value=0;$('tp').value=0;$('lev').value=1;
+  syncUI();$('wl').checked=true;$('wlong').checked=false;$('wtrend').checked=false;$('wlw').value=8;$('wsrc').value='same';$('watr').value=2;$('pb').checked=false;$('ib').checked=false;
+  save();buildTfs();load();loadLtf(true).then(wlUI);
+  alog('같은 봉 벽 + ATR 익절 프리셋 — 4시간봉 신호 · 같은 4시간봉의 매도벽/매수벽에 지정가 · 진입가에서 ATR 2배 익절 · 양방향 · 레버리지 1배 · 손절 없음. 6.7년 검증: 체결을 0.1% 보수적으로 잡아도 거래당 +0.28%(수수료 반영, 앱 수수료 기준 +0.24%), 방향 무작위 대조 −0.07%. 연 약 60회 거래, 반대 신호가 나오면 청산합니다. 과거 검증이므로 모의로 먼저 확인하세요','up');
+  toast('같은 봉 벽 + ATR 익절 프리셋 적용 · 4시간봉');
+};
 $('pw').onclick=()=>{
   Object.assign(cfg,{tf:'4h',pure:true,sm:'both',tl:'K',mb:3,xm:0,pr:14,ps:14,pk:3,pd:3,os:25,ob:75,msc:0,
-    t50:false,t200:false,rf:false,arbx:false,arbm:'trade',rsz:false,wl:true,wlw:8,wlong:true,wtrend:true,pb:false,ib:false});
+    t50:false,t200:false,rf:false,arbx:false,arbm:'trade',rsz:false,wl:true,wlw:8,wlong:true,wtrend:true,wsrc:'ltf',watr:0,pb:false,ib:false});
   PB=null;WL=null;$('sl').value=0;$('tp').value=0;$('lev').value=1;
-  syncUI();$('wl').checked=true;$('wlong').checked=true;$('wtrend').checked=true;$('wlw').value=8;$('pb').checked=false;$('ib').checked=false;
+  syncUI();$('wl').checked=true;$('wlong').checked=true;$('wtrend').checked=true;$('wsrc').value='ltf';$('watr').value=0;$('wlw').value=8;$('pb').checked=false;$('ib').checked=false;
   save();buildTfs();load();loadLtf(true).then(wlUI);
-  alog('벽 지정가 프리셋 — 4시간봉 신호 · 1시간봉 매수벽에 지정가 · 롱 전용 · EMA200 추세만 · 레버리지 1배 · 손절/익절 없음. 6.7년 검증에서 거래당 +0.36%, 7년 중 7년 플러스, 최대 낙폭 -11%였습니다 (지정가 체결 가정이 포함된 값이니 모의로 먼저 확인하세요)','up');
+  alog('벽 지정가 프리셋 — 4시간봉 신호 · 1시간봉 매수벽에 지정가 · 롱 전용 · EMA200 추세만 · 레버리지 1배 · 손절/익절 없음. 초기 검증값이라 이후 보수적 체결 가정에서는 낮아졌습니다. 새 프리셋(같은 봉 벽 + ATR 익절)을 권장합니다','up');
   toast('벽 지정가 프리셋 적용 · 4시간봉 · 롱 전용');
 };
 $('ib').checked=!!cfg.ib;$('ib').onchange=()=>{cfg.ib=$('ib').checked;save();alog(cfg.ib?`봉 진행 중 진입 ON — 봉 ${cfg.ibm}% 진행 후 조건이 15초 이상 유지되면 미리 진입`:'봉 진행 중 진입 OFF — 봉 마감 후에만 진입','mut')};
