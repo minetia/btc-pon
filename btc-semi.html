@@ -125,10 +125,13 @@ h3{margin:0 0 6px;font-size:13px}
   <div class="box" data-t="a"><h3>신호 로그</h3><div class="sc"><table id="slog"></table></div></div>
  </div>
  <div>
+  <div class="box" data-t="o"><h3>모드 <span class="mut" style="font-weight:400">자리에 있으면 반자동 · 비우면 자동</span></h3>
+   <div class="bar" id="mdbar"><button data-m="off" style="font-weight:700;padding:8px 12px">꺼짐</button><button data-m="semi" style="font-weight:700;padding:8px 12px" title="반자동 ON · 자동 OFF. 신호가 나오면 제안 카드와 알림만 뜨고, 진입은 내가 고릅니다">🙋 내가 있음 · 반자동</button><button data-m="auto" style="font-weight:700;padding:8px 12px" title="자동 ON · 반자동 OFF. 신호가 나오면 바로 진입합니다. 대기 중인 제안 카드는 정리됩니다">🚪 자리 비움 · 자동</button></div>
+   <div class="mut" id="mdd" style="font-size:12px;margin-top:4px"></div></div>
   <div class="box" data-t="o"><h3>반자동 <span class="mut" style="font-weight:400">신호가 나오면 제안 → 내가 진입/건너뜀</span></h3>
    <div class="bar"><label><input id="semi" type="checkbox"> 반자동 모드</label><label title="봉이 끝나기 전, 원(조건)이 나와 15초 유지되면 바로 알려 줍니다. 마감에서 신호가 사라지면 무효로 기록됩니다"><input id="semip" type="checkbox"> 마감 전 예비 알림</label></div>
    <div class="bar"><label title="제안이 뜨면 화면 테두리와 카드가 깜박이고, 탭 제목이 깜박이며, 결정할 때까지 반복음(롱=상승음, 숏=하강음)과 진동이 나옵니다"><input id="semisf" type="checkbox"> 강한 알림 (깜박임·반복음·진동)</label><label>반복 간격 <input id="semir" type="number" min="2" max="60" style="width:54px"> 초</label><label>최대 <input id="semin" type="number" min="1" max="60" style="width:54px"> 회</label><button id="semit">알림 미리보기</button></div>
-   <div class="mut" style="font-size:12px;margin:4px 0">켜면 자동 진입 없이 제안 카드(소리·알림)만 뜹니다. 카드에서 진입/건너뜀을 고르면 그 결정이 기록되고, 아래 표에서 <b>내 선택이 신호를 전부 따랐을 때보다 나은지</b> 비교합니다. 가상 결과는 제안가에 진입해 반대 확정 신호에서 청산했다고 가정(수수료 반영)한 값이며, 실제 모의 거래 결과와 다를 수 있습니다.</div>
+   <div class="mut" style="font-size:12px;margin:4px 0">켜면 자동 진입 없이 제안 카드(소리·알림)만 뜹니다. <b>이미 같은 방향을 들고 있는 제안은 소리·깜박임 없이 카드만</b> 뜹니다(들고 있는 쪽을 또 알릴 일은 없으므로). 반대 방향 제안이거나 포지션이 없으면 평소대로 알립니다. 카드에서 진입/건너뜀을 고르면 그 결정이 기록되고, 아래 표에서 <b>내 선택이 신호를 전부 따랐을 때보다 나은지</b> 비교합니다. 가상 결과는 제안가에 진입해 반대 확정 신호에서 청산했다고 가정(수수료 반영)한 값이며, 실제 모의 거래 결과와 다를 수 있습니다.</div>
    <div class="sc"><table id="semist"></table></div><div id="semih" style="font-size:12px;margin-top:6px"></div>
    <div class="bar" style="margin-top:6px"><button id="semix">결정 기록 CSV 내보내기</button><button id="semic2">제안 기록 지우기</button></div></div>
   <div class="box" data-t="o"><h3>자동매매 <span id="mode" class="mut"></span></h3>
@@ -276,7 +279,7 @@ let alogs=LS.get('alog',[]);if(!Array.isArray(alogs))alogs=[];
 function alog(m,cls){alogs.unshift({t:Math.floor(NOW()/1000),m,cls:cls||''});FL.log(alogs[0]);alogs=alogs.slice(0,1000);LS.set('alog',alogs);renderAlog()}
 function renderAlog(){const e=document.getElementById('alog');if(!e)return;e.innerHTML=alogs.length?alogs.slice(0,25).map(a=>`<div style="padding:3px 0;border-bottom:1px solid var(--bd)"><span class="mut">${TS(a.t)}</span> <span class="${a.cls}">${a.m}</span></div>`).join(''):'<div class="mut">자동매매 판단 기록이 없습니다. 신호가 나오면 진입/건너뜀 사유가 여기에 남습니다.</div>'}
 function toast(m){lastToastMsg=m;const e=document.createElement('div');e.className='t';e.textContent=m;$('toast').appendChild(e);while($('toast').children.length>3)$('toast').firstChild.remove();setTimeout(()=>e.remove(),6000)}
-function status(m,err){const e=$('st');e.textContent=m;e.className=err?'err':'mut'}
+function setStat(m,err){const e=$('st');e.textContent=m;e.className=err?'err':'mut'}
 function beep(){if(!cfg.snd)return;try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.stop(actx.currentTime+.25)}catch(e){}}
 
 /* ---------- indicators ---------- */
@@ -324,7 +327,7 @@ try{cs.attachPrimitive(zp);ks.attachPrimitive(bp)}catch(e){console.warn('primiti
 let PB=null,IB={bar:0,side:0,since:0,done:0},IBP=null,TRIG='시세 갱신',wsOff=0;
 const NOW=()=>Date.now()+(Math.abs(wsOff)<5000?wsOff:0); // 거래소 시각 기준(PC 시계 오차 보정)
 const MT=i=>data[Math.min(i+1,data.length-1)].time; // 화살표는 신호가 확정된(봉 마감) 시점의 봉에 그립니다
-let LC=null,AN=null,htf=null,lastAlertX=0,lastAlertB=0,muteSig=false;
+let LC=null,AN=null,htf=null,lastAlertX=0,lastAlertB=0;
 let osL=null,obL=null,sync=false;
 [[main,sub],[sub,main]].forEach(([a,b])=>a.timeScale().subscribeVisibleLogicalRangeChange(r=>{if(sync||!r)return;sync=true;b.timeScale().setVisibleLogicalRange(r);sync=false}));
 
@@ -478,7 +481,7 @@ function compute(first){
   if(paused&&(newS.length||newB.length))alog(`매매 기준 봉(${cfg.atf})이 아닌 ${cfg.tf} 화면이라 신호 매매 일시정지`,'mut');
   if((!first||swTf)&&(newX.length||newS.length||newB.length))(async()=>{
     if(IBP)await IBP;
-    const TT=i=>TS(data[i].time+(TFSEC[cfg.tf]||0)),BR=i=>`${TS(data[i].time).slice(9,14)} 봉 · ${TS(data[i].time+(TFSEC[cfg.tf]||0)).slice(9,14)} 확정`;
+    const BR=i=>`${TS(data[i].time).slice(9,14)} 봉 · ${TS(data[i].time+(TFSEC[cfg.tf]||0)).slice(9,14)} 확정`;
     for(const x of newX){
       const m=`${x.close>0?'롱':'숏'} 꺾임 청산 신호 · ${cfg.tf} · ${fmt(data[x.i].close,1)} (${BR(x.i)})`;
       toast(m);beep();
@@ -527,6 +530,9 @@ async function resolveIB(sig,blk){
 /* ---------- 반자동: 신호가 나오면 제안 카드 → 사람이 진입/건너뜀 결정, 결정과 결과를 기록 ---------- */
 let SEMI_FORCE=false,_semiT=0;
 const SDN=v=>v>0?'롱':'숏';
+// 이미 같은 방향을 들고 있는 제안은 알릴 게 없다: 카드만 남기고 소리·깜박임·브라우저 알림은 내지 않는다
+const semiLoud=p=>!(acct&&acct.pos&&acct.pos.side===p.side);
+const semiPend=()=>cfg.semi?props.filter(p=>p.status==='pending'):[]; // 반자동이 꺼져 있으면 남은 카드로 알리지 않는다
 function semiFind(tf,bar,side){return props.find(p=>p.tf===tf&&p.bar===bar&&p.side===side)}
 function semiPropose(o){
   const sd=SDN(o.side);let p=semiFind(cfg.tf,o.bar,o.side);
@@ -541,7 +547,7 @@ function semiPropose(o){
   const msg=`${sd} 제안 · ${p.tf} · ${fmt(p.px,1)}${p.kind==='pre'?' (마감 전 예비)':' (마감 확정)'}${p.why?' · ✕'+p.why:''}`;
   alog('반자동 '+msg,o.side>0?'up':'dn');
   p.al=0;p.alT=0;if(p.kind==='pre')toast(msg);
-  if('Notification' in window&&Notification.permission==='granted')try{new Notification('BTC '+sd+' 제안',{body:msg,requireInteraction:true,tag:p.id})}catch(e){}
+  if(semiLoud(p)&&'Notification' in window&&Notification.permission==='granted')try{new Notification('BTC '+sd+' 제안',{body:msg,requireInteraction:true,tag:p.id})}catch(e){}
   semiUI();
   return p;
 }
@@ -550,17 +556,26 @@ function semiOnConfirm(s,d,bl,last,age){
   if(!last||age>(cfg.late??2)){alog(`${sd} 신호 ${fmt(d.close,1)}${bl?' (✕차단)':''} — ${!last?'더 최근 신호가 있어':'오래된 신호라'} 제안하지 않음`,'mut');return}
   semiPropose({kind:'conf',side:s.side,bar:d.time,px:price||d.close,sigpx:d.close,why:s.why||null});
 }
-function semiPre(first){ // 원(조건)이 나오면 마감 전에 예비 제안: ibCheck와 같은 조건(15초 유지, 봉당 1회)
-  if(first||!cfg.semi||!cfg.sp||!AN||busy||!data.length)return;
-  const L=data.length-1,bt=data[L].time,span=TFSEC[cfg.tf]||0;if(!span)return;
+// 봉 진행 중 조건 감시 — semiPre(예비 제안)와 ibCheck(미리 진입)가 함께 쓰는 하나의 판정.
+// 같은 방향이 15초 이상 유지되고 봉 진행률이 minPct% 이상이면 그 봉에서 한 번만 통과시킨다.
+function ibArm(minPct){
+  if(!AN||busy||!data.length)return null;
+  const bt=data[data.length-1].time,span=TFSEC[cfg.tf]||0;if(!span)return null;
   if(IB.bar!==bt){IB.bar=bt;IB.side=0;IB.since=0}
   const sd=(AN.pre&&AN.preOk)?AN.pre:0,now=Date.now();
-  if(!sd||sd!==IB.side){IB.side=sd;IB.since=sd?now:0;return}
-  if(IB.done===bt)return;
-  const el=now/1000-bt;if(el>span-3)return;
-  if(now-IB.since<Math.min(15000,span*100))return;
+  if(!sd||sd!==IB.side){IB.side=sd;IB.since=sd?now:0;return null}
+  if(IB.done===bt)return null;
+  const el=now/1000-bt;
+  if(el<span*minPct/100||el>span-3)return null;
+  if(now-IB.since<Math.min(15000,span*100))return null;
   IB.done=bt;
-  semiPropose({kind:'pre',side:sd,bar:bt,px:price,why:AN.preBlock||null});
+  return {bt,span,sd,el,now,held:Math.round((now-IB.since)/1000)};
+}
+function ibReset(){IB.bar=0;IB.side=0;IB.since=0;IB.done=0} // 모드를 바꾸면 반쯤 차오른 감시는 버린다
+function semiPre(first){ // 원(조건)이 나오면 마감 전에 예비 제안 (진행률 제한 없음)
+  if(first||!cfg.semi||!cfg.sp)return;
+  const a=ibArm(0);if(!a)return;
+  semiPropose({kind:'pre',side:a.sd,bar:a.bt,px:price,why:AN.preBlock||null});
 }
 function semiTick(){
   if(!cfg.semi)return;const now=Date.now();if(now-_semiT<3000)return;_semiT=now;
@@ -592,15 +607,15 @@ async function semiDecide(id,act){
 function mmss(sec){sec=Math.max(0,Math.round(sec));return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
 function semiRender(){
   const el=document.getElementById('semic');if(!el)return;
-  const pend=props.filter(p=>p.status==='pending').slice(0,3);
+  const pend=semiPend().slice(0,3);
   el.innerHTML=pend.map(p=>{
     const sd=SDN(p.side),op=acct.pos,same=op&&op.side===p.side,rev=op&&op.side!==p.side,sp=TFSEC[p.tf]||0,un=p.kind==='pre'&&p.conf!==true;
     const tt=TS(p.bar).slice(9,14)+' 봉 · '+TS(p.bar+sp).slice(9,14)+(un?' 확정 대기':' 확정');
     const gc=p.side>0?'var(--up)':'var(--dn)',tc=p.side>0?'#04130d':'#fff',fc=p.side>0?'#20e3a0':'#ff5a5f';
-    return `<div class="pc${cfg.sf?' fl':''}" style="border-color:${gc};--fc:${fc}"><div><b class="${p.side>0?'up':'dn'}" style="font-size:16px">${sd} 제안</b> <span class="mut">${p.tf} · ${fmt(p.px,1)} · ${tt}</span></div>`+
+    return `<div class="pc${cfg.sf&&semiLoud(p)?' fl':''}" style="border-color:${gc};--fc:${fc}"><div><b class="${p.side>0?'up':'dn'}" style="font-size:16px">${sd} 제안</b> <span class="mut">${p.tf} · ${fmt(p.px,1)} · ${tt}</span></div>`+
       `<div class="mut" style="font-size:12px;margin-top:2px">${un?'마감 전 예비 신호 (마감에서 사라질 수 있음)':'마감 확정 신호'}${p.why?` · <span class="dn">✕${p.why}</span>`:''}${same?` · <b>이미 ${sd} 보유 중</b>`:''}${rev?` · 반대(${SDN(op.side)}) 포지션이 있어 청산 후 진입`:''}</div>`+
       `<div style="font-size:13px;margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 14px"><b class="cnt" data-id="${p.id}" data-k="el"></b>${un?`<b class="cnt" data-id="${p.id}" data-k="cl" style="color:var(--ac)"></b>`:''}<span class="cnt" data-id="${p.id}" data-k="dr"></span><span class="mut cnt" data-id="${p.id}" data-k="ex"></span></div>`+
-      `<div class="r">${same?'':`<button data-a="take" data-id="${p.id}" style="background:${gc};color:${tc}">${rev?sd+' 반전 진입':sd+' 진입'}</button>`}${rev?`<button data-a="exit" data-id="${p.id}">청산만</button>`:''}<button data-a="skip" data-id="${p.id}">건너뜀</button>${cfg.snd&&cfg.sf&&!p.mute?`<button data-a="mute" data-id="${p.id}" style="flex:0 0 54px" title="이 제안의 반복음만 끄기">🔕</button>`:''}</div></div>`}).join('');
+      `<div class="r">${same?'':`<button data-a="take" data-id="${p.id}" style="background:${gc};color:${tc}">${rev?sd+' 반전 진입':sd+' 진입'}</button>`}${rev?`<button data-a="exit" data-id="${p.id}">청산만</button>`:''}<button data-a="skip" data-id="${p.id}">건너뜀</button>${cfg.snd&&cfg.sf&&!p.mute&&semiLoud(p)?`<button data-a="mute" data-id="${p.id}" style="flex:0 0 54px" title="이 제안의 반복음만 끄기">🔕</button>`:''}</div></div>`}).join('');
   semiCounters();
 }
 function semiCounters(){
@@ -610,7 +625,7 @@ function semiCounters(){
     if(k==='el')e.textContent='⏱ 제안 후 '+mmss(ns-p.t0);
     else if(k==='cl')e.textContent='마감까지 '+mmss(p.bar+sp-ns);
     else if(k==='ex')e.textContent='만료까지 '+mmss(p.bar+sp*3-ns);
-    else if(k==='dr'&&price>0){const d=p.side*(price-p.px)/p.px*100;e.textContent='제안가 대비 '+(d>=0?'+':'')+fmt(d,2)+'% '+(d>=0?'유리':'불리');e.className='cnt '+(d>=0?'up':'dn')}
+    else if(k==='dr'&&price>0){const d=p.side*(price-p.px)/p.px*100||0;e.textContent='제안가 대비 '+(d>=0?'+':'')+fmt(d,2)+'% '+(d>=0?'유리':'불리');e.className='cnt '+(d>=0?'up':'dn')}
   });
 }
 function semiBeep(side){ // 롱=상승음(낮→높), 숏=하강음(높→낮), 진동
@@ -620,13 +635,15 @@ function semiBeep(side){ // 롱=상승음(낮→높), 숏=하강음(높→낮), 
   if(navigator.vibrate)try{navigator.vibrate([200,100,200,100,300])}catch(e){}
 }
 function semiUI(){ // 1초마다: 카운터, 화면 테두리 깜박임, 탭 제목 깜박임, 반복음
-  const pend=props.filter(p=>p.status==='pending'),ns=Math.floor(NOW()/1000),now=Date.now();
+  const ps=(acct&&acct.pos)?acct.pos.side:0;
+  if(ps!==semiUI._ps){semiUI._ps=ps;semiRender()} // 포지션이 바뀌면 카드의 버튼·문구를 다시 그린다
+  const loud=semiPend().filter(semiLoud),ns=Math.floor(NOW()/1000),now=Date.now();
   semiCounters();
   const f=document.getElementById('semif');
-  if(f){if(pend.length&&cfg.sf){f.style.display='block';f.style.setProperty('--fc',pend[0].side>0?'#20e3a0':'#ff5a5f')}else if(!f._demo)f.style.display='none'}
-  if(pend.length){const p=pend[0],t='🔔 '+SDN(p.side)+' 제안 '+mmss(ns-p.t0)+' · '+BASETITLE;document.title=(cfg.sf&&ns%2===0)?BASETITLE:t}
+  if(f){if(loud.length&&cfg.sf){f.style.display='block';f.style.setProperty('--fc',loud[0].side>0?'#20e3a0':'#ff5a5f')}else if(!f._demo)f.style.display='none'}
+  if(loud.length){const p=loud[0],t='🔔 '+SDN(p.side)+' 제안 '+mmss(ns-p.t0)+' · '+BASETITLE;document.title=(cfg.sf&&ns%2===0)?BASETITLE:t}
   else if(document.title!==BASETITLE)document.title=BASETITLE;
-  if(cfg.sf){const a=pend.find(p=>!p.mute&&(p.al||0)<Math.max(1,+cfg.sn||10));
+  if(cfg.sf){const a=loud.find(p=>!p.mute&&(p.al||0)<Math.max(1,+cfg.sn||10));
     if(a&&now-(a.alT||0)>=Math.max(2,+cfg.sr||6)*1000){a.al=(a.al||0)+1;a.alT=now;semiBeep(a.side)}}
 }
 // 가상 결과: 제안가에 진입해서 같은 TF의 반대 확정 신호가 나올 때까지 들고 갔다고 가정(왕복 수수료 반영). 진행 중이면 현재가로 평가.
@@ -648,19 +665,12 @@ function semiStats(){
   el.innerHTML='<tr><th>구분 (가상 결과)</th><th>건수</th><th>승률</th><th>평균</th><th>합계</th></tr>'+grp('제안 전체',()=>true)+grp('내가 진입',p=>p.status==='taken')+grp('건너뜀·만료',p=>p.status!=='taken');
   const h=document.getElementById('semih');
   if(h)h.innerHTML=props.slice(0,8).map(p=>{const hv=semiHypo(p),st=({taken:'진입',skipped:'건너뜀',expired:'만료',void:'무효',pending:'대기'})[p.status];
-    return `<div style="padding:2px 0;border-bottom:1px solid var(--bd)"><span class="mut">${TS(p.t0).slice(9,14)}</span> <span class="${p.side>0?'up':'dn'}">${SDN(p.side)}</span> ${p.tf} ${p.kind==='pre'?'예비':'확정'} · <b>${st}</b>${p.conf==='no'?' <span class="dn">(마감에서 사라짐)</span>':''} · ${hv.ret==null?'<span class="mut">결과 대기</span>':`<span class="${hv.ret>=0?'up':'dn'}">${hv.ret>=0?'+':''}${fmt(hv.ret*100,2)}%${hv.open?' 진행':''}</span>`}</div>`}).join('')||'<div class="mut">아직 제안이 없습니다. 신호가 나오면 카드가 뜹니다.</div>';
+    return `<div style="padding:2px 0;border-bottom:1px solid var(--bd)"><span class="mut">${TS(p.t0).slice(9,14)}</span> <span class="${p.side>0?'up':'dn'}">${SDN(p.side)}</span> ${p.tf} ${p.kind==='pre'?'예비':'확정'} · <b>${st}</b>${p.conf==='no'?' <span class="dn">(마감에서 사라짐)</span>':''} · ${hv.ret==null?'<span class="mut">결과 대기</span>':`<span class="${hv.ret>=0?'up':'dn'}">${hv.ret>=0?'+':''}${fmt(hv.ret*100||0,2)}%${hv.open?' 진행':''}</span>`}</div>`}).join('')||'<div class="mut">아직 제안이 없습니다. 신호가 나오면 카드가 뜹니다.</div>';
 }
 function ibCheck(first){
-  if(first||cfg.pb||cfg.semi||!cfg.ib||!cfg.auto||!AN||busy||tradePaused())return;
-  const L=data.length-1,bt=data[L].time,span=TFSEC[cfg.tf]||0;if(!span)return;
-  if(IB.bar!==bt){IB.bar=bt;IB.side=0;IB.since=0}
-  const sd=(AN.pre&&AN.preOk)?AN.pre:0,now=Date.now();
-  if(!sd||sd!==IB.side){IB.side=sd;IB.since=sd?now:0;return}
-  if(IB.done===bt)return;
-  const el=now/1000-bt,need=Math.max(1,Math.min(99,+cfg.ibm||67))/100*span;
-  if(el<need||el>span-3)return;
-  if(now-IB.since<Math.min(15000,span*100))return;
-  IB.done=bt;
+  if(first||cfg.pb||cfg.semi||!cfg.ib||!cfg.auto||tradePaused())return;
+  const a=ibArm(Math.max(1,Math.min(99,+cfg.ibm||67)));if(!a)return;
+  const {bt,span,sd,el,held}=a;
   const bl=AN.preBlock,sdn=sd>0?'롱':'숏',tt=TS(bt).slice(9,14)+' 봉 · '+TS(bt+span).slice(9,14)+' 확정',prog=`${Math.round(el/60*10)/10}분(${Math.round(el/span*100)}%)`;
   if(bl&&cfg.arbm==='skip'){alog(`[봉 진행 중] ${sdn} 조건 (✕${bl}) — 심판: 무시 (${tt} · ${prog})`,'mut');return}
   if(bl&&cfg.arbm==='exit'){
@@ -670,7 +680,7 @@ function ibCheck(first){
   }
   (async()=>{
     const r=await autoTrade(sd,AN.preMg);
-    alog(`[봉 진행 중] ${sdn} 조건 ${Math.round((now-IB.since)/1000)}초 유지${bl?' (✕'+bl+' — 설정대로 매매)':''} · ${fmt(price,1)} · ${tt} · ${prog} 시점 → ${r}`,r.startsWith('실패')?'dn':(sd>0?'up':'dn'));
+    alog(`[봉 진행 중] ${sdn} 조건 ${held}초 유지${bl?' (✕'+bl+' — 설정대로 매매)':''} · ${fmt(price,1)} · ${tt} · ${prog} 시점 → ${r}`,r.startsWith('실패')?'dn':(sd>0?'up':'dn'));
     if(r.includes('진입 완료')&&acct.pos&&acct.pos.side===sd){acct.pos.ib={bar:bt,side:sd};save()}
   })();
 }
@@ -774,7 +784,7 @@ function renderScoreAn(tr){
     const stab=r.f&&r.l?`전반 ${fmt(r.f.m*100,2)}% / 후반 ${fmt(r.l.m*100,2)}%`:'';
     h+=`<tr><td style="font-size:12px">${nm}<div class="mut" style="font-size:11px">${stab}</div></td>${cell(r.a)}</tr>`});
   el.innerHTML=h;
-  const b=top[0],tot=res.length*1;
+  const tot=res.length;
   $('stch').innerHTML=`전체 ${tr.length}건 · 평균 ${fmt(st(tr).m*100,3)}%. 조합 ${tot}개를 시험해 고른 최고치는 <b>우연히 좋아 보이는 결과(과최적화)</b>일 수 있으니, 전반/후반 평균이 둘 다 + 이고 건수가 충분한지 확인하세요.`;
 }
 function renderStat(sig,c,E50,E200,n,raw,blk,xs){
@@ -827,7 +837,7 @@ const IV={'1m':'1','5m':'5','15m':'15','1h':'60','4h':'240','1d':'D'};
 const REST=['https://api.bybit.com','https://api.bytick.com'],WSH=['wss://stream.bybit.com','wss://stream.bytick.com'];
 let hostIdx=0,pingT=null;
 async function load(){
-  const id=++loadId;status('Bybit 시세 불러오는 중…');
+  const id=++loadId;setStat('Bybit 시세 불러오는 중…');
   let a=null,err='';
   for(let t=0;t<REST.length&&!a;t++){
     const h=(hostIdx+t)%REST.length;
@@ -839,7 +849,7 @@ async function load(){
     }catch(e){err=e.message}
   }
   if(id!==loadId)return;
-  if(!a||!a.length){status('연결 실패: '+err+' — 네트워크/지역 제한 확인, 자동 재시도 중',true);setTimeout(()=>{if(id===loadId)load()},6000);return}
+  if(!a||!a.length){setStat('연결 실패: '+err+' — 네트워크/지역 제한 확인, 자동 재시도 중',true);setTimeout(()=>{if(id===loadId)load()},6000);return}
   data=a.map(k=>({time:Math.floor(+k[0]/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]||0})).filter(d=>d.time>0&&d.open>0&&d.high>0&&d.low>0&&d.close>0).sort((x,y)=>x.time-y.time);
   price=data[data.length-1].close;lastTickMs=Date.now();lastAlert=0;lastAlertX=0;lastAlertB=0;TRIG='로드/봉 전환';compute(true);swTf=false;reconcilePos();renderAll();connect();loadHtf();backfill(id);
 }
@@ -861,10 +871,10 @@ async function backfill(id){
     data=add.concat(data);
     compute(false);
     if(rg)main.timeScale().setVisibleLogicalRange({from:rg.from+add.length,to:rg.to+add.length});
-    status(`과거 데이터 불러오는 중… ${data.length.toLocaleString()} / ${target.toLocaleString()}봉`);
+    setStat(`과거 데이터 불러오는 중… ${data.length.toLocaleString()} / ${target.toLocaleString()}봉`);
     await new Promise(r=>setTimeout(r,200));
   }
-  if(id===loadId)status('● Bybit 실시간 연결됨 ('+(cfg.mk==='spot'?'현물':'USDT 무기한')+') · '+data.length.toLocaleString()+'봉 로드');
+  if(id===loadId)setStat('● Bybit 실시간 연결됨 ('+(cfg.mk==='spot'?'현물':'USDT 무기한')+') · '+data.length.toLocaleString()+'봉 로드');
 }
 function connect(){
   if(ws){ws.onclose=null;ws.close()}clearInterval(pingT);
@@ -872,7 +882,7 @@ function connect(){
   ws=new WebSocket(`${WSH[hostIdx]}/v5/public/${cfg.mk}`);
   ws.onopen=()=>{
     ws.send(JSON.stringify({op:'subscribe',args:[`kline.${IV[cfg.tf]}.BTCUSDT`,'tickers.BTCUSDT']}));
-    status('● Bybit 실시간 연결됨 ('+(cfg.mk==='spot'?'현물':'USDT 무기한')+')');
+    setStat('● Bybit 실시간 연결됨 ('+(cfg.mk==='spot'?'현물':'USDT 무기한')+')');
     pingT=setInterval(()=>{if(ws&&ws.readyState===1)ws.send('{"op":"ping"}')},20000);
   };
   ws.onmessage=e=>{
@@ -895,11 +905,11 @@ function connect(){
       tick();
     }
   };
-  ws.onclose=()=>{clearInterval(pingT);if(my!==loadId)return;status('연결 끊김 · 재연결 중…',true);setTimeout(()=>{if(my===loadId)connect()},3000)};
+  ws.onclose=()=>{clearInterval(pingT);if(my!==loadId)return;setStat('연결 끊김 · 재연결 중…',true);setTimeout(()=>{if(my===loadId)connect()},3000)};
 }
 function tick(){
   $('px').textContent=fmt(price,1);
-  if(open24){const p=(price-open24)/open24*100;$('chg').textContent=(p>=0?'+':'')+fmt(p)+'%';$('chg').className=p>=0?'up':'dn'}
+  if(open24){const p=(price-open24)/open24*100||0;$('chg').textContent=(p>=0?'+':'')+fmt(p)+'%';$('chg').className=p>=0?'up':'dn'}
   pbCheck();checkPos();renderPos();semiTick();
 }
 
@@ -1002,7 +1012,7 @@ async function autoTrade(side,mg){
   let did='';
   if(acct.pos&&acct.pos.side!==side&&cfg.xm>0&&(mg??999)<cfg.xm)return `포지션 유지 — 반대 꺾임 ${fmt(mg,1)} < 반전 기준 ${cfg.xm}`;
   if(acct.pos&&acct.pos.side!==side){
-    const before=acct.pos;await closePos('신호 반전');
+    await closePos('신호 반전');
     if(acct.pos)return `실패: 기존 포지션 청산 못함 (${lastToastMsg})`;
     did='반대 포지션 청산 후 ';
     if($('opp').value==='exit')return did+'대기 (청산만 설정)';
@@ -1021,7 +1031,35 @@ function updMode(){
   else{m.textContent='· 모의';m.style.color=''}
   $('ast').textContent=cfg.auto?(tradePaused()?`⏸ 일시정지 — 매매 기준 봉은 ${cfg.atf}입니다 (그 봉으로 돌아오면 재개). `:`가동 중 [기준 ${cfg.atf||cfg.tf}${cfg.pure?' · 단순 모드':''}]: `)+'신호가 바뀌면 즉시 청산하고 반대 방향으로 진입합니다 (수수료 반영, TP/SL은 주문 패널 값 사용)':'정지: ON을 누르면 다음 확정 신호부터 자동 매매합니다 · 휴대폰은 화면을 끄거나 다른 앱으로 가면 멈출 수 있습니다';
 }
-function setAuto(v){if(v&&cfg.semi){toast('반자동 모드가 켜져 있어 자동매매를 켤 수 없습니다 (반자동 모드를 먼저 끄세요)');return}cfg.auto=v;if(v&&!cfg.atf)cfg.atf=cfg.tf;if(!v)cfg.atf='';wake(v);$('atb').textContent='자동매매 '+(v?'ON':'OFF');$('atb').className=v?'on':'';updMode()}
+function setAuto(v){if(v&&cfg.semi){toast('반자동 모드가 켜져 있어 자동매매를 켤 수 없습니다 (반자동 모드를 먼저 끄세요)');return}cfg.auto=v;if(v&&!cfg.atf)cfg.atf=cfg.tf;if(!v)cfg.atf='';wake(v);$('atb').textContent='자동매매 '+(v?'ON':'OFF');$('atb').className=v?'on':'';updMode();mdBtn()}
+// 모드는 셋 중 하나뿐이다: 꺼짐 / 내가 있음(반자동) / 자리 비움(자동). 체크박스 두 개를 따로 누르지 않도록 한 번에 전환한다.
+function curMode(){return cfg.semi?'semi':(cfg.auto?'auto':'off')}
+function setMode(m){
+  const was=curMode();if(was===m){mdBtn();return}
+  if(m==='auto'&&isLive()&&!confirm('실거래 자동매매를 시작합니다. 확정 신호마다 실제 주문이 나갑니다. 계속할까요?'))return;
+  cfg.semi=false;setAuto(false); // 둘 다 내린 뒤 하나만 올린다 (setAuto는 반자동이 켜져 있으면 ON을 거부한다)
+  if(was==='semi'){ // 대기 중이던 제안은 결정할 사람이 없으니 정리한다
+    const ns=Math.floor(NOW()/1000);let n=0;
+    props.forEach(p=>{if(p.status==='pending'){p.status='expired';p.note=(p.note?p.note+' · ':'')+'모드 전환';p.decAt=ns;p.decPx=price;FL.dec(p);n++}});
+    if(n)alog(`대기 중이던 제안 ${n}건을 만료 처리했습니다 (모드 전환)`,'mut');
+  }
+  ibReset(); // 반쯤 차오른 봉 진행 중 감시는 모드가 바뀌면 버린다
+  if(m==='semi')cfg.semi=true;
+  else if(m==='auto'){cfg.atf=cfg.tf;setAuto(true)}
+  save();wake(cfg.semi||cfg.auto);semiRender();semiStats();semiUI();mdBtn();updMode();
+  alog(m==='semi'?'모드: 🙋 내가 있음 — 반자동 ON · 자동 OFF. 신호가 나오면 제안 카드가 뜹니다'
+    :m==='auto'?`모드: 🚪 자리 비움 — 자동 ON (기준 ${cfg.atf}) · 반자동 OFF. 다음 신호부터 바로 진입합니다`
+    :'모드: 꺼짐 — 반자동·자동 모두 OFF. 신호 표시만 합니다',m==='auto'?'up':'mut');
+  toast(m==='semi'?'🙋 내가 있음 · 반자동':m==='auto'?'🚪 자리 비움 · 자동매매 ON · 기준 '+cfg.atf:'모드 꺼짐');
+}
+function mdBtn(){
+  const m=curMode(),b=$('mdbar');if(!b)return;
+  [...b.children].forEach(e=>{e.className=e.dataset.m===m?'on':''});
+  const s=$('semi');if(s)s.checked=!!cfg.semi;
+  const d=$('mdd');if(d)d.textContent=m==='semi'?'제안 카드와 알림만 뜹니다 — 진입은 내가 고릅니다. 이미 같은 방향을 들고 있는 제안은 소리·깜박임 없이 카드만 뜹니다.'
+    :m==='auto'?`신호가 나오면 바로 진입합니다 (기준 봉 ${cfg.atf||cfg.tf}). 제안 카드·알림은 뜨지 않습니다.`
+    :'반자동·자동 모두 꺼짐 — 차트와 신호만 표시합니다.';
+}
 function liveOk(){
   if($('tn').checked)return confirm('테스트넷 실거래 모드를 켭니다. testnet.bybit.com에서 발급한 테스트넷 키를 사용하세요. 계속할까요?');
   return prompt('메인넷은 실제 자금으로 주문이 나갑니다. 계속하려면 "실거래"를 입력하세요.')==='실거래';
@@ -1187,7 +1225,8 @@ $('flb').onclick=async()=>{
 FL.init();
 if(cfg.semi&&cfg.auto){setAuto(false);save()}
 $('semi').checked=!!cfg.semi;$('semip').checked=!!cfg.sp;$('semisf').checked=!!cfg.sf;$('semir').value=cfg.sr;$('semin').value=cfg.sn;
-$('semi').onchange=()=>{cfg.semi=$('semi').checked;if(cfg.semi&&cfg.auto)setAuto(false);save();wake(cfg.semi||cfg.auto);semiRender();alog(cfg.semi?'반자동 모드 ON — 신호가 나오면 제안 카드가 뜹니다 (자동 진입 없음)':'반자동 모드 OFF','mut');updMode()};
+$('semi').onchange=()=>setMode($('semi').checked?'semi':(cfg.auto?'auto':'off'));
+$('mdbar').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b)setMode(b.dataset.m)});
 $('semip').onchange=()=>{cfg.sp=$('semip').checked;save()};
 $('semisf').onchange=()=>{cfg.sf=$('semisf').checked;save();semiRender();semiUI()};
 $('semir').onchange=()=>{cfg.sr=Math.max(2,Math.min(60,+$('semir').value||6));$('semir').value=cfg.sr;save()};
@@ -1199,7 +1238,7 @@ $('semic2').onclick=()=>{if(!confirm('제안·결정 기록을 모두 지울까�
 $('semix').onclick=()=>{const rows=props.slice().reverse().map(p=>FL.decRow(p));const b=new Blob(['﻿'+FL.H3+'\n'+rows.join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='semi_decisions_'+(PROF||'main')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
 if(cfg.semi)wake(true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(cfg.semi||cfg.auto))wake(true)});
-semiRender();semiStats();setInterval(semiStats,15000);setInterval(semiUI,1000);semiUI();
+semiRender();semiStats();mdBtn();setInterval(semiStats,15000);setInterval(semiUI,1000);semiUI();
 if(PROF){const b=document.createElement('span');b.textContent='프로필 '+PROF;b.style.cssText='font-size:11px;padding:2px 8px;border-radius:8px;background:#f0b90b;color:#000;font-weight:600;white-space:nowrap';const a=document.getElementById('pst');if(a&&a.parentNode)a.parentNode.insertBefore(b,a.nextSibling);else document.body.appendChild(b)}
 $('alclr').onclick=()=>{alogs=[];LS.set('alog',alogs);renderAlog()};
 renderAlog();paintSimp();$('sm').addEventListener('change',paintZn);
