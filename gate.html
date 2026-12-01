@@ -69,6 +69,14 @@ code{font-size:13px;word-break:break-all}
       <button class="p" id="b-acode">확인</button>
     </div>
   </div>
+  <div id="v-menu" hidden>
+    <p class="sub" id="menu-user"></p>
+    <button class="p" id="m-pon">BTC 터미널 열기</button>
+    <button class="p" id="m-semi">BTC 반자동 터미널 열기</button>
+    <button class="p" id="m-sec">보안 설정 (OTP)</button>
+    <button class="p" id="m-admin" hidden>관리자 페이지</button>
+    <button class="p" id="m-out">로그아웃</button>
+  </div>
   <div id="v-sec" hidden>
     <p class="sub">개인 OTP(2단계 인증)는 선택입니다. 켜면 로그인할 때마다 Google Authenticator의 6자리가 필요합니다.</p>
     <p id="sec-state" style="font-weight:600"></p>
@@ -106,6 +114,7 @@ code{font-size:13px;word-break:break-all}
         isAdmin=true;
       }
     }catch(e){}
+    if(!q.has('go')){busy=false;showMenu(isAdmin,session);return}
     var r;
     try{
       var hd={authorization:'Bearer '+session.access_token,apikey:KEY,'x-device':dev()};
@@ -131,15 +140,27 @@ code{font-size:13px;word-break:break-all}
   }
 
   function $(i){return document.getElementById(i)}
+  function showMenu(isAdmin,session){
+    ['v-login','v-otp','v-sec','v-code'].forEach(function(i){$(i).hidden=true});$('v-menu').hidden=false;say('');
+    $('menu-user').textContent=((session.user&&session.user.email)||'로그인됨')+' 님, 열 프로그램을 고르세요.';
+    var keep=q.get('p');
+    function go(a){var u=new URLSearchParams();if(keep)u.set('p',keep);u.set('app',a);u.set('go','1');if(isAdmin)u.set('as','user');location.href=location.pathname+'?'+u.toString()}
+    $('m-pon').onclick=function(){go('pon')};
+    $('m-semi').onclick=function(){go('semi')};
+    $('m-sec').onclick=function(){location.href=location.pathname+'?security'};
+    $('m-admin').hidden=!isAdmin;
+    $('m-admin').onclick=function(){location.href=location.pathname};
+    $('m-out').onclick=function(){location.href=location.pathname+'?logout=1'};
+  }
   function showCode(c){
-    ['v-login','v-otp','v-sec'].forEach(function(i){$(i).hidden=true});$('v-code').hidden=false;
+    ['v-login','v-otp','v-sec','v-menu'].forEach(function(i){$(i).hidden=true});$('v-code').hidden=false;
     $('code-hint').textContent='이 계정의 개인 접속 코드가 만들어졌습니다.';
     $('code-ask').hidden=true;$('code-show').hidden=false;$('code-val').textContent=c;say('');
     $('b-copy').onclick=function(){try{navigator.clipboard.writeText(c).then(function(){say('복사했습니다.')},function(){say('복사하지 못했습니다. 직접 적어 두세요.',true)})}catch(e){say('복사하지 못했습니다. 직접 적어 두세요.',true)}};
     $('b-go').onclick=function(){$('code-val').textContent='';c='';$('v-code').hidden=true;location.reload()};
   }
   function askAccess(bad){
-    ['v-login','v-otp','v-sec'].forEach(function(i){$(i).hidden=true});$('v-code').hidden=false;
+    ['v-login','v-otp','v-sec','v-menu'].forEach(function(i){$(i).hidden=true});$('v-code').hidden=false;
     $('code-hint').textContent='새 기기입니다. 이 계정의 개인 접속 코드를 입력하세요.';
     $('code-show').hidden=true;$('code-ask').hidden=false;$('acode').value='';$('acode').focus();
     say(bad?'코드가 맞지 않습니다. 10회 틀리면 잠깁니다.':'',!!bad);
@@ -162,7 +183,7 @@ code{font-size:13px;word-break:break-all}
     sb.auth.getSession().then(function(r){if(r.data&&r.data.session){busy=false;load(r.data.session)}});
   }
   var fid=null,otpMode='',secMode=q.has('security');
-  function view(v){['v-login','v-otp','v-sec'].forEach(function(i){$(i).hidden=(i!==v)})}
+  function view(v){['v-login','v-otp','v-sec','v-menu'].forEach(function(i){$(i).hidden=(i!==v)})}
   async function factor(){var f=await sb.auth.mfa.listFactors();return f.error?null:((f.data.totp||[])[0]||null)}
   function askCode(mode,hint){otpMode=mode;$('otp-hint').textContent=hint;view('v-otp');say('');$('code').value='';$('code').focus()}
   async function needOtp(){
@@ -227,7 +248,7 @@ code{font-size:13px;word-break:break-all}
   if(q.get('logout')==='1'){sb.auth.signOut().then(function(){say('로그아웃했습니다.')});return}
   var ep=q.get('error_description');if(ep){say('로그인에 실패했습니다: '+ep,true)}
   sb.auth.getSession().then(function(r){if(r.data&&r.data.session)enter(r.data.session)});
-  sb.auth.onAuthStateChange(function(ev,s){if(ev==='SIGNED_IN'&&s&&!busy&&$('v-otp').hidden&&$('v-sec').hidden&&$('v-code').hidden)enter(s)});
+  sb.auth.onAuthStateChange(function(ev,s){if(ev==='SIGNED_IN'&&s&&!busy&&$('v-otp').hidden&&$('v-sec').hidden&&$('v-code').hidden&&$('v-menu').hidden)enter(s)});
 })();
 </script>
 </body>
