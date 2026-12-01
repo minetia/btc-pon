@@ -56,6 +56,15 @@ code{font-size:13px;word-break:break-all}
     <p class="sub" id="otp-hint"></p>
     <input class="otp" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
     <button class="p" id="b-otp">확인</button>
+    <button class="p" id="b-lost" type="button" style="border:0;min-height:36px;font-size:14px;color:var(--mut);text-decoration:underline" hidden>OTP를 잃어버렸어요</button>
+    <div id="otp-reset" hidden>
+      <p class="sub">가입한 이메일로 인증번호를 보냅니다. 인증이 끝나면 기존 OTP가 삭제되고 새 OTP를 바로 등록할 수 있습니다. (하루 3회까지)</p>
+      <p class="fine" id="o-mail" style="margin:0 0 10px"></p>
+      <button class="p" id="b-osend" type="button">인증번호 이메일로 받기</button>
+      <input class="otp" id="ocode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="인증번호" style="font-size:20px;letter-spacing:4px">
+      <button class="p" id="b-overify" type="button">확인하고 새 OTP 등록</button>
+      <button class="p" id="b-oback" type="button" style="border:0;min-height:36px;font-size:14px;color:var(--mut)">← OTP 입력으로 돌아가기</button>
+    </div>
   </div>
   <div id="v-code" hidden>
     <p class="sub" id="code-hint"></p>
@@ -241,7 +250,38 @@ code{font-size:13px;word-break:break-all}
   var fid=null,otpMode='',secMode=q.has('security');
   function view(v){['v-login','v-otp','v-sec','v-menu'].forEach(function(i){$(i).hidden=(i!==v)})}
   async function factor(){var f=await sb.auth.mfa.listFactors();return f.error?null:((f.data.totp||[])[0]||null)}
-  function askCode(mode,hint){otpMode=mode;$('otp-hint').textContent=hint;view('v-otp');say('');$('code').value='';$('code').focus()}
+  function lostPanel(on){
+    ['otp-hint','code','b-otp'].forEach(function(i){$(i).hidden=on});
+    $('b-lost').hidden=on||otpMode!=='login';$('otp-reset').hidden=!on;
+    if(on){$('ocode').value='';sb.auth.getSession().then(function(r){var s=r.data&&r.data.session;$('o-mail').textContent=(s&&s.user&&s.user.email)?'인증번호를 보낼 메일: '+s.user.email:''})}
+  }
+  function askCode(mode,hint){otpMode=mode;$('otp-hint').textContent=hint;view('v-otp');say('');lostPanel(false);$('code').value='';$('code').focus()}
+  async function sendLostOtp(){
+    var s=(await sb.auth.getSession()).data.session;if(!s||!s.user||!s.user.email){say('로그인 정보를 확인하지 못했습니다. 다시 로그인하세요.',true);return}
+    $('b-osend').disabled=true;say('인증번호를 보내는 중…');
+    var r=await sb.auth.signInWithOtp({email:s.user.email,options:{shouldCreateUser:false}});
+    setTimeout(function(){$('b-osend').disabled=false},30000);
+    if(r.error){say('인증번호를 보내지 못했습니다. 잠시 후 다시 시도하세요. ('+r.error.message+')',true);return}
+    say('인증번호를 보냈습니다. 메일(스팸함 포함)을 확인하고 번호를 입력하세요.');$('ocode').focus();
+  }
+  async function verifyLost(){
+    var t=$('ocode').value.replace(/\D/g,'');if(t.length<6){say('메일로 받은 인증번호를 입력하세요.',true);return}
+    var s=(await sb.auth.getSession()).data.session;if(!s||!s.user||!s.user.email){say('로그인 정보를 확인하지 못했습니다.',true);return}
+    $('b-overify').disabled=true;say('확인하는 중…');
+    var v=await sb.auth.verifyOtp({email:s.user.email,token:t,type:'email'});
+    if(v.error||!(v.data&&v.data.session)){$('b-overify').disabled=false;say('인증번호가 맞지 않거나 만료되었습니다.',true);return}
+    var ns=v.data.session;
+    try{
+      var r=await fetch(URL_+'/functions/v1/app',{method:'POST',headers:{authorization:'Bearer '+ns.access_token,apikey:KEY,'content-type':'application/json'},body:'{"action":"reset_otp"}'});
+      $('b-overify').disabled=false;
+      if(r.ok){$('ocode').value='';await startEnroll();say('기존 OTP를 삭제했습니다. 아래 QR로 새 OTP를 등록하세요.');return}
+      var j={};try{j=await r.json()}catch(e){}
+      if(j.error==='too_many')say('오늘 OTP 재설정 횟수(3회)를 넘었습니다. 내일 다시 시도하거나 관리자에게 문의하세요.',true);
+      else if(j.error==='email_verify')say('이메일 인증이 확인되지 않았습니다. 인증번호를 다시 받아 입력하세요.',true);
+      else if(j.error==='admin')say('관리자 계정은 이 방법을 쓸 수 없습니다.',true);
+      else say('재설정하지 못했습니다 ('+r.status+'). 관리자에게 문의하세요.',true);
+    }catch(e){$('b-overify').disabled=false;say('서버에 연결하지 못했습니다.',true)}
+  }
   async function needOtp(){
     var f=await factor();if(!f){say('OTP 정보를 불러오지 못했습니다.',true);return}
     fid=f.id;$('enroll').hidden=true;
@@ -303,6 +343,10 @@ code{font-size:13px;word-break:break-all}
   $('b-rback').onclick=function(){askAccess(false)};
   $('acode').addEventListener('keydown',function(e){if(e.key==='Enter')submitAccess()});
   $('b-otp').onclick=submitOtp;
+  $('b-lost').onclick=function(){lostPanel(true);say('')};
+  $('b-osend').onclick=sendLostOtp;$('b-overify').onclick=verifyLost;
+  $('ocode').addEventListener('keydown',function(e){if(e.key==='Enter')verifyLost()});
+  $('b-oback').onclick=function(){lostPanel(false)};
   $('code').addEventListener('keydown',function(e){if(e.key==='Enter')submitOtp()});
   $('b-open').onclick=function(){var u=new URLSearchParams();if(q.get('p'))u.set('p',q.get('p'));u.set('app',app);u.set('go','1');if(q.get('as')==='user')u.set('as','user');location.href=location.pathname+'?'+u.toString()};
   if(q.get('bye')==='1'){say('탈퇴가 완료되었습니다. 계정과 접속 기록을 삭제했습니다.')}
