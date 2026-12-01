@@ -102,7 +102,7 @@ h3{margin:0 0 6px;font-size:13px}
     <label>RSI<input id="pr" type="number"></label><label>Stoch<input id="ps" type="number"></label>
     <label>K<input id="pk" type="number"></label><label>D<input id="pd" type="number"></label>
     <label>과매도<input id="os" type="number"></label><label>과매수<input id="ob" type="number"></label><label>신호 방식<select id="sm"><option value="any">꺾임 (전 구간)</option><option value="both">꺾임 또는 K/D 교차 (전 구간)</option><option value="zone">꺾임 (과매도/과매수 구간만)</option><option value="cross">교차 (기존)</option><option value="xany">교차 반전 (구간 무관)</option><option value="xturn">교차 진입 + 꺾임 청산 (구간 무관)</option></select></label><label>꺾임 기준선<select id="tl"><option value="K">K선</option><option value="D">D선</option></select></label><label>최소 꺾임 폭<input id="mb" type="number" step="0.5" title="K가 꺾인 뒤 첫 봉의 최소 변화량"></label><label title="보유 중 반대 방향으로 꺾일 때, 꺾임이 이 값(K 포인트) 이상일 때만 청산·반전합니다. 작은 꺾임은 무시하고 포지션 유지. 0이면 모든 반대 신호에서 즉시 반전. 과거 6.7년 검증: 1일·4시간 10~20, 15분은 효과 없음">반전 최소 꺾임<input id="xm" type="number" step="1" min="0"></label><button id="preset" title="1h·EMA200 필터·꺾임(20/80)·손절 2%·레버리지 5">검증 프리셋 적용</button><button id="preset4h" title="4h · 교차 진입 + 꺾임 청산 · RSI34/Stoch21/K1 · D선 꺾임폭 6 (실험용, 통계적으로 확정되지 않음)">4h 실험 프리셋</button><label>최소점수<input id="msc" type="number" title="0=끄기"></label><label>과거 데이터<select id="histn"><option value="1000">1,000봉</option><option value="3000">3,000봉</option><option value="5000">5,000봉</option><option value="10000">10,000봉</option><option value="20000">20,000봉</option></select></label>
-    <label><input id="t50" type="checkbox">EMA50 추세필터</label><label><input id="rf" type="checkbox">RSI 방향확인</label><label><input id="obz" type="checkbox">OB 존 표시</label><label><input id="t200" type="checkbox">EMA200 추세필터</label><label title="급등(12·24봉 수익이 변동성 대비 +2σ 이상) 직후 6봉 안의 숏 차단 — 과거 4년 1시간봉에서 매년 손실"><input id="spk" type="checkbox">급등 직후 숏 차단</label><label title="손절 = ATR×배수, 손절 시 손실 = 잔고×리스크% 가 되도록 증거금을 자동 계산"><input id="rsz" type="checkbox">리스크 기반 크기·ATR 손절</label><label>리스크%<input id="rk" type="number" step="0.1"></label><label>ATR 배수<input id="ak" type="number" step="0.5"></label><label title="상승추세에서 숏 / 하락추세에서 롱 / K 과열 고착 / 돌파 직후 반대 진입을 차단"><input id="arb" type="checkbox">방향 심판</label><label title="자동매매 중 확정봉 기준으로 추세와 반대 방향인 포지션을 자동 청산"><input id="arbx" type="checkbox">역행 포지션 자동 정리</label><label><input id="btsl" type="checkbox">백테스트에 손절/익절 반영</label>
+    <label><input id="t50" type="checkbox">EMA50 추세필터</label><label><input id="rf" type="checkbox">RSI 방향확인</label><label><input id="obz" type="checkbox">OB 존 표시</label><label title="차트의 L/S·등급·×·X·D+/D-·OB▲ 같은 영문/기호 글자를 켜고 끕니다. 화살표와 도형은 그대로 보입니다"><input id="mt" type="checkbox">차트 글자 표시</label><label><input id="t200" type="checkbox">EMA200 추세필터</label><label title="급등(12·24봉 수익이 변동성 대비 +2σ 이상) 직후 6봉 안의 숏 차단 — 과거 4년 1시간봉에서 매년 손실"><input id="spk" type="checkbox">급등 직후 숏 차단</label><label title="손절 = ATR×배수, 손절 시 손실 = 잔고×리스크% 가 되도록 증거금을 자동 계산"><input id="rsz" type="checkbox">리스크 기반 크기·ATR 손절</label><label>리스크%<input id="rk" type="number" step="0.1"></label><label>ATR 배수<input id="ak" type="number" step="0.5"></label><label title="상승추세에서 숏 / 하락추세에서 롱 / K 과열 고착 / 돌파 직후 반대 진입을 차단"><input id="arb" type="checkbox">방향 심판</label><label title="자동매매 중 확정봉 기준으로 추세와 반대 방향인 포지션을 자동 청산"><input id="arbx" type="checkbox">역행 포지션 자동 정리</label><label><input id="btsl" type="checkbox">백테스트에 손절/익절 반영</label>
    </div>
    <div class="bar">
     <label><input id="snd" type="checkbox">소리</label><button id="notif">브라우저 알림 허용</button>
@@ -179,7 +179,7 @@ const LS=(()=>{
   return api;
 })();
 const MOB=matchMedia('(max-width:900px)').matches;
-const cfg=Object.assign({mk:'linear',tf:'15m',pr:14,ps:14,pk:3,pd:3,os:25,ob:75,msc:0,hist:MOB?3000:5000,obz:true,sm:'any',tl:'K',mb:3,t200:false,btsl:false,arb:true,arbx:false,late:2,arbf:true,alock:false,atf:'',pure:false,arbm:'trade',xm:0,spk:true,rsz:false,rk:1,ak:2,t50:false,rf:false,snd:true,auto:false,ib:false,ibm:67,ibc:'cancel',pb:false,pbf:25,pbw:2},LS.get('cfg',{}));
+const cfg=Object.assign({mk:'linear',tf:'15m',pr:14,ps:14,pk:3,pd:3,os:25,ob:75,msc:0,hist:MOB?3000:5000,obz:true,mt:true,sm:'any',tl:'K',mb:3,t200:false,btsl:false,arb:true,arbx:false,late:2,arbf:true,alock:false,atf:'',pure:false,arbm:'trade',xm:0,spk:true,rsz:false,rk:1,ak:2,t50:false,rf:false,snd:true,auto:false,ib:false,ibm:67,ibc:'cancel',pb:false,pbf:25,pbw:2},LS.get('cfg',{}));
 let acct=LS.get('acct',{bal:10000,pos:null,hist:[]}),slog=LS.get('slog',[]);
 if(!acct||typeof acct!=='object')acct={bal:10000,pos:null,hist:[]};
 if(!Array.isArray(acct.hist))acct.hist=[];
@@ -339,6 +339,7 @@ function score(i,side,K,D,R,E20,E50,E200,obs){
   v=SP.reduce((x,y)=>x+y,0);
   return Math.round(v);
 }
+const TXT=s=>cfg.mt?s:'';
 function compute(first){
   if(data.length<60)return;
   const n=data.length,c=data.map(d=>d.close);
@@ -415,13 +416,13 @@ function compute(first){
   const ln=a=>data.map((d,i)=>a[i]==null?{time:d.time}:{time:d.time,value:a[i]});
   ks.setData(ln(K));ds.setData(ln(D));rs.setData(ln(R));
   const BT=!!(cfg.pure||cfg.arbm==='trade');
-  cs.setMarkers(sig.map(s=>({time:MT(s.i),position:s.side>0?'belowBar':'aboveBar',color:s.side>0?'#20e3a0':'#ff5a5f',shape:s.side>0?'arrowUp':'arrowDown',text:(s.side>0?'L ':'S ')+GR(s.sc)})).concat(BT?blk.map(b=>({time:MT(b.i),position:b.side>0?'belowBar':'aboveBar',color:b.side>0?'#20e3a0':'#ff5a5f',shape:b.side>0?'arrowUp':'arrowDown',text:(b.side>0?'L ':'S ')+'×'})):[]).concat(xs.map(x=>({time:MT(x.i),position:x.close>0?'aboveBar':'belowBar',color:'#f0b90b',shape:'square',text:'X'}))).sort((p,q)=>p.time-q.time));
+  cs.setMarkers(sig.map(s=>({time:MT(s.i),position:s.side>0?'belowBar':'aboveBar',color:s.side>0?'#20e3a0':'#ff5a5f',shape:s.side>0?'arrowUp':'arrowDown',text:TXT((s.side>0?'L ':'S ')+GR(s.sc))})).concat(BT?blk.map(b=>({time:MT(b.i),position:b.side>0?'belowBar':'aboveBar',color:b.side>0?'#20e3a0':'#ff5a5f',shape:b.side>0?'arrowUp':'arrowDown',text:TXT((b.side>0?'L ':'S ')+'×')})):[]).concat(xs.map(x=>({time:MT(x.i),position:x.close>0?'aboveBar':'belowBar',color:'#f0b90b',shape:'square',text:TXT('X')}))).sort((p,q)=>p.time-q.time));
   const mk=new Map();
   cr.forEach(x=>mk.set(data[x.i].time,{time:data[x.i].time,position:'inBar',color:x.side>0?'#20e3a0aa':'#ff5a5faa',shape:'circle',size:1}));
-  sig.forEach(s=>mk.set(MT(s.i),{time:MT(s.i),position:s.side>0?'belowBar':'aboveBar',color:s.side>0?'#20e3a0':'#ff5a5f',shape:s.side>0?'arrowUp':'arrowDown',text:String(s.sc)}));
-  blk.forEach(b=>{mk.set(MT(b.i),BT?{time:MT(b.i),position:b.side>0?'belowBar':'aboveBar',color:b.side>0?'#20e3a0':'#ff5a5f',shape:b.side>0?'arrowUp':'arrowDown',text:'×'}:{time:MT(b.i),position:'inBar',color:'#7d8699',shape:'circle',size:1,text:'×'})});
+  sig.forEach(s=>mk.set(MT(s.i),{time:MT(s.i),position:s.side>0?'belowBar':'aboveBar',color:s.side>0?'#20e3a0':'#ff5a5f',shape:s.side>0?'arrowUp':'arrowDown',text:TXT(String(s.sc))}));
+  blk.forEach(b=>{mk.set(MT(b.i),BT?{time:MT(b.i),position:b.side>0?'belowBar':'aboveBar',color:b.side>0?'#20e3a0':'#ff5a5f',shape:b.side>0?'arrowUp':'arrowDown',text:TXT('×')}:{time:MT(b.i),position:'inBar',color:'#7d8699',shape:'circle',size:1,text:TXT('×')})});
   ks.setMarkers([...mk.values()].sort((a,b)=>a.time-b.time));
-  const dm=new Map();divs.slice(-40).forEach(d=>dm.set(data[d.i].time,{time:data[d.i].time,position:'inBar',color:d.side>0?'#20e3a0':'#ff5a5f',shape:'square',size:1,text:d.side>0?'D+':'D-'}));
+  const dm=new Map();divs.slice(-40).forEach(d=>dm.set(data[d.i].time,{time:data[d.i].time,position:'inBar',color:d.side>0?'#20e3a0':'#ff5a5f',shape:'square',size:1,text:TXT(d.side>0?'D+':'D-')}));
   rs.setMarkers([...dm.values()].sort((a,b)=>a.time-b.time));
   if(osL)ks.removePriceLine(osL);if(obL)ks.removePriceLine(obL);
   osL=ks.createPriceLine({price:cfg.os,color:'#7d8699',lineStyle:2,lineWidth:1,axisLabelVisible:true,title:''});
@@ -429,7 +430,7 @@ function compute(first){
   bp.set([{hi:100,lo:cfg.ob,fill:'rgba(255,90,95,.09)',full:true},{hi:cfg.os,lo:0,fill:'rgba(32,227,160,.09)',full:true}]);
   // OB 존: 가격에 가까운 활성 존 8개
   const act=obs.filter(o=>o.end==null).sort((x,y)=>Math.abs((x.hi+x.lo)/2-c[n-1])-Math.abs((y.hi+y.lo)/2-c[n-1])).slice(0,8);
-  zp.set(cfg.obz?act.map(o=>({t:o.t,hi:o.hi,lo:o.lo,fill:o.type>0?'rgba(20,184,166,.13)':'rgba(239,68,68,.13)',line:o.type>0?'rgba(20,184,166,.75)':'rgba(239,68,68,.75)',label:o.type>0?'OB▲':'OB▼'})):[]);
+  zp.set(cfg.obz?act.map(o=>({t:o.t,hi:o.hi,lo:o.lo,fill:o.type>0?'rgba(20,184,166,.13)':'rgba(239,68,68,.13)',line:o.type>0?'rgba(20,184,166,.75)':'rgba(239,68,68,.75)',label:TXT(o.type>0?'OB▲':'OB▼')})):[]);
   if(first){main.timeScale().setVisibleLogicalRange({from:n-(MOB?70:120),to:n+6})}
   // 분석 상태
   const L=n-1,zn=v=>v<=cfg.os?0:v>=cfg.ob?2:1;let zb=1;while(L-zb>=0&&K[L-zb]!=null&&zn(K[L-zb])===zn(K[L]))zb++;
@@ -646,7 +647,7 @@ function renderStat(sig,c,E50,E200,n,raw,blk,xs){
 }
 function syncUI(){
   ['pr','ps','pk','pd','os','ob','msc','mb','xm','rk','ak','late','ibm','pbf','pbw'].forEach(k=>$(k).value=cfg[k]);
-  ['t50','t200','rf','btsl','arb','arbx','obz','snd','spk','rsz','pb','ib'].forEach(k=>$(k).checked=!!cfg[k]);
+  ['t50','t200','rf','btsl','arb','arbx','obz','mt','snd','spk','rsz','pb','ib'].forEach(k=>$(k).checked=!!cfg[k]);
   $('sm').value=cfg.sm;$('arbm').value=cfg.arbm||'trade';$('tl').value=cfg.tl||'K';$('histn').value=String(cfg.hist);
 }
 function applyPreset(){
@@ -943,10 +944,12 @@ function renderAll(){renderPos();renderHist();renderLog();tick()}
 function buildTfs(){
   $('tfs').innerHTML='';
   TFS.forEach(t=>{const b=document.createElement('button');b.textContent=t;b.className=t===cfg.tf?'on':'';b.onclick=()=>{if(cfg.tf===t)return;cfg.tf=t;swTf=!!cfg.auto;if(cfg.auto)alog(`화면 봉 전환 → ${t} ${cfg.alock?'(매매 기준 '+cfg.atf+' 고정)':'(자동매매 기준이 '+t+'로 이동)'}`,'mut');if(cfg.auto&&!cfg.alock)cfg.atf=t;save();buildTfs();load();updMode()};$('tfs').appendChild(b)});
-  $('tfs').insertAdjacentHTML('beforeend','<span class="mut" style="margin-left:10px">EMA <b style="color:#3b82f6">20</b> <b style="color:#f59e0b">50</b> <b style="color:#e879f9">200</b> · 박스=OB 존</span>');
+  $('tfs').insertAdjacentHTML('beforeend','<span class="mut" style="margin-left:10px">EMA <b style="color:#3b82f6">20</b> <b style="color:#f59e0b">50</b> <b style="color:#e879f9">200</b> · 박스=OB 존</span><button id="mtb" title="차트의 L/S·등급·×·D+ 등 글자 표시 켜기/끄기" style="margin-left:8px"></button>');
+  $('mtb').onclick=()=>{cfg.mt=!cfg.mt;save();compute(false);mtBtn()};mtBtn();
 }
 ['pr','ps','pk','pd','os','ob','msc','mb','xm','rk','ak','late','ibm','pbf','pbw'].forEach(k=>{$(k).value=cfg[k];$(k).onchange=()=>{cfg[k]=+$(k).value;save();compute(false)}});
-['t50','rf','snd','obz','t200','btsl','arb','arbx','spk','rsz'].forEach(k=>{$(k).checked=cfg[k];$(k).onchange=()=>{cfg[k]=$(k).checked;save();if(k!=='snd')compute(false)}});
+['t50','rf','snd','obz','mt','t200','btsl','arb','arbx','spk','rsz'].forEach(k=>{$(k).checked=cfg[k];$(k).onchange=()=>{cfg[k]=$(k).checked;save();if(k!=='snd')compute(false);if(k==='mt')mtBtn()}});
+function mtBtn(){const b=$('mtb');if(b){b.textContent='글자 '+(cfg.mt?'ON':'OFF');b.style.opacity=cfg.mt?1:.6;$('mt').checked=!!cfg.mt}}
 $('mk').value=cfg.mk;$('mk').onchange=()=>{cfg.mk=$('mk').value;save();load()};
 $('bl').onclick=()=>openPos(1);$('bs').onclick=()=>openPos(-1);$('cl').onclick=()=>closePos('수동');
 $('stat').onclick=stats;
