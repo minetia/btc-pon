@@ -1246,14 +1246,17 @@ $('arbm').value=cfg.arbm||'trade';$('arbm').onchange=()=>{cfg.arbm=$('arbm').val
 $('alock').checked=!!cfg.alock;$('alock').onchange=()=>{cfg.alock=$('alock').checked;if(cfg.alock&&cfg.auto)cfg.atf=cfg.tf;save();updMode();alog(cfg.alock?`매매 봉 고정: ${cfg.atf||cfg.tf}`:'매매 봉 고정 해제 (화면 봉을 따라감)','mut')};
 $('pb').checked=!!cfg.pb;$('pb').onchange=()=>{cfg.pb=$('pb').checked;if(!cfg.pb)PB=null;save();drawLines();alog(cfg.pb?`눌림 진입 ON — 신호 확정 후 신호 봉 저점(숏은 고점)~종가 폭의 ${cfg.pbf}%만큼 되돌아오면 진입, ${cfg.pbw}봉 안에 안 오면 포기`:'눌림 진입 OFF — 신호 확정 즉시 진입','mut')};
 $('wl').checked=!!cfg.wl;$('wlw').value=cfg.wlw;$('wlong').checked=!!cfg.wlong;$('wtrend').checked=!!cfg.wtrend;
-function wlUI(){const on=!!cfg.wl;$('wls').textContent=on?`하위봉 ${ (LT[cfg.tf]||['-'])[0] } 벽 ${LTOB.length}개 감시 중`:'';}
+function wlUI(){const on=!!cfg.wl;
+  ['wlw','wlong','wtrend'].forEach(k=>{const e=$(k);if(!e)return;e.disabled=!on;const l=e.closest('label');if(l){l.style.opacity=on?1:.4;l.style.cursor=on?'':'not-allowed'}});
+  $('wls').textContent=on?`하위봉 ${(LT[cfg.tf]||['-'])[0]} 벽 ${LTOB.length}개 감시 중`:'← 켜야 아래 두 설정이 작동합니다';
+  $('wls').className=on?'mut':'dn';}
 $('wl').onchange=()=>{cfg.wl=$('wl').checked;if(!cfg.wl)WL=null;else{cfg.pb=false;$('pb').checked=false;cfg.ib=false;$('ib').checked=false}
   save();drawLines();loadLtf(true).then(wlUI);
   alog(cfg.wl?`벽 지정가 진입 ON — 신호가 확정되면 하위봉(${(LT[cfg.tf]||['-'])[0]}) 벽에 지정가를 걸고 ${cfg.wlw}봉 안에 도달하면 진입${cfg.wlong?' · 롱 전용':''}${cfg.wtrend?' · EMA200 추세만':''}. 눌림/봉 진행 중 진입은 꺼집니다`:'벽 지정가 진입 OFF','mut')};
 $('wlw').onchange=()=>{cfg.wlw=Math.max(1,Math.min(50,+$('wlw').value||8));$('wlw').value=cfg.wlw;save()};
 $('wlong').onchange=()=>{cfg.wlong=$('wlong').checked;save();alog(cfg.wlong?'롱 전용 ON — 숏 신호는 청산만 하고 진입하지 않습니다':'롱 전용 OFF — 숏도 진입합니다','mut')};
 $('wtrend').onchange=()=>{cfg.wtrend=$('wtrend').checked;save();alog(cfg.wtrend?'EMA200 추세 필터 ON — 가격이 EMA200 위일 때만 롱, 아래일 때만 숏':'EMA200 추세 필터 OFF','mut')};
-setInterval(wlUI,5000);
+wlUI();setInterval(wlUI,5000);
 $('pw').onclick=()=>{
   Object.assign(cfg,{tf:'4h',pure:true,sm:'both',tl:'K',mb:3,xm:0,pr:14,ps:14,pk:3,pd:3,os:25,ob:75,msc:0,
     t50:false,t200:false,rf:false,arbx:false,arbm:'trade',rsz:false,wl:true,wlw:8,wlong:true,wtrend:true,pb:false,ib:false});
