@@ -114,13 +114,14 @@ code{font-size:13px;word-break:break-all}
   if(!window.supabase){say('로그인 모듈을 불러오지 못했습니다. 인터넷 연결을 확인하세요.',true);return}
   var sb=window.supabase.createClient(URL_,KEY,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true}});
 
-  var busy=false,pendingCode='';
+  var busy=false,busyAt=0,pendingCode='';
+  function tfetch(u,o,ms){var c=new AbortController();var t=setTimeout(function(){c.abort()},ms||20000);o=o||{};o.signal=c.signal;return fetch(u,o).finally(function(){clearTimeout(t)})}
   async function load(session){
-    if(busy)return;busy=true;
+    if(busy&&Date.now()-busyAt<25000)return;busy=true;busyAt=Date.now();
     say('권한을 확인하는 중…');
     var isAdmin=false;
     try{
-      var ar=await fetch(URL_+'/functions/v1/admin',{method:'POST',headers:{authorization:'Bearer '+session.access_token,apikey:KEY,'content-type':'application/json'},body:'{"action":"page"}'});
+      var ar=await tfetch(URL_+'/functions/v1/admin',{method:'POST',headers:{authorization:'Bearer '+session.access_token,apikey:KEY,'content-type':'application/json'},body:'{"action":"page"}'});
       if(ar.ok){
         if(q.get('as')!=='user'){var ah=await ar.text();document.open();document.write(ah);document.close();return}
         isAdmin=true;
@@ -131,7 +132,7 @@ code{font-size:13px;word-break:break-all}
     try{
       var hd={authorization:'Bearer '+session.access_token,apikey:KEY,'x-device':dev()};
       if(pendingCode)hd['x-code']=pendingCode;
-      r=await fetch(URL_+'/functions/v1/app?f='+app,{headers:hd});
+      r=await tfetch(URL_+'/functions/v1/app?f='+app,{headers:hd});
     }catch(e){busy=false;say('서버에 연결하지 못했습니다. 잠시 후 다시 시도하세요.',true);return}
     if(r.ok){
       var html=await r.text();
@@ -228,6 +229,7 @@ code{font-size:13px;word-break:break-all}
     run.then(function(r){
       $('b-in').disabled=false;$('b-up').disabled=false;
       if(r.error){say(up?'가입하지 못했습니다: '+r.error.message:'이메일 또는 비밀번호가 맞지 않거나 이메일 확인이 아직 안 됐습니다.',true);return}
+      if(!up&&r.data&&r.data.session){busy=false;enter(r.data.session);return}
       if(up&&!(r.data&&r.data.session)){$('pw').value='';say('확인 메일을 보냈습니다. 메일의 링크를 누른 뒤 다시 로그인하세요. 스팸함도 확인해 보세요.')}
     });
   }
