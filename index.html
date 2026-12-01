@@ -18,7 +18,7 @@ header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:8px 12px;
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:8px;padding:8px}
 .grid>div{min-width:0}
 #mbar{display:none}
-.box{background:var(--p);border:1px solid var(--bd);border-radius:8px;padding:8px;margin-bottom:8px}
+.box{background:var(--p);border:1px solid var(--bd);border-radius:8px;padding:8px;margin-bottom:8px;overflow-x:auto}
 .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
 button,select,input{font:inherit;color:var(--fg);background:var(--p2);border:1px solid var(--bd);border-radius:6px;padding:4px 8px}
 button{cursor:pointer}button.on{border-color:var(--ac);color:var(--ac)}
@@ -37,6 +37,17 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:4px 6px;t
 h3{margin:0 0 6px;font-size:13px}
 
 /* ===== 휴대폰 / 태블릿 (≤900px) ===== */
+@media(max-width:1500px){ /* 표가 상자 밖으로 나가 옆 칸을 덮던 문제 */
+  #an td,#stt td,#an th,#stt th{white-space:normal}
+}
+@media(max-width:1200px){
+  .cols2{grid-template-columns:minmax(0,1fr)}
+  table{font-size:11px}th,td{padding:3px 5px}
+}
+@media(min-width:901px) and (max-width:1100px){
+  .grid{grid-template-columns:minmax(0,1fr) 300px;gap:6px;padding:6px}
+  #main{height:clamp(220px,40vh,400px)}#sub{height:clamp(120px,20vh,200px)}
+}
 @media(max-width:900px){
   html{-webkit-text-size-adjust:100%}
   body{padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))}
