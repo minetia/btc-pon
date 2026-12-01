@@ -68,6 +68,15 @@ code{font-size:13px;word-break:break-all}
     <div id="code-ask" hidden>
       <input class="otp" id="acode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="XXXX-XXXX-XXXX" style="font-size:20px;letter-spacing:2px">
       <button class="p" id="b-acode">확인</button>
+      <button class="p" id="b-forgot" type="button" style="border:0;min-height:36px;font-size:14px;color:var(--mut);text-decoration:underline">코드를 잊어버렸어요</button>
+    </div>
+    <div id="code-reset" hidden>
+      <p class="sub">가입한 이메일로 인증번호를 보냅니다. 인증이 끝나면 기존 코드와 등록된 기기가 모두 해제되고 새 코드가 만들어집니다. (하루 3회까지)</p>
+      <p class="fine" id="r-mail" style="margin:0 0 10px"></p>
+      <button class="p" id="b-sendotp" type="button">인증번호 이메일로 받기</button>
+      <input class="otp" id="rcode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="인증번호" style="font-size:20px;letter-spacing:4px">
+      <button class="p" id="b-rverify" type="button">확인하고 새 코드 받기</button>
+      <button class="p" id="b-rback" type="button" style="border:0;min-height:36px;font-size:14px;color:var(--mut)">← 코드 입력으로 돌아가기</button>
     </div>
   </div>
   <div id="v-menu" hidden>
@@ -135,7 +144,7 @@ code{font-size:13px;word-break:break-all}
     if(j.error==='mfa'){needOtp();return}
     if(j.error==='code_issued'&&j.code){showCode(j.code);return}
     if(j.error==='code_required'||j.error==='code_bad'){pendingCode='';askAccess(j.error==='code_bad');return}
-    if(j.error==='locked'){say('접속 코드를 너무 많이 틀려 잠겼습니다. 관리자에게 코드 재발급을 요청하세요.',true);return}
+    if(j.error==='locked'){showForgot('접속 코드를 10번 틀려 잠겼습니다. 이메일 인증으로 새 코드를 받을 수 있습니다.');return}
     if(j.error==='retry'){say('잠시 후 다시 시도하세요.',true);return}
     if(j.error==='device_limit'){say('이 계정은 기기 '+(j.limit||2)+'대까지만 사용할 수 있습니다. 다른 기기를 정리하려면 관리자에게 문의하세요.',true);return}
     if(j.error==='license'){say('승인 대기 중이거나 이용이 중지된 계정입니다. 관리자 승인 후 이용할 수 있습니다.',true);return}
@@ -167,15 +176,47 @@ code{font-size:13px;word-break:break-all}
   function showCode(c){
     ['v-login','v-otp','v-sec','v-menu'].forEach(function(i){$(i).hidden=true});$('v-code').hidden=false;
     $('code-hint').textContent='이 계정의 개인 접속 코드가 만들어졌습니다.';
-    $('code-ask').hidden=true;$('code-show').hidden=false;$('code-val').textContent=c;say('');
+    $('code-ask').hidden=true;$('code-reset').hidden=true;$('code-show').hidden=false;$('code-val').textContent=c;say('');
     $('b-copy').onclick=function(){try{navigator.clipboard.writeText(c).then(function(){say('복사했습니다.')},function(){say('복사하지 못했습니다. 직접 적어 두세요.',true)})}catch(e){say('복사하지 못했습니다. 직접 적어 두세요.',true)}};
     $('b-go').onclick=function(){$('code-val').textContent='';c='';$('v-code').hidden=true;location.reload()};
   }
   function askAccess(bad){
     ['v-login','v-otp','v-sec','v-menu'].forEach(function(i){$(i).hidden=true});$('v-code').hidden=false;
     $('code-hint').textContent='새 기기입니다. 이 계정의 개인 접속 코드를 입력하세요.';
-    $('code-show').hidden=true;$('code-ask').hidden=false;$('acode').value='';$('acode').focus();
+    $('code-show').hidden=true;$('code-reset').hidden=true;$('code-ask').hidden=false;$('acode').value='';$('acode').focus();
     say(bad?'코드가 맞지 않습니다. 10회 틀리면 잠깁니다.':'',!!bad);
+  }
+  function showForgot(m){
+    ['v-login','v-otp','v-sec','v-menu'].forEach(function(i){$(i).hidden=true});$('v-code').hidden=false;
+    $('code-hint').textContent='접속 코드 재발급';$('code-show').hidden=true;$('code-ask').hidden=true;$('code-reset').hidden=false;
+    $('rcode').value='';
+    sb.auth.getSession().then(function(r){var s=r.data&&r.data.session;$('r-mail').textContent=(s&&s.user&&s.user.email)?'인증번호를 보낼 메일: '+s.user.email:''});
+    say(m||'');
+  }
+  async function sendResetOtp(){
+    var s=(await sb.auth.getSession()).data.session;if(!s||!s.user||!s.user.email){say('로그인 정보를 확인하지 못했습니다. 다시 로그인하세요.',true);return}
+    $('b-sendotp').disabled=true;say('인증번호를 보내는 중…');
+    var r=await sb.auth.signInWithOtp({email:s.user.email,options:{shouldCreateUser:false}});
+    setTimeout(function(){$('b-sendotp').disabled=false},30000);
+    if(r.error){say('인증번호를 보내지 못했습니다. 잠시 후 다시 시도하세요. ('+r.error.message+')',true);return}
+    say('인증번호를 보냈습니다. 메일(스팸함 포함)을 확인하고 번호를 입력하세요.');$('rcode').focus();
+  }
+  async function verifyReset(){
+    var t=$('rcode').value.replace(/\D/g,'');if(t.length<6){say('메일로 받은 인증번호를 입력하세요.',true);return}
+    var s=(await sb.auth.getSession()).data.session;if(!s||!s.user||!s.user.email){say('로그인 정보를 확인하지 못했습니다.',true);return}
+    $('b-rverify').disabled=true;say('확인하는 중…');
+    var v=await sb.auth.verifyOtp({email:s.user.email,token:t,type:'email'});
+    if(v.error||!(v.data&&v.data.session)){$('b-rverify').disabled=false;say('인증번호가 맞지 않거나 만료되었습니다.',true);return}
+    var ns=v.data.session;
+    try{
+      var r=await fetch(URL_+'/functions/v1/app',{method:'POST',headers:{authorization:'Bearer '+ns.access_token,apikey:KEY,'content-type':'application/json'},body:'{"action":"reset_code"}'});
+      $('b-rverify').disabled=false;
+      if(r.ok){$('rcode').value='';pendingCode='';busy=false;load(ns);return}
+      var j={};try{j=await r.json()}catch(e){}
+      if(j.error==='too_many')say('오늘 재발급 횟수(3회)를 넘었습니다. 내일 다시 시도하거나 관리자에게 문의하세요.',true);
+      else if(j.error==='email_verify')say('이메일 인증이 확인되지 않았습니다. 인증번호를 다시 받아 입력하세요.',true);
+      else say('재발급하지 못했습니다 ('+r.status+'). 관리자에게 문의하세요.',true);
+    }catch(e){$('b-rverify').disabled=false;say('서버에 연결하지 못했습니다.',true)}
   }
   function mailAuth(up){
     var e=$('em').value.trim(),p=$('pw').value;
@@ -254,6 +295,10 @@ code{font-size:13px;word-break:break-all}
   $('f-mail').addEventListener('submit',function(ev){ev.preventDefault();mailAuth(false)});
   $('b-up').onclick=function(){mailAuth(true)};
   $('b-acode').onclick=submitAccess;
+  $('b-forgot').onclick=function(){showForgot('')};
+  $('b-sendotp').onclick=sendResetOtp;$('b-rverify').onclick=verifyReset;
+  $('rcode').addEventListener('keydown',function(e){if(e.key==='Enter')verifyReset()});
+  $('b-rback').onclick=function(){askAccess(false)};
   $('acode').addEventListener('keydown',function(e){if(e.key==='Enter')submitAccess()});
   $('b-otp').onclick=submitOtp;
   $('code').addEventListener('keydown',function(e){if(e.key==='Enter')submitOtp()});
