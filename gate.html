@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BTC 터미널 로그인</title>
+<style>
+:root{--bg:#0e1116;--card:#171b22;--line:#2a313c;--tx:#e6e9ee;--mut:#9aa4b2;--ac:#4c9aff;--warn:#f0b429;--bad:#ff6b6b}
+:root[data-theme=light]{--bg:#f5f6f8;--card:#fff;--line:#d9dde3;--tx:#1b2330;--mut:#5b6675}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f5f6f8;--card:#fff;--line:#d9dde3;--tx:#1b2330;--mut:#5b6675}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 -apple-system,"Segoe UI","Malgun Gothic",sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.box{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 18px}
+.warn{border:1px solid var(--warn);border-radius:10px;padding:10px 12px;font-size:13.5px;color:var(--tx);margin:0 0 18px}
+.warn b{color:var(--warn)}
+button.p{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin:0 0 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--tx);font-size:16px;cursor:pointer}
+button.p:hover{border-color:var(--ac)}
+button.p:disabled{opacity:.5;cursor:default}
+#msg{min-height:22px;font-size:14px;margin-top:6px}
+#msg.err{color:var(--bad)} #msg.ok{color:var(--mut)}
+.fine{color:var(--mut);font-size:12.5px;margin:16px 0 0}
+</style>
+</head>
+<body>
+<div class="box" id="box">
+  <h1>BTC 터미널 (공개 테스트판)</h1>
+  <p class="sub">가입한 계정만 사용할 수 있습니다. 구글·카카오·네이버 계정으로 로그인하세요.</p>
+  <div class="warn"><b>모의 매매 전용 · 수익 보장 없음.</b> 오류를 모두 고친 6.7년 백테스트에서 이 전략은 거래당 −0.15%로 수익이 나지 않았습니다. 거래소 API 키는 넣지 않는 것을 권합니다.</div>
+  <button class="p" id="b-google" data-p="google">Google로 계속하기</button>
+  <button class="p" id="b-kakao" data-p="kakao">카카오로 계속하기</button>
+  <button class="p" id="b-naver" data-p="custom:naver">네이버로 계속하기</button>
+  <div id="msg" class="ok" role="status"></div>
+  <p class="fine">계정당 1개의 이용 권한이 자동으로 만들어지며 기기는 2대까지 쓸 수 있습니다. 프로그램 본체는 로그인 후 서버에서만 내려받습니다.</p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+  var URL_='https://aryigdvtecpuzpchjzue.supabase.co';
+  var KEY='sb_publishable_b_pxgYjYsiYHJTKOO19iow_nHmwwimj';
+  var q=new URLSearchParams(location.search);
+  var app=q.get('app')==='semi'?'semi':'pon';
+  var msg=document.getElementById('msg');
+  function say(t,err){msg.textContent=t;msg.className=err?'err':'ok'}
+  function dev(){
+    try{var d=localStorage.getItem('btc_dev');if(!d){d=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());localStorage.setItem('btc_dev',d)}return d}
+    catch(e){return 'nostorage'}
+  }
+  if(!window.supabase){say('로그인 모듈을 불러오지 못했습니다. 인터넷 연결을 확인하세요.',true);return}
+  var sb=window.supabase.createClient(URL_,KEY,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true}});
+
+  var busy=false;
+  async function load(session){
+    if(busy)return;busy=true;
+    say('권한을 확인하는 중…');
+    var r;
+    try{
+      r=await fetch(URL_+'/functions/v1/app?f='+app,{headers:{authorization:'Bearer '+session.access_token,apikey:KEY,'x-device':dev()}});
+    }catch(e){busy=false;say('서버에 연결하지 못했습니다. 잠시 후 다시 시도하세요.',true);return}
+    if(r.ok){
+      var html=await r.text();
+      document.open();document.write(html);document.close();return;
+    }
+    busy=false;var j={};try{j=await r.json()}catch(e){}
+    if(r.status===401){await sb.auth.signOut();say('로그인이 만료되었습니다. 다시 로그인하세요.',true);return}
+    if(j.error==='device_limit'){say('이 계정은 기기 '+(j.limit||2)+'대까지만 사용할 수 있습니다. 다른 기기를 정리하려면 관리자에게 문의하세요.',true);return}
+    if(j.error==='license'){say('이 계정은 이용 권한이 없거나 중지되었습니다.',true);return}
+    say('불러오지 못했습니다 ('+r.status+').',true);
+  }
+
+  async function start(provider){
+    say('로그인 창으로 이동합니다…');
+    var back=location.origin+location.pathname+location.search;
+    var res=await sb.auth.signInWithOAuth({provider:provider,options:{redirectTo:back}});
+    if(res.error){say('이 로그인 방식은 아직 준비되지 않았습니다. 다른 방법을 써 주세요.',true)}
+  }
+
+  document.querySelectorAll('button.p').forEach(function(b){b.addEventListener('click',function(){start(b.getAttribute('data-p'))})});
+
+  if(q.get('logout')==='1'){sb.auth.signOut().then(function(){say('로그아웃했습니다.')});return}
+  var ep=q.get('error_description');if(ep){say('로그인에 실패했습니다: '+ep,true)}
+  sb.auth.getSession().then(function(r){if(r.data&&r.data.session)load(r.data.session)});
+  sb.auth.onAuthStateChange(function(ev,s){if(ev==='SIGNED_IN'&&s)load(s)});
+})();
+</script>
+</body>
+</html>
