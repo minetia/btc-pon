@@ -99,6 +99,7 @@ code{font-size:13px;word-break:break-all}
     <div id="pw-2" hidden>
       <input class="otp" id="pwc" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="인증번호" style="font-size:20px;letter-spacing:4px">
       <button class="p" id="b-pwv" type="button">확인</button>
+      <button class="p" id="b-pwre" type="button" style="border:0;min-height:36px;font-size:14px;color:var(--mut);text-decoration:underline">인증번호 다시 받기</button>
     </div>
     <div id="pw-3" hidden>
       <input class="otp" id="pwo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
@@ -340,22 +341,29 @@ code{font-size:13px;word-break:break-all}
   // ---- 비밀번호 찾기: 이메일 인증번호 → (OTP가 켜진 계정은 OTP) → 새 비밀번호 ----
   var pwEmail='';
   function pwStep(n){['pw-1','pw-2','pw-3','pw-4'].forEach(function(i,k){$(i).hidden=(k+1!==n)})}
-  function pwOpen(){pwEmail='';view('v-pw');pwStep(1);$('pwe').value=$('em').value.trim();$('pwc').value='';$('pwo').value='';$('pwn1').value='';$('pwn2').value='';say('')}
-  async function pwSend(){
-    var e=$('pwe').value.trim();if(!e){say('가입한 이메일을 입력하세요.',true);return}
-    $('b-pwsend').disabled=true;say('인증번호를 보내는 중…');
+  function pwOpen(){pwEmail='';clearInterval(pwTimer);$('b-pwsend').disabled=false;$('b-pwsend').textContent='인증번호 이메일로 받기';view('v-pw');pwStep(1);$('pwe').value=$('em').value.trim();$('pwc').value='';$('pwo').value='';$('pwn1').value='';$('pwn2').value='';say('')}
+  var pwTimer=0;
+  function pwCool(sec){
+    clearInterval(pwTimer);var a=$('b-pwsend'),b=$('b-pwre'),n=sec;
+    function tick(){
+      if(n<=0){clearInterval(pwTimer);a.disabled=b.disabled=false;a.textContent='인증번호 이메일로 받기';b.textContent='인증번호 다시 받기';return}
+      a.disabled=b.disabled=true;a.textContent='다시 받기 ('+n+'초)';b.textContent='인증번호 다시 받기 ('+n+'초)';n--}
+    tick();pwTimer=setInterval(tick,1000)}
+  async function pwSend(re){
+    var e=re===true?pwEmail:$('pwe').value.trim();if(!e){say('가입한 이메일을 입력하세요.',true);return}
+    $('b-pwsend').disabled=true;$('b-pwre').disabled=true;say('인증번호를 보내는 중…');
     var r=await sb.auth.resetPasswordForEmail(e);
-    setTimeout(function(){$('b-pwsend').disabled=false},30000);
-    if(r.error&&/rate|limit|seconds/i.test(r.error.message||'')){say('잠시 후 다시 시도하세요. ('+r.error.message+')',true);return}
-    pwEmail=e;pwStep(2);$('pwc').focus();
-    say('가입된 이메일이면 인증번호를 보냈습니다. 메일(스팸함 포함)을 확인하세요.');
+    pwCool(60);
+    if(r.error&&/rate|limit|seconds/i.test(r.error.message||'')){say('요청이 너무 잦습니다. 잠시 뒤 다시 받으세요. ('+r.error.message+')',true);return}
+    pwEmail=e;pwStep(2);$('pwc').value='';$('pwc').focus();
+    say('가입된 이메일이면 새 인증번호를 보냈습니다. 메일(스팸함 포함)을 확인하세요. 가장 마지막에 온 번호만 쓸 수 있습니다.');
   }
   async function pwVerify(){
     var t=$('pwc').value.replace(/\D/g,'');if(t.length<6){say('메일로 받은 인증번호를 입력하세요.',true);return}
     $('b-pwv').disabled=true;say('확인하는 중…');
     var v=await sb.auth.verifyOtp({email:pwEmail,token:t,type:'recovery'});
     $('b-pwv').disabled=false;
-    if(v.error||!(v.data&&v.data.session)){say('인증번호가 맞지 않거나 만료되었습니다.',true);return}
+    if(v.error||!(v.data&&v.data.session)){say('인증번호가 맞지 않거나 만료되었습니다. 아래 "인증번호 다시 받기"로 새 번호를 받으세요.',true);return}
     var a=await sb.auth.mfa.getAuthenticatorAssuranceLevel(),d=a.data||{};
     if(d.nextLevel==='aal2'&&d.currentLevel!=='aal2'){
       var f=await factor();if(!f){say('OTP 정보를 불러오지 못했습니다. 처음부터 다시 시도하세요.',true);await sb.auth.signOut();return}
@@ -411,7 +419,7 @@ code{font-size:13px;word-break:break-all}
     b.type='button';b.className='eye';b.textContent='보기';b.setAttribute('aria-label','비밀번호 보기/숨기기');
     b.onclick=function(){var h=i.type==='password';i.type=h?'text':'password';b.textContent=h?'숨김':'보기'};
     w.appendChild(b)});
-  $('b-pwf').onclick=pwOpen;$('b-pwsend').onclick=pwSend;$('b-pwv').onclick=pwVerify;$('b-pwotp').onclick=pwOtp;$('b-pwset').onclick=pwSet;
+  $('b-pwf').onclick=pwOpen;$('b-pwsend').onclick=function(){pwSend(false)};$('b-pwre').onclick=function(){pwSend(true)};$('b-pwv').onclick=pwVerify;$('b-pwotp').onclick=pwOtp;$('b-pwset').onclick=pwSet;
   $('b-pwback').onclick=function(){sb.auth.signOut().then(function(){view('v-login');say('')},function(){view('v-login');say('')})};
   $('pwc').addEventListener('keydown',function(e){if(e.key==='Enter')pwVerify()});$('pwo').addEventListener('keydown',function(e){if(e.key==='Enter')pwOtp()});$('pwn2').addEventListener('keydown',function(e){if(e.key==='Enter')pwSet()});
   $('b-acode').onclick=submitAccess;
