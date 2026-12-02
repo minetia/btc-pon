@@ -21,6 +21,7 @@ button.p:disabled{opacity:.5;cursor:default}
 #msg{min-height:22px;font-size:14px;margin-top:6px}
 #msg.err{color:var(--bad)} #msg.ok{color:var(--mut)}
 .fine{color:var(--mut);font-size:12.5px;margin:16px 0 0}
+.eye{position:absolute;right:6px;top:10px;height:36px;min-width:48px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:var(--mut);font-size:13px;cursor:pointer}
 input.otp{width:100%;min-height:50px;font-size:24px;letter-spacing:8px;text-align:center;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--tx);margin:6px 0 12px}
 .qr{display:flex;justify-content:center;margin:12px 0}
 .qr img{width:200px;height:200px;background:#fff;border-radius:8px;padding:8px}
@@ -404,6 +405,12 @@ code{font-size:13px;word-break:break-all}
 
   $('f-mail').addEventListener('submit',function(ev){ev.preventDefault();mailAuth(false)});
   $('b-up').onclick=function(){mailAuth(true)};
+  ['pw','pwn1','pwn2'].forEach(function(id){
+    var i=$(id),w=document.createElement('div'),b=document.createElement('button');
+    w.style.position='relative';i.parentNode.insertBefore(w,i);w.appendChild(i);i.style.paddingRight='56px';
+    b.type='button';b.className='eye';b.textContent='보기';b.setAttribute('aria-label','비밀번호 보기/숨기기');
+    b.onclick=function(){var h=i.type==='password';i.type=h?'text':'password';b.textContent=h?'숨김':'보기'};
+    w.appendChild(b)});
   $('b-pwf').onclick=pwOpen;$('b-pwsend').onclick=pwSend;$('b-pwv').onclick=pwVerify;$('b-pwotp').onclick=pwOtp;$('b-pwset').onclick=pwSet;
   $('b-pwback').onclick=function(){sb.auth.signOut().then(function(){view('v-login');say('')},function(){view('v-login');say('')})};
   $('pwc').addEventListener('keydown',function(e){if(e.key==='Enter')pwVerify()});$('pwo').addEventListener('keydown',function(e){if(e.key==='Enter')pwOtp()});$('pwn2').addEventListener('keydown',function(e){if(e.key==='Enter')pwSet()});
