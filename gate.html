@@ -91,7 +91,6 @@ code{font-size:13px;word-break:break-all}
   <div id="v-menu" hidden>
     <p class="sub" id="menu-user"></p>
     <button class="p" id="m-pon">BTC 터미널 열기</button>
-    <button class="p" id="m-semi">BTC 반자동 터미널 열기</button>
     <button class="p" id="m-sec">보안 설정 (OTP)</button>
     <button class="p" id="m-admin" hidden>관리자 페이지</button>
     <button class="p" id="m-out">로그아웃</button>
@@ -113,7 +112,7 @@ code{font-size:13px;word-break:break-all}
   var URL_='https://aryigdvtecpuzpchjzue.supabase.co';
   var KEY='sb_publishable_b_pxgYjYsiYHJTKOO19iow_nHmwwimj';
   var q=new URLSearchParams(location.search);
-  var app=q.get('app')==='semi'?'semi':'pon';
+  var app='semi';
   var msg=document.getElementById('msg');
   function say(t,err){msg.textContent=t;msg.className=err?'err':'ok'}
   function dev(){
@@ -167,8 +166,7 @@ code{font-size:13px;word-break:break-all}
     $('menu-user').textContent=((session.user&&session.user.email)||'로그인됨')+' 님, 열 프로그램을 고르세요.';
     var keep=q.get('p');
     function go(a){var u=new URLSearchParams();if(keep)u.set('p',keep);u.set('app',a);u.set('go','1');if(isAdmin)u.set('as','user');location.href=location.pathname+'?'+u.toString()}
-    $('m-pon').onclick=function(){go('pon')};
-    $('m-semi').onclick=function(){go('semi')};
+    $('m-pon').onclick=function(){go('semi')};
     $('m-sec').onclick=function(){location.href=location.pathname+'?security'};
     $('m-admin').hidden=!isAdmin;
     $('m-admin').onclick=function(){location.href=location.pathname};
