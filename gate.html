@@ -144,6 +144,10 @@ code{font-size:13px;word-break:break-all}
     }catch(e){busy=false;say('서버에 연결하지 못했습니다. 잠시 후 다시 시도하세요.',true);return}
     if(r.ok){
       var html=await r.text();
+      // 이 계정에 저장된 설정·기록을 앱에 함께 넘긴다 (실패하면 이 기기 저장만 사용)
+      var pre=null,pf=(q.get('p')||'').replace(/[^0-9A-Za-z_\-가-힣]/g,'').slice(0,20)||'main';
+      try{var sr=await tfetch(URL_+'/functions/v1/app',{method:'POST',headers:{authorization:'Bearer '+session.access_token,apikey:KEY,'content-type':'application/json'},body:JSON.stringify({action:'state_get',profile:pf})},12000);if(sr.ok)pre=await sr.json()}catch(e){}
+      window.__btcSync={url:URL_+'/functions/v1/app',key:KEY,uid:session.user.id,dev:dev(),pre:pre,tok:function(){return sb.auth.getSession().then(function(x){return x.data.session&&x.data.session.access_token})}};
       document.open();document.write(html);document.close();
       if(isAdmin){var put=function(){if(document.getElementById('btc-admin-link')||!document.documentElement)return;var al=document.createElement('a');al.id='btc-admin-link';al.href=location.pathname;al.textContent='관리자 페이지';al.setAttribute('style','position:fixed;right:12px;top:12px;z-index:2147483647;background:#171b22;color:#e6e9ee;border:1px solid #4c9aff;border-radius:999px;padding:8px 14px;font:600 13px/1 sans-serif;text-decoration:none;opacity:.9');document.documentElement.appendChild(al)};put();setInterval(put,1000)}
       return;
