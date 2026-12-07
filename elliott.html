@@ -17,7 +17,7 @@ th:first-child,td:first-child{text-align:left}
 .warn{border:1px solid #f0b429;border-radius:10px;padding:8px 12px;font-size:12.5px;margin:8px 0}
 </style></head><body><div class="w">
 <div class="bar"><b>엘리엇 파동 · 모의 백테스트 (시험판)</b>
-<select id="iv"><option value="15">15분봉</option><option value="60" selected>1시간봉</option><option value="240">4시간봉</option></select>
+<select id="iv"><option value="15">15분봉</option><option value="60" selected>1시간봉</option><option value="240">4시간봉</option><option value="D">일봉</option><option value="W">주봉</option></select>
 <select id="kk"><option value="2">민감도 높음</option><option value="3" selected>민감도 보통</option><option value="4.5">민감도 낮음</option></select>
 <span id="stt" class="m"></span></div>
 <div class="card" id="sum">불러오는 중…</div>
@@ -30,8 +30,8 @@ th:first-child,td:first-child{text-align:left}
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var FEE=0.11,KST=32400,IVS={'15':{n:5000,h:96},'60':{n:5000,h:96},'240':{n:3000,h:60}};
-var iv='60',KS=3,T=[],O=[],H=[],L=[],C=[],N=0,ATR=[],lastLen=0,lines=[],busy=false;
+var FEE=0.11,KST=32400,IVS={'15':{n:5000,h:96},'60':{n:5000,h:96},'240':{n:3000,h:60},'D':{n:3000,h:40},'W':{n:1000,h:26}};
+var iv='60',ld=false,KS=3,T=[],O=[],H=[],L=[],C=[],N=0,ATR=[],lastLen=0,lines=[],busy=false;
 function f(x,d){if(x==null||!isFinite(x))return '-';d=d==null?1:d;return x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
 function tm(t){var d=new Date((t+KST)*1000);return (d.getUTCMonth()+1)+'/'+d.getUTCDate()+' '+('0'+d.getUTCHours()).slice(-2)+':'+('0'+d.getUTCMinutes()).slice(-2)}
 function cl(x){return x>0?'g':(x<0?'r':'m')}
@@ -42,9 +42,9 @@ var l1=chart.addLineSeries(Object.assign({color:'#5b6675',lineWidth:1},o1));
 var l2=chart.addLineSeries(Object.assign({color:'#4c9aff',lineWidth:2},o1));
 var l3=chart.addLineSeries(Object.assign({color:'#f0b429',lineWidth:1,lineStyle:2},o1));
 async function kl(v,limit,end){var u='https://api.bybit.com/v5/market/kline?category=linear&symbol=BTCUSDT&interval='+v+'&limit='+limit+(end?'&end='+end:'');var r=await fetch(u);var j=await r.json();if(j.retCode!==0)throw new Error(j.retMsg);return j.result.list}
-async function loadAll(){var want=IVS[iv].n,arr=[],end;while(arr.length<want){var l=await kl(iv,1000,end);if(!l.length)break;arr=arr.concat(l);end=+l[l.length-1][0]-1;if(l.length<1000)break}
+async function loadAll(v){var want=IVS[v].n,arr=[],end;while(arr.length<want){var l=await kl(v,1000,end);if(!l.length)break;arr=arr.concat(l);end=+l[l.length-1][0]-1;if(l.length<1000)break}
  arr.sort(function(a,b){return a[0]-b[0]});var seen={};arr=arr.filter(function(r){if(seen[r[0]])return false;seen[r[0]]=1;return true});
- T=arr.map(function(r){return +r[0]/1000});O=arr.map(function(r){return +r[1]});H=arr.map(function(r){return +r[2]});L=arr.map(function(r){return +r[3]});C=arr.map(function(r){return +r[4]});N=T.length}
+ if(v!==iv)return false;T=arr.map(function(r){return +r[0]/1000});O=arr.map(function(r){return +r[1]});H=arr.map(function(r){return +r[2]});L=arr.map(function(r){return +r[3]});C=arr.map(function(r){return +r[4]});N=T.length;return true}
 function calcATR(){ATR=new Array(N);var a=0;for(var i=0;i<N;i++){var tr=i?Math.max(H[i]-L[i],Math.abs(H[i]-C[i-1]),Math.abs(L[i]-C[i-1])):H[i]-L[i];a=i<14?(a*i+tr)/(i+1):(a*13+tr)/14;ATR[i]=a}}
 function zigzag(){var pv=[],dir=0,ext=0,ei=0,hi=H[0],hiI=0,lo=L[0],loI=0;
  for(var i=1;i<N;i++){var th=Math.max(KS*ATR[i],0.003*C[i]);
@@ -144,8 +144,8 @@ function build(full){
  sigs.slice(-14).reverse().forEach(function(s){h4+='<tr><td>'+tm(T[s.c])+'</td><td>'+s.ty+'</td><td class="'+(s.dir>0?'g':'r')+'">'+(s.dir>0?'롱':'숏')+'</td><td>'+(s.e?f(s.e):'-')+'</td><td>'+f(s.stop)+'</td><td>'+f(s.tgt)+'</td><td>'+s.res+'</td><td class="'+cl(s.pct)+'">'+(s.pct!=null?f(s.pct,2)+'%':'-')+'</td></tr>'});
  $('sg').innerHTML=h4+'</table>';
  $('stt').textContent=f(price)+' · '+tm(T[N-1])+' 갱신'}
-async function boot(){$('stt').textContent='불러오는 중…';try{await loadAll();calcATR();build(true);chart.timeScale().setVisibleLogicalRange({from:N-160,to:N+10})}catch(e){$('sum').textContent='시세를 불러오지 못했습니다: '+e.message}}
-async function tick(){if(busy||!N)return;busy=true;try{var l=await kl(iv,3);l.reverse().forEach(function(r){var t=+r[0]/1000;if(t===T[N-1]){O[N-1]=+r[1];H[N-1]=+r[2];L[N-1]=+r[3];C[N-1]=+r[4]}else if(t>T[N-1]){T.push(t);O.push(+r[1]);H.push(+r[2]);L.push(+r[3]);C.push(+r[4]);N++}});calcATR();build(false)}catch(e){}busy=false}
+async function boot(){$('stt').textContent='불러오는 중…';ld=true;try{var okk=await loadAll(iv);if(!okk)return;calcATR();build(true);chart.timeScale().setVisibleLogicalRange({from:N-160,to:N+10});ld=false}catch(e){ld=false;$('sum').textContent='시세를 불러오지 못했습니다: '+e.message}}
+async function tick(){if(busy||ld||!N)return;busy=true;try{var v0=iv,l=await kl(iv,3);if(v0!==iv||ld){busy=false;return}l.reverse().forEach(function(r){var t=+r[0]/1000;if(t===T[N-1]){O[N-1]=+r[1];H[N-1]=+r[2];L[N-1]=+r[3];C[N-1]=+r[4]}else if(t>T[N-1]){T.push(t);O.push(+r[1]);H.push(+r[2]);L.push(+r[3]);C.push(+r[4]);N++}});calcATR();build(false)}catch(e){}busy=false}
 $('iv').onchange=function(){iv=this.value;boot()};
 $('kk').onchange=function(){KS=+this.value;if(N)build(true)};
 boot();setInterval(tick,6000);
