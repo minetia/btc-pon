@@ -19,7 +19,7 @@ th:first-child,td:first-child{text-align:left}
 <div class="bar"><b>엘리엇 파동 · 모의 백테스트 (시험판)</b>
 <select id="iv"><option value="15">15분봉</option><option value="60" selected>1시간봉</option><option value="240">4시간봉</option><option value="D">일봉</option><option value="W">주봉</option></select>
 <select id="kk"><option value="2">민감도 높음</option><option value="3" selected>민감도 보통</option><option value="4.5">민감도 낮음</option></select>
-<span id="stt" class="m"></span></div>
+<select id="dd"><option value="1" selected>중복 신호 제거</option><option value="0">중복 신호 포함(이전 방식)</option></select><span id="stt" class="m"></span></div>
 <div class="card" id="sum">불러오는 중…</div>
 <div class="card" style="padding:4px"><div id="ch"></div></div>
 <div class="card"><h3>모의 자동매매 백테스트 (확정 신호만 · 다음 봉 시가 진입 · 손절 우선)</h3><div class="sc" id="st"></div></div>
@@ -31,7 +31,7 @@ th:first-child,td:first-child{text-align:left}
 (function(){
 var $=function(i){return document.getElementById(i)};
 var FEE=0.11,KST=32400,IVS={'15':{n:5000,h:96},'60':{n:5000,h:96},'240':{n:3000,h:60},'D':{n:3000,h:40},'W':{n:1000,h:26}};
-var iv='60',ld=false,KS=3,T=[],O=[],H=[],L=[],C=[],N=0,ATR=[],lastLen=0,lines=[],busy=false;
+var iv='60',DD=1,ld=false,KS=3,T=[],O=[],H=[],L=[],C=[],N=0,ATR=[],lastLen=0,lines=[],busy=false;
 function f(x,d){if(x==null||!isFinite(x))return '-';d=d==null?1:d;return x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
 function tm(t){var d=new Date((t+KST)*1000);return (d.getUTCMonth()+1)+'/'+d.getUTCDate()+' '+('0'+d.getUTCHours()).slice(-2)+':'+('0'+d.getUTCMinutes()).slice(-2)}
 function cl(x){return x>0?'g':(x<0?'r':'m')}
@@ -104,11 +104,13 @@ function build(full){
   for(j=1;j<=cnt.m;j++)mk.push({time:T[pv[cnt.end+j].i]+KST,position:pv[cnt.end+j].t==='H'?'aboveBar':'belowBar',shape:'circle',color:'#f0b429',text:['A','B','C'][j-1]})}
  else l2.setData([]);
  if(pend&&n)l3.setData([{time:T[pv[n-1].i]+KST,value:pv[n-1].p},{time:T[pend.i]+KST,value:pend.p}]);else l3.setData([]);
- var sigs=[],h=IVS[iv].h;
- for(var k=2;k<n;k++){sigAt(pv,k).forEach(function(s){s.c=pv[k].c;s.eb=s.c+1;
-  if(s.eb>=N){s.res='다음 봉 진입 대기';s.e=null;sigs.push(s);return}
-  var r=sim(s.eb,s.dir,s.stop,s.tgt,h);if(!r)return;s.e=O[s.eb];var sd=Math.abs(s.e-s.stop),td=Math.abs(s.tgt-s.e),dm=-s.dir;
-  var mr=sim(s.eb,dm,s.e-dm*sd,s.e+dm*td,h);s.res=r.res;s.open=!!r.open;if(!r.open){s.pct=r.pct;s.R=r.R;s.mp=mr&&!mr.open?mr.pct:0}sigs.push(s)})}
+ var sigs=[],h=IVS[iv].h,PR={'5파끝':4,'C끝':3,'4파끝':2,'2파끝':1},WS={'2파끝':2,'4파끝':4,'5파끝':5,'C끝':8},lastX={'1':-1,'-1':-1},lastK={'1':-9,'-1':-9};
+ for(var k=2;k<n;k++){var c0=sigAt(pv,k);if(DD){c0.sort(function(a,b){return PR[b.ty]-PR[a.ty]});c0=c0.slice(0,1)}
+  c0.forEach(function(s){s.c=pv[k].c;s.eb=s.c+1;
+   if(DD&&(s.eb<=lastX[s.dir]||k-WS[s.ty]===lastK[s.dir]))return;
+   if(s.eb>=N){s.res='다음 봉 진입 대기';s.e=null;sigs.push(s);lastX[s.dir]=1e9;lastK[s.dir]=k;return}
+   var r=sim(s.eb,s.dir,s.stop,s.tgt,h);if(!r)return;s.e=O[s.eb];var sd=Math.abs(s.e-s.stop),td=Math.abs(s.tgt-s.e),dm=-s.dir;
+   var mr=sim(s.eb,dm,s.e-dm*sd,s.e+dm*td,h);s.res=r.res;s.open=!!r.open;if(!r.open){s.pct=r.pct;s.R=r.R;s.mp=mr&&!mr.open?mr.pct:0}sigs.push(s);lastX[s.dir]=r.open?1e9:r.j;lastK[s.dir]=k})}
  var cand=null;if(pend&&n&&pend.t!==pv[n-1].t){var pvc=pv.concat([{i:pend.i,p:pend.p,t:pend.t,c:N-1}]);cand=sigAt(pvc,pvc.length-1)}
  sigs.slice(-80).forEach(function(s){mk.push({time:T[s.c]+KST,position:s.dir>0?'belowBar':'aboveBar',shape:s.dir>0?'arrowUp':'arrowDown',color:s.dir>0?'#22d3a0':'#ff6b6b',text:(s.dir>0?'롱 ':'숏 ')+s.ty})});
  if(cand)cand.forEach(function(s){mk.push({time:T[pend.i]+KST,position:s.dir>0?'belowBar':'aboveBar',shape:s.dir>0?'arrowUp':'arrowDown',color:'#7d8590',text:'후보 '+(s.dir>0?'롱 ':'숏 ')+s.ty+'?'})});
@@ -133,7 +135,7 @@ function build(full){
  h2+=row('<b>전체</b>','-',tr)+'</table>';var ta=stat(tr);
  var ok=ta.n>=100&&ta.net>0&&ta.t>2.5&&ta.g>ta.m;
  h2+='<div style="margin-top:6px">판정: '+(ta.n<100?'<span class="y">표본 부족 (100건 미만, 결론 보류)</span>':(ok?'<span class="g">기준 통과 후보 — 실시간 모의 검증으로 확인 필요</span>':'<span class="r">기준 미달 — 이 규칙으로는 방향 예측력/수익성이 확인되지 않음</span>'))+' <span class="m">(기준: 100건 이상 · 수수료후 평균 &gt; 0 · t &gt; 2.5 · 총수익 &gt; 반대방향)</span></div>'+
-  '<div class="m" style="font-size:12px;margin-top:4px">데이터 '+N+'봉 ('+tm(T[0])+' ~ '+tm(T[N-1])+' KST) · 보유 최대 '+h+'봉 · 반대방향 = 같은 거리의 손절/목표로 정반대 진입한 경우(신호에 방향성이 있다면 원래 쪽이 더 좋아야 함)</div>';
+  '<div class="m" style="font-size:12px;margin-top:4px">데이터 '+N+'봉 ('+tm(T[0])+' ~ '+tm(T[N-1])+' KST) · 중복 신호 '+(DD?'제거':'포함')+' · 보유 최대 '+h+'봉 · 반대방향 = 같은 거리의 손절/목표로 정반대 진입한 경우(신호에 방향성이 있다면 원래 쪽이 더 좋아야 함)</div>';
  $('st').innerHTML=h2;
  var bins=[[0,0.236],[0.236,0.382],[0.382,0.5],[0.5,0.618],[0.618,0.786],[0.786,1],[1,99]],nm=['0~0.236','0.236~0.382','0.382~0.5','0.5~0.618','0.618~0.786','0.786~1.0','1.0 초과(전 시작점 돌파)'],cnts=[0,0,0,0,0,0,0],tot=0,i2;
  for(i2=1;i2<n-1;i2++){var lg=Math.abs(pv[i2].p-pv[i2-1].p),co=Math.abs(pv[i2+1].p-pv[i2].p),q=co/lg;for(var b=0;b<7;b++)if(q>=bins[b][0]&&q<bins[b][1]){cnts[b]++;tot++;break}}
@@ -148,6 +150,7 @@ async function boot(){$('stt').textContent='불러오는 중…';ld=true;try{var
 async function tick(){if(busy||ld||!N)return;busy=true;try{var v0=iv,l=await kl(iv,3);if(v0!==iv||ld){busy=false;return}l.reverse().forEach(function(r){var t=+r[0]/1000;if(t===T[N-1]){O[N-1]=+r[1];H[N-1]=+r[2];L[N-1]=+r[3];C[N-1]=+r[4]}else if(t>T[N-1]){T.push(t);O.push(+r[1]);H.push(+r[2]);L.push(+r[3]);C.push(+r[4]);N++}});calcATR();build(false)}catch(e){}busy=false}
 $('iv').onchange=function(){iv=this.value;boot()};
 $('kk').onchange=function(){KS=+this.value;if(N)build(true)};
+$('dd').onchange=function(){DD=+this.value;if(N)build(true)};
 boot();setInterval(tick,6000);
 })();
 </script></body></html>
