@@ -442,5 +442,6 @@ code{font-size:13px;word-break:break-all}
   sb.auth.onAuthStateChange(function(ev,s){if(ev==='SIGNED_IN'&&s&&!busy&&$('v-otp').hidden&&$('v-sec').hidden&&$('v-code').hidden&&$('v-menu').hidden&&$('v-pw').hidden)enter(s)});
 })();
 </script>
+<script>try{if(!sessionStorage.getItem('vp')){sessionStorage.setItem('vp','1');fetch('https://aryigdvtecpuzpchjzue.supabase.co/rest/v1/rpc/visit_ping',{method:'POST',headers:{apikey:'sb_publishable_b_pxgYjYsiYHJTKOO19iow_nHmwwimj','content-type':'application/json'},body:JSON.stringify({p_kind:'gate'}),keepalive:true}).catch(function(){})}}catch(e){}</script>
 </body>
 </html>
