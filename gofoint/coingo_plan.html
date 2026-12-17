@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>GO포인트 플랜 설명</title>
+<meta name="claude:search" content="나를 1번에 놓고 좌우 1~5단계 인원을 정하면 내가 받는 GO포인트가 나오는 한국어 플랜 설명 페이지. 상단 메뉴로 여는 자세한 페이지 6개: 수당 배분, 상품가와 비용, 추천과 자리(두 줄 조직도), 위치별 포인트, 지급률과 회사 몫, 총 지급액 계산. 다단계 보상플랜 설명서, 남색 바탕.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@800&family=Noto+Sans+KR:wght@400;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--ink:#f3f6ff;--dim:#b9c4e6;--panel:#16224d;--line:#34437a;--hot:#c93a22;--yel:#f7e463}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip}
+h1,h2,b.n{font-family:"Red Hat Display","Noto Sans KR","Malgun Gothic",sans-serif;font-weight:900;line-height:1.15;margin:0}
+h1{font-size:clamp(32px,4.6vw,48px)}h2{font-size:clamp(24px,3.4vw,34px)}h3{margin:0;font-size:19px;color:var(--yel)}
+p{margin:12px 0 0;max-width:62ch}.dim{color:var(--dim)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1180px;margin:auto}.alt{background:var(--panel)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+[hidden]{display:none!important}
+.law{background:#3b4fd8;position:sticky;top:0;z-index:5;padding:10px max(5vw,16px) 0}.law .in{font-weight:700;font-size:20px}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:6px;scrollbar-width:none}nav a{flex:none;color:#fff;text-decoration:none;font-size:16px;font-weight:700;padding:9px 14px 11px;border-radius:8px 8px 0 0;min-height:44px}nav a:hover{background:#ffffff26}nav a[aria-current]{background:var(--bg);color:var(--yel)}
+.more{display:inline-block;margin-top:24px;color:var(--ink);font-weight:700;text-decoration:none;border:1px solid #7f8fca;border-radius:6px;padding:10px 18px;min-height:44px}.more:hover{background:#ffffff1a}
+.ctl{display:grid;gap:18px;margin-top:24px}.ctl label{display:grid;gap:4px;font-size:14px;color:var(--dim)}
+input{font:inherit;min-height:44px;border-radius:6px;border:1px solid #7f8fca;background:var(--panel);color:var(--ink);padding:6px 12px;font-size:16px;width:100%}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--yel)}#tv{font-size:34px;color:var(--yel);line-height:1.1}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.w{color:#fff!important}
+#me{display:grid;gap:5px;justify-items:center;margin-top:18px}.ml{display:grid;grid-template-columns:150px minmax(0,1fr) 150px;gap:6px 12px;align-items:center;color:#0b1433;padding:8px 12px;border-radius:4px;line-height:1.3;text-align:center;min-height:72px}.ml.off{background:#22305f!important;color:var(--ink)}.ml.off button{border-color:#7f8fca}.ml b{display:block;font-size:clamp(19px,2.2vw,24px);font-weight:900}.ml span{font-size:14px;font-weight:700}.ml.one{grid-template-columns:minmax(0,1fr)}
+.sp{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center}.sp em{font-style:normal;font-weight:700;font-size:17px;line-height:1.15}.sp small{display:block;font-size:14px;font-weight:400}.sp button{padding:0;font-size:22px;line-height:1;border-color:#0b1433}.sp button:disabled{opacity:.35;cursor:default}
+@media(max-width:680px){.ml{width:100%!important;grid-template-columns:1fr 1fr}.ml .m{grid-column:1/-1;grid-row:1}}
+.zs{margin-top:18px;font-size:14px;color:var(--dim)}.zs>div{display:grid;grid-template-columns:44px 72px 44px;align-items:center;text-align:center;margin-top:4px}.zs b{font-size:20px;color:var(--yel)}.zs button{padding:0;font-size:22px;line-height:1}.zs button:disabled{opacity:.35;cursor:default}#bar .zs{margin:0}
+/* 관리자·사용자 페이지 안에 들어갔을 때 */
+[data-embed] .law{position:static}[data-embed] .law .in{font-size:0}[data-embed=admin] nav [data-g=range],[data-embed=user] nav :is([data-g=range],[data-g=cost],[data-g=profit],[data-g=total]),[data-embed] #emb:empty{display:none}[data-embed=user] .corp{display:none!important}#emb{background:var(--panel);padding-block:12px;font-weight:700}html:not([data-embed]) #emb{display:none}
+</style>
+<header class="law"><div class="in">GO포인트 플랜 설명<nav id="nav" aria-label="자세한 설명"></nav></div></header>
+<main><div id="emb" class="band"></div><div id="p-all">
+<section class="band"><div class="in">
+<h1 style="font-size:clamp(27px,4.6vw,48px)">내가 사거나 내 아래에서 사면<br>나에게 수당이 들어온다</h1>
+<p class="dim">내 조직에서는 내가 1번입니다. 왼쪽과 오른쪽에 몇 명이 있는지 정하면 내가 받는 GO포인트가 나옵니다. 모두 같은 금액을 한 번씩 산 경우이며, 1포인트는 1원입니다.</p>
+<div class="ctl two">
+<label for="sale">한 사람의 구매 금액 (원)<input id="sale" type="number" inputmode="numeric" min="1000" max="100000000" step="1000" value="100000"></label>
+<label for="rate" class="corp"><span>총 지급률 (수익 대비) <b id="tv" style="font-size:20px"></b></span><input id="rate" type="range" min="1" max="35" step="0.5" value="35"><span data-z="rt"></span></label>
+</div>
+<div class="zs corp" role="group" aria-label="수당 받는 인원"><span>수당 받는 인원</span><div><button data-zz="-1" aria-label="한 명 줄이기">−</button><b data-z="n"></b><button data-zz="1" aria-label="한 명 늘리기">+</button></div></div>
+<p class="dim corp" style="font-size:14px;margin-top:6px">구매한 본인과 추천인을 포함한 인원이며, <span data-z="zr"></span> 정할 수 있습니다. 총 지급률은 그대로이고 그 안에서 나눕니다. 인원을 늘리면 더 깊은 단계까지 받지만 한 사람 몫은 줄어듭니다. 1명으로 하면 구매한 본인만 받고, 아래에서 올라오는 수당은 없습니다.</p>
+<div class="btns" id="me-b" role="group" aria-label="조직 크기 고르기"></div>
+<label class="ec" style="margin:12px 0 0"><input type="checkbox" id="me-own" checked>나도 구매함</label>
+<div id="me"></div>
+<h2 id="me-h" style="margin-top:32px;font-size:clamp(21px,2.6vw,28px)" aria-live="polite"></h2><div class="fx" id="me-fx"></div>
+<p class="dim">1단계는 내가 직접 추천한 사람이고, 2단계부터는 내 아랫사람들이 추천한 사람이라고 가정합니다. 2단계 아래라도 내가 직접 추천해서 넣은 사람이라면 1단계와 같은 비율로 받습니다.</p><a class="more" href="#share">전체 수당 기준 보기</a>
+</div></section>
+
+<style>
+#split{display:flex;height:76px;margin-top:24px;border-radius:6px;overflow:hidden}#split div{display:grid;place-items:center;font-weight:700;font-size:14px;color:#0b1433;overflow:hidden;white-space:nowrap}
+#cs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:20px}#cs>div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px}#cs>div.on{border-color:var(--yel)}
+#cs .c{display:flex;gap:10px;align-items:center;min-height:36px;font-weight:700;cursor:pointer}#cs .c input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--yel)}#cs .v{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--dim)}#cs .v input{width:88px}#cs small{display:block;margin-top:6px;font-size:14px;color:var(--dim)}.neg{color:#ff9d8a!important}
+.fx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:22px;margin-top:24px}.fx b.n{display:block;font-size:32px;color:var(--yel)}
+</style>
+<section class="band alt corp"><div class="in"><h2 id="sh"></h2>
+<div id="cs-home"><div id="cs" role="group" aria-label="계산에 넣을 비용"></div></div>
+<p class="dim">결제 수수료, 수수료, 상품 원가, 배송비를 켜면 수익이 줄어 수당도 함께 줄어듭니다. 인건비는 수당에 영향을 주지 않고 회사 몫에서만 뺍니다. 처음 값은 모두 예시입니다.</p>
+<div id="split"></div>
+<div class="fx" id="fx"></div>
+<p id="warn"></p><a class="more" href="#cost">상품가와 비용 자세히 보기</a></div></section>
+
+<style>.chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px 36px;margin-top:20px}.chk p{margin-top:6px}</style>
+<section class="band"><div class="in"><h2>추천한 사람이 자리를 정하고, 직접 레퍼럴 수당을 받는다</h2>
+<div class="chk">
+<div><h3>두 줄로 내려간다</h3><p>한 사람의 바로 밑에는 왼쪽과 오른쪽 두 자리가 있습니다. 추천하는 인원에는 제한이 없습니다.</p></div>
+<div><h3>자리는 추천인이 고른다</h3><p>추천한 사람이 본인 아래 좌우 두 줄 중에서 자리를 정합니다. 바로 밑이 찼으면 그 아래 빈자리에 넣을 수 있습니다.</p></div>
+<div><h3>직접 레퍼럴 수당은 실제 추천인의 몫이다</h3><p>윗사람이 추천해 내 밑에 넣어 준 사람이라면 직접 레퍼럴 수당은 그 윗사람이 받고, 나는 2단계와 같은 비율로 받습니다. 직접 레퍼럴 수당까지 받으려면 직접 추천해야 합니다.</p></div>
+<div><h3>상품 구매가 있어야 수당이 생긴다</h3><p>가입이나 추천만으로는 지급하지 않습니다. 환불하면 그 구매로 나간 수당을 모두 회수합니다.</p></div>
+</div><a class="more" href="#place">추천과 자리 자세히 보기</a></div></section>
+
+<style>
+.row{display:grid;grid-template-columns:120px minmax(0,1fr) 112px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.row small{display:block;color:var(--dim);font-size:14px}.bar{height:28px;border-radius:4px;min-width:3px}.row strong{text-align:right;font-size:18px}
+@media(max-width:480px){.row{grid-template-columns:88px minmax(0,1fr) 92px;gap:8px}.row strong{font-size:16px}}
+</style>
+<section class="band alt"><div class="in"><h2>위치별 1인당 GO포인트</h2>
+<p class="dim">두 줄로 꽉 찬 <span data-z="all"></span>의 실적이 위에서 정한 금액으로 모두 같을 때의 1인당 포인트입니다. 모두 바로 윗사람이 추천했다고 가정했고, 경비와 세금은 빼지 않았습니다.</p>
+<div id="rows" style="margin-top:14px"></div><div class="fx" id="gap"></div><a class="more" href="#level">위치별 포인트 자세히 보기</a></div></section>
+
+<section class="band corp"><div class="in"><h2>지급률을 낮추면 회사에 더 남는다</h2>
+<p class="dim">가상의 회원 200명의 실적이 한 달 평균 2,664만 원일 때, 모든 비용(결제 수수료 <span id="co-c"></span>%, 수수료 <span id="co-v"></span>%, 월 고정비 200만 원 포함)을 뺀 값입니다. 상품과 비용은 임의로 정한 예시이고, 실적이 그대로라고 가정했습니다.</p>
+<div id="co" style="margin-top:14px"></div><a class="more" href="#profit">지급률과 회사 몫 자세히 보기</a></div></section>
+
+</div>
+<style>
+#bar{background:var(--panel);border-bottom:1px solid var(--line)}#bar .in{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:8px 32px;align-items:end}#bar.band{padding-block:14px}#bar label{font-size:14px;color:var(--dim);display:block}#bar label b{color:var(--yel);font-size:20px}
+.lead{font-size:18px;max-width:68ch}.sec{margin-top:48px}.sec h2{font-size:clamp(21px,2.6vw,28px)}.sec>p{margin-top:8px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-top:18px}.flow div{background:var(--panel);border-radius:8px;padding:14px 16px}.flow b{display:block;font-size:24px;line-height:1.3}.flow small{display:block;font-size:14px;color:var(--dim)}
+.scroll{overflow-x:auto;margin-top:16px}table{border-collapse:collapse;width:100%;font-size:16px}th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}th{font-size:14px;color:var(--dim);font-weight:700}th:first-child,td:first-child{text-align:left}tr.sum td{font-weight:700;border-top:2px solid #7f8fca}tr.cur td{background:#ffffff14;font-weight:700}td.l{text-align:left}
+.leg{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:14px;font-size:14px}.leg span{display:flex;gap:7px;align-items:center}.leg i{width:14px;height:14px;border-radius:3px;flex:none}
+.hb{display:grid;grid-template-columns:150px minmax(0,1fr) 120px;gap:12px;align-items:center;padding:7px 0}.hb>b{text-align:right;font-variant-numeric:tabular-nums}.hb small{display:block;color:var(--dim);font-size:14px}.tr{display:flex;gap:2px;height:26px;position:relative}.tr i{display:block;height:100%;min-width:0}.tr i:last-child{border-radius:0 4px 4px 0}.hb.off>b{opacity:.6}.hb.off>div:not(:has(input)){opacity:.45}.ec{display:flex;align-items:center;gap:8px;cursor:pointer;padding:7px 0;margin:-7px 0}.ec input{width:20px;height:20px;min-height:0;flex:none;margin:0;accent-color:#f7e463}
+.ln{display:block;width:100%;height:320px;margin-top:14px}.ln text{fill:var(--dim);font-size:14px}.ln .pt{fill:var(--ink);font-size:15px;font-weight:700;paint-order:stroke;stroke:#0b1433;stroke-width:5px;stroke-linejoin:round}.ln .on{fill:var(--yel);font-size:18px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:20px 44px;align-items:start}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}button{font:inherit;min-height:44px;padding:8px 14px;border-radius:6px;border:1px solid #7f8fca;background:var(--bg);color:var(--ink);cursor:pointer}button[aria-pressed=true]{background:var(--yel);color:#0b1433;border-color:var(--yel);font-weight:700}
+#d-win{margin:18px 0 12px;max-width:820px}#d-win>div{display:grid;grid-template-columns:104px repeat(4,minmax(0,1fr));gap:2px 10px;align-items:stretch;margin-top:2px}#d-win b,#d-win i{text-align:center;font-style:normal;font-size:15px;line-height:1.3}#d-win b{padding:6px 0;align-self:end}#d-win span{align-self:center;color:var(--dim);font-size:15px}#d-win i{padding:6px 2px;border-radius:4px;font-weight:700;color:#fff;min-height:46px;display:flex;flex-direction:column;justify-content:center}#d-win small{display:block;font-size:14px;font-weight:400}#d-win i[style*=bb9420],#d-win i[style*=fa3a8]{color:#0b1433}#d-win .no{color:var(--dim);font-weight:400;border:1px dashed #56648f;font-size:14px}@media(max-width:560px){#d-win>div{grid-template-columns:78px repeat(4,minmax(0,1fr));column-gap:5px}#d-win b,#d-win span{font-size:14px}}
+.hit{background:var(--yel);color:#0b1433;border-radius:4px;padding:3px 8px}
+.gs{display:block;color:var(--dim);font-size:14px;min-height:1.5em}#g-tb td{vertical-align:top}
+#tip{position:fixed;z-index:9;pointer-events:none;background:#f3f6ff;color:#0b1433;border-radius:6px;padding:8px 12px;font-size:14px;line-height:1.45;max-width:260px;white-space:pre-line;box-shadow:0 4px 18px #0008}
+.heat td{text-align:center;border:2px solid var(--bg);font-weight:700}.heat td:first-child{text-align:left}
+@media(max-width:560px){#bar .in{grid-template-columns:minmax(0,1fr)}.hb{grid-template-columns:96px minmax(0,1fr) 104px;gap:8px;font-size:15px}table{font-size:14px}th,td{padding:8px}}
+</style>
+<div id="bar" class="band" hidden><div class="in"><label for="rate2" class="corp">총 지급률 (수익 대비) <b id="tv2"></b><input id="rate2" type="range" min="1" max="35" step="0.5"></label><label for="sale2" id="s2l">구매 금액 (원)<input id="sale2" type="number" min="1000" max="100000000" step="1000"></label><div class="zs corp" role="group" aria-label="수당 받는 인원"><span>수당 받는 인원</span><div><button data-zz="-1" aria-label="한 명 줄이기">−</button><b data-z="n"></b><button data-zz="1" aria-label="한 명 늘리기">+</button></div></div></div></div>
+
+<div id="p-share" hidden><section class="band"><div class="in">
+<h1>수당 배분</h1><p class="lead dim">구매 한 번에서 나온 수익이 어떤 순서로 계산되어 <span data-z="n"></span>에게 나뉘는지 보여주는 전체 기준입니다. 받는 사람은 <span data-z="who"></span>입니다. 위의 막대와 금액을 바꾸면 이 페이지의 모든 숫자가 함께 바뀝니다.</p>
+<div class="sec"><h2>계산 순서</h2><div class="flow" id="a-flow"></div></div>
+<div class="sec"><h2>자리마다의 계산식</h2><p class="dim">수익에 자리마다 정한 비율을 곱합니다. 1포인트 미만은 버리므로 합계가 총 지급률을 넘는 일이 없습니다.</p><div class="scroll"><table id="a-tb"></table></div></div>
+<div class="sec"><h2>윗사람이 적으면 회사에 남는다</h2><p class="dim">맨 위에 가까운 회원은 윗사람 자리가 비어 있습니다. 빈자리의 몫은 다른 사람에게 넘어가지 않고 회사에 남습니다. 추천인이 바로 윗사람인 경우입니다.</p><div class="leg" id="a-leg"></div><div id="a-up" style="margin-top:8px"></div></div>
+<div class="sec"><h2>지급률에 따른 한 사람의 포인트</h2><p class="dim">노란 숫자가 지금 지급률의 값입니다. 위의 막대를 움직이면 함께 바뀝니다.</p><div class="leg" id="a-leg2"></div><svg class="ln" id="a-ln" role="img" aria-label="지급률별 포인트"></svg></div>
+<div class="sec"><h2>구매 금액별 포인트</h2><div class="scroll"><table id="a-amt"></table></div></div>
+</div></section></div>
+
+<div id="p-cost" hidden><section class="band"><div class="in">
+<h1>상품가와 비용</h1><p class="lead dim">손님이 낸 돈이 어디로 가는지 하나씩 따라갑니다. 비용을 켜고 끄면서 회사에 실제로 남는 돈을 확인하세요.</p>
+<div class="sec"><h2>계산에 넣을 비용</h2><div id="cs-slot"></div><p class="dim">결제 수수료는 처음부터 켜져 있습니다. 처음 값은 모두 예시입니다.</p></div>
+<div class="sec"><h2 id="b-h"></h2><p class="dim">위에서부터 차례로 빠져나갑니다. 흐린 줄은 꺼 둔 비용입니다.</p><div id="b-wf" style="margin-top:12px"></div></div>
+<div class="sec"><h2>항목별 금액</h2><div class="scroll"><table id="b-tb"></table></div></div>
+<div class="sec"><h2>지급률에 따라 회사에 남는 돈</h2><p class="dim">지금 켜 둔 비용을 기준으로 합니다. 노란 숫자가 지금 지급률의 값입니다.</p><svg class="ln" id="b-ln" role="img" aria-label="지급률별 회사에 남는 돈"></svg><p id="b-be"></p></div>
+<div class="sec"><h2>상품 네 가지의 가격 정하기</h2><p class="dim">상품가를 직접 적으면 나머지가 다시 계산됩니다. 한 상품은 200만 원까지 적을 수 있습니다. 원가는 위에 적은 상품 원가 %로 계산합니다.</p><div class="btns" id="b-col" role="group" aria-label="표에서 볼 항목"></div><p class="dim" id="b-cn"></p><div class="scroll"><table id="b-pr"></table></div></div>
+</div></section></div>
+
+<div id="p-place" hidden><section class="band"><div class="in">
+<h1>추천과 자리</h1><p class="lead dim">새 사람을 추천하고 자리를 골라 보면서, 누가 직접 레퍼럴 수당을 받고 누가 윗사람 몫을 받는지 확인합니다.</p>
+<div class="sec"><h2>직접 해 보기</h2><div class="btns" id="c-ex"></div><p id="c-msg" role="status"></p>
+<div class="two" style="margin-top:12px"><svg id="c-tree" role="group" aria-label="두 줄 조직도" style="width:100%;display:block"></svg><div id="c-side"></div></div></div>
+<div class="sec"><h2>추천한 사람과 자리에 따라 달라지는 몫</h2><p class="dim">새 사람 쪽에서 위에 정한 금액의 구매가 생겼을 때, 추천인과 새 사람의 바로 윗사람이 받는 포인트입니다.</p><div class="scroll"><table id="c-tb"></table></div></div>
+<div class="sec"><h2>두 줄로 내려가면 단계마다 두 배가 된다</h2><p class="dim">단계마다 최저 0명부터 최고 인원까지 들어갈 수 있습니다. 채워야 하는 숫자가 아니며, 다 채우지 않아도 있는 사람만큼 수당이 들어옵니다.</p><div id="c-grow" style="margin-top:8px"></div></div>
+</div></section></div>
+
+<div id="p-level" hidden><section class="band"><div class="in">
+<h1>위치별 포인트</h1><p class="lead dim">모두의 실적이 같아도 위치에 따라 받는 포인트가 다릅니다. 무엇 때문에 차이가 나는지 세 가지 몫으로 나눠 보여줍니다.</p>
+<div class="sec"><h2 data-z="wh"></h2><p class="dim" data-z="wp"></p><div id="d-win" role="table" aria-label="사람마다 수당을 받는 단계"></div><p class="dim" data-z="wq"></p></div>
+<div class="sec"><h2 id="d-h"></h2><div class="btns" id="d-n" role="group" aria-label="내 밑으로 몇 단계까지 찼는지"></div><p class="dim">두 줄로 꽉 차고, 모두 바로 윗사람이 추천했다고 가정합니다. 경비와 세금은 빼지 않았습니다.</p><div class="leg" id="d-leg"></div><div id="d-bar" style="margin-top:8px"></div></div>
+<div class="sec"><h2>단계별 계산표</h2><div class="scroll"><table id="d-tb"></table></div></div>
+<div class="sec"><h2>인원 비중과 포인트 비중</h2><p class="dim">각 단계가 전체 인원과 전체 포인트에서 차지하는 비율입니다.</p><div class="leg" id="d-leg2"></div><div id="d-cmp" style="margin-top:8px"></div></div>
+<div class="sec"><h2>꽉 차지 않은 조직에서는</h2><p class="dim">가상의 회원 200명과 주문 800건으로 계산한 한 달 평균입니다. 포인트가 많은 순서로 20명씩 묶었고, 결제 수수료 2.5%만 뺀 수익을 기준으로 했습니다. 위의 구매 금액과는 관계없고 총 지급률에는 따라 바뀝니다.</p><div class="fx" id="d-real"></div><div id="d-dec" style="margin-top:18px"></div></div>
+</div></section></div>
+
+<div id="p-profit" hidden><section class="band"><div class="in">
+<h1>지급률과 회사 몫</h1><p class="lead dim">가상의 회원 200명으로 계산한 회사의 한 달 손익입니다. 상품과 비용은 임의로 정한 예시입니다.</p>
+<div class="two" style="margin-top:18px"><div><label for="e-fix" class="dim">월 고정비 (원) <b id="e-fixv" style="color:var(--yel)"></b><input id="e-fix" type="number" min="0" max="1000000000" step="100000" value="2000000"></label><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px"><label for="e-card" class="dim">결제 수수료 (%)<input id="e-card" type="number" min="0" max="20" step="0.1" value="2.5"></label><label for="e-vat" class="dim">수수료 (%)<input id="e-vat" type="number" min="0" max="50" step="0.1" value="10"></label></div></div><div><label for="e-sc" class="dim">월 실적 (원) <b id="e-scv" style="color:var(--yel)"></b><input id="e-sc" type="number" min="1000000" max="1000000000" step="10000" value="26640000"></label><input id="e-sr" style="margin-top:8px" type="range" min="0" max="300" step="1" aria-label="월 실적 막대"><div class="dim" style="display:flex;justify-content:space-between;font-size:14px"><span data-z="s0"></span><span data-z="s1"></span></div></div></div>
+<p class="dim">실적을 늘리면 주문과 수당, 비용도 같은 비율로 늘어난다고 계산합니다. 월 고정비는 실적이 늘어도 그대로이므로, 큰 실적을 볼 때는 그에 맞게 함께 올려 주세요.</p>
+<div class="sec"><h2 id="e-h"></h2><p class="dim" id="e-note"></p><div id="e-wf" style="margin-top:12px"></div></div>
+<div class="sec"><h2>지급률에 따른 회사 손익</h2><p class="dim">노란 숫자가 지금 지급률의 값입니다. 위의 막대를 움직이면 함께 바뀝니다.</p><svg class="ln" id="e-ln" role="img" aria-label="지급률별 회사 손익"></svg></div>
+<div class="sec"><h2>지급률별 비교</h2><p class="dim">마지막 칸은 지급률을 낮춘 탓에 실적이 줄어도 35%일 때와 회사 손익이 같아지는 한계입니다. 실적이 그보다 더 줄면 낮춘 것이 오히려 손해입니다.</p><div class="scroll"><table id="e-tb"></table></div></div>
+<div class="sec"><h2>지급률과 실적을 함께 바꾸면</h2><p class="dim">지금 정한 월 실적이 줄거나 늘었을 때 회사에 남는 돈입니다. 푸른 칸은 흑자, 붉은 칸은 적자입니다.</p><div class="scroll"><table class="heat" id="e-ht"></table></div></div>
+</div></section></div>
+<div id="p-total" hidden><section class="band"><div class="in">
+<h1>총 지급액 계산</h1><p class="lead dim">한 사람이 사는 상품금액과 회원 수를 정하면, 회사가 지급할 GO포인트 전체를 계산합니다. 모든 회원이 같은 금액을 한 번씩 산 경우입니다.</p>
+<div class="two" style="margin-top:18px"><label for="f-p" class="dim">1인당 상품금액 (원) <b id="f-pv" style="color:var(--yel)"></b><input id="f-p" type="number" inputmode="numeric" min="1000" max="100000000" step="1000"></label><label for="f-n" class="dim">회원 수 (명) <b id="f-nv" style="color:var(--yel)"></b><input id="f-n" type="number" inputmode="numeric" min="1" max="1000000" step="1" value="200"></label></div>
+<div class="btns" id="f-b" role="group" aria-label="회원 수 고르기"></div>
+<div class="sec"><h2 id="f-h"></h2><div class="fx" id="f-fx"></div><p class="dim" id="f-note"></p></div>
+<div class="sec"><h2>총 상품금액이 나뉘는 순서</h2><div id="f-wf" style="margin-top:12px"></div></div>
+<div class="sec"><h2>자리마다 지급하는 금액</h2><p class="dim">회원이 맨 위부터 두 줄로 차례차례 찼고, 모두 바로 윗사람이 추천했다고 가정합니다. 맨 위에 가까운 회원은 윗사람이 없어서, 그만큼 지급 횟수가 회원 수보다 적습니다.</p><div class="scroll"><table id="f-tb"></table></div></div>
+<div class="sec"><h2>상품금액과 회원 수에 따른 총 지급액</h2><p class="dim">밝은 칸이 지금 정한 값입니다.</p><div class="scroll"><table id="f-mx"></table></div></div>
+<div class="sec"><h2>계산에 넣을 비용</h2><div id="cs-slot2"></div><p class="dim">결제 수수료, 수수료, 상품 원가, 배송비를 켜면 수익이 줄어 총 지급액도 줄어듭니다.</p></div>
+</div></section></div>
+<div id="p-range" hidden><section class="band"><div class="in">
+<h1>최저·최고 설정</h1><p class="lead dim">값마다 최저치와 최고치를 직접 정합니다. 정한 범위는 모든 메뉴의 입력 칸과 막대에 적용되고, 지금 값이 범위를 벗어나면 가장 가까운 값으로 바뀝니다.</p>
+<div class="scroll"><table id="g-tb"></table></div><p id="g-msg" role="status" style="min-height:1.6em"></p>
+<p class="dim">결과는 그 항목 하나만 최저나 최고로 바꾸고 나머지는 지금 값 그대로 두었을 때입니다. 꺼 둔 비용은 바꿔도 결과가 달라지지 않습니다. 총 지급률의 최고치는 35%까지만 적을 수 있습니다. 바꾼 값은 모든 메뉴에서 이 브라우저에 자동으로 저장됩니다.</p>
+<div class="btns"><button id="g-re">범위만 처음으로 되돌리기</button><button id="g-all">바꾼 값 모두 처음으로 되돌리기</button></div>
+</div></section></div>
+<div id="tip" hidden></div>
+</main>
+<script>{
+const EMB=(/[?&]embed=(admin|user)\b/.exec(location.search)||[])[1]||'';if(EMB)document.documentElement.dataset.embed=EMB;
+const $=i=>document.getElementById(i),C=['#3b4fd8','#4fc1c6','#a5d48f','#f7e463','#f39a4b','#f2a0c4','#c3b1f0','#9fc3ff','#e8d0a0','#8fd9b6','#ffb3a1','#d5d9e8','#a9e0ea','#e3c1a6'],WHO=['구매한 본인','추천인',...[1,2,3,4,5,6,7,8,9,10,11,12].map(i=>`윗사람 ${i}번째`)];
+/* 수당 받는 인원 ZN(본인과 추천인 포함). 나누는 비중은 본인 15 : 추천인 15 : 윗사람 각 5이고, 합계가 늘 총 지급률이 되게 나눈다. 6명이면 10.5 / 10.5 / 3.5% */
+let ZN=6,R,RW,CW=null;const seq=n=>Array.from({length:n},(_,i)=>i),setR=()=>{R=CW&&CW.length===ZN?CW:seq(ZN).map(i=>i<2?15:5);RW=R.reduce((a,b)=>a+b)};setR();
+const K=[['vat','수수료',10,'% (상품가의)','원하는 비율을 직접 적으세요','#6f7fb5'],['cost','상품 원가',24,'% (상품가의)','예시 비율','#8d6fb5'],['ship','배송비',3000,'원 (주문당)','구매 한 번을 한 주문으로 계산','#5f94a8'],['labor','인건비',7.5,'% (상품가의)','예: 월 200만원 ÷ 월 실적 2,664만원','#a8735f']];
+$('cs').innerHTML=`<div id="b-card"><label class="c"><input type="checkbox" id="c-card" checked>결제 수수료</label><label class="v"><input id="v-card" type="number" min="0" max="20" step="0.1" value="2.5" aria-label="결제 수수료 값">% (상품가의)</label><small>카드사와 결제대행사 몫<br><b id="a-card"></b></small></div>`+K.map(k=>`<div id="b-${k[0]}"><label class="c"><input type="checkbox" id="c-${k[0]}">${k[1]}</label>${k[2]===null?'':`<label class="v"><input id="v-${k[0]}" type="number" min="0" max="${k[0]==='ship'?100000:100}" step="${k[0]==='ship'?100:.5}" value="${k[2]}" aria-label="${k[1]} 값">${k[3]}</label>`}<small>${k[4]}<br><b id="a-${k[0]}"></b></small></div>`).join('');
+/* 항목마다 [이름, 단위, 넘을 수 없는 최저, 최고, 처음 최저, 처음 최고, 간격, 입력 칸들]. LIM은 사용자가 정한 범위 */
+const RG={rate:['총 지급률','%',1,35,1,35,.5,['rate','rate2']],n:['수당 받는 인원','명',1,14,1,14,1,[]],sale:['한 사람의 구매 금액','원',1,1e8,1000,1e8,1000,['sale','sale2','f-p']],set:['세트 상품가','원',0,2e6,0,2e6,1000,[]],mem:['회원 수','명',1,1e6,1,1e4,1,['f-n']],card:['결제 수수료','%',0,20,0,20,.1,['v-card','e-card']],vat:['수수료','%',0,50,0,50,.1,['v-vat','e-vat']],cost:['상품 원가','%',0,100,0,100,.5,['v-cost']],ship:['배송비','원',0,1e5,0,1e5,100,['v-ship']],labor:['인건비','%',0,100,0,100,.5,['v-labor']],sc:['월 실적','원',1e5,1e10,1e6,1e9,1e4,['e-sc']],fix:['월 고정비','원',0,1e10,0,1e9,1e5,['e-fix']]};
+const LIM={};for(const k in RG)LIM[k]=[RG[k][4],RG[k][5]];
+const clampTo=(k,v)=>Math.min(LIM[k][1],Math.max(LIM[k][0],v));
+const val=(k,hi)=>Math.min(hi,LIM[k][1],Math.max(0,+$('v-'+k).value||0));
+const N=x=>(Math.round(x)||0).toLocaleString('ko-KR'),f=x=>(Math.round(x*100)/100).toLocaleString('ko-KR'),sum=a=>a.reduce((x,y)=>x+y,0),cl=i=>i?'':' w';
+const big=a=>a.map(x=>`<div><b class="n">${x[0]}</b>${x[1]}</div>`).join('');
+/* 결제 수수료 %. 처음 값 2.5는 예시 */
+const cf=()=>val('card',20),cn=()=>`결제 수수료 ${f(cf())}%`;
+/* 이름 뒤에 비율을 붙인다: 수수료 10% */
+const nm=k=>K.find(x=>x[0]===k)[1]+(k==='vat'?` ${f(val('vat',50))}%`:'');
+/* 모든 화면이 이 계산 하나를 쓴다. o로 켤 비용과 금액을 바꿔 볼 수 있다 */
+const on=k=>$('c-'+k).checked;
+function calc(s0,T,o={}){const s=Math.min(1e8,Math.max(0,Math.floor(s0||0))),cp=o.cp??val('cost',100),fa=Math.round(s*cf()/100+1e-9),fee=on('card')?fa:0,A={vat:Math.round(s*val('vat',50)/100),cost:o.cw??Math.round(s*cp/100),ship:s?Math.round(val('ship',100000)):0,labor:Math.round(s*val('labor',100)/100)},ok=k=>o.on?.[k]??on(k),use=k=>ok(k)?A[k]:0,pf=Math.max(0,s-fee-use('vat')-use('cost')-use('ship')),pay=R.map(v=>Math.floor(pf*Math.round(T*100)*v/(10000*RW))),tot=sum(pay);
+ return{s,T,fee,fa,A,ok,pf,pay,tot,left:s-fee-sum(K.map(k=>use(k[0])))-tot}}
+function draw(){
+ const c=calc(+$('sale').value,+$('rate').value),{s,T,fee,fa,A,pf,pay,tot,left}=c;
+ $('b-card').className=on('card')?'on':'';$('a-card').textContent=(on('card')?'뺌: ':'빼지 않음: ')+N(fa)+'원';for(const k of K){$('b-'+k[0]).className=on(k[0])?'on':'';$('a-'+k[0]).textContent=(on(k[0])?'뺌: ':'빼지 않음: ')+N(A[k[0]])+'원'}
+ $('tv').textContent=f(T)+'%';
+ $('sh').textContent=s?`상품가로 보면 수당은 ${(tot/s*100).toFixed(1)}%다`:'구매 금액을 입력하세요';
+ const part=[[tot,C[1],'수당',1],[fee,'#8592bd',cn()],...K.filter(k=>on(k[0])).map(k=>[A[k[0]],k[5],nm(k[0]),0]),[Math.max(0,left),'#f3f6ff','회사']],W=Math.max(s,sum(part.map(p=>p[0])));
+ $('split').innerHTML=s?part.filter(p=>p[0]>0).map(p=>{const w=p[0]/W*100;return`<div class="${p[3]===0?'w':''}" style="width:${w}%;background:${p[1]}" title="${p[2]||WHO[p[3]]} ${N(p[0])}원">${w>=(p[2]?9:7)?(p[2]?p[2]+' ':'')+(p[0]/s*100).toFixed(1)+'%':''}</div>`}).join(''):'';
+ const off=[...(on('card')?[]:['결제 수수료']),...K.filter(k=>!on(k[0])).map(k=>k[1])];
+ $('fx').innerHTML=big([[on('card')?N(fee)+'원':'빼지 않음',cn()],[N(pf)+'원','수익 (수당을 계산하는 기준)'],[N(tot)+'P','회원에게 나가는 수당 합계'],[`<span class="${left<0?'neg':''}">${N(left)}원</span>`,'회사에 남는 돈']]);
+ $('warn').className=left<0?'neg':'dim';$('warn').textContent=left<0?'이 조건이면 회사가 손해를 봅니다. 원가나 지급률을 낮추거나 상품가를 올려야 합니다.':off.length?`${off.join(', ')}는 빼지 않은 금액입니다. 실제로는 나가는 돈이므로 진짜 이익은 이보다 적습니다.`:'위의 비용을 모두 뺀 금액입니다. 법인세, 공제조합 비용, 반품 손실은 넣지 않았습니다.';
+ const ppl=2**ZN-1,inc=seq(ZN).map(d=>sum(pay.slice(0,ZN-d).map((v,k)=>2**k*v))),m=Math.max(1,inc[0]),all=sum(inc.map((v,d)=>v*2**d));
+ $('rows').innerHTML=inc.map((v,d)=>`<div class="row"><div>${d?`내 밑 ${d}단계`:'맨 위 (나)'}<small>${N(2**d)}명${d===ZN-1?', 맨 아래':''}</small></div><div class="bar" style="width:${v/m*100}%;background:${C[ZN-1-d]}"></div><strong>${N(v)}P</strong></div>`).join('');
+ $('gap').innerHTML=big([[inc[ZN-1]?(inc[0]/inc[ZN-1]).toFixed(1)+'배':'-','맨 위와 맨 아래 한 사람의 차이'],[(2**(ZN-1)/ppl*100).toFixed(1)+'%',`맨 아래 단계가 차지하는 인원 (${N(ppl)}명 중 ${N(2**(ZN-1))}명)`],[s?(all/(ppl*s)*100).toFixed(1)+'%':'-','이 조직 매출 대비 실제 수당']])}
+
+/* ===== 자세한 페이지 ===== */
+const G=['#5b74f0','#1fa3a8','#bb9420'],GN=['구매한 본인','추천인','가까운 윗사람'],PG=[['all','전체 요약'],['share','수당 배분'],['cost','상품가와 비용'],['place','추천과 자리'],['level','위치별 포인트'],['profit','지급률과 회사 몫'],['total','총 지급액 계산'],['range','최저·최고 설정']];
+const W2=x=>N(x)+'원',P2=x=>N(x)+'P',pct=(a,b)=>b?(a/b*100).toFixed(1)+'%':'-',man=x=>{x=Math.round(x/1e4);const m=Math.abs(x),e=Math.floor(m/1e4),w=m%1e4;return x?(x<0?'-':'')+(e?e.toLocaleString('ko-KR')+'억':'')+(e&&w?' ':'')+(w?w.toLocaleString('ko-KR')+'만':''):'0'};
+const legend=(id,a)=>$(id).innerHTML=a.map(x=>`<span><i style="background:${x[1]}"></i>${x[0]}</span>`).join('');
+const tip=t=>`data-tip="${t}" tabindex="0"`,seg=(v,m,c,t)=>v>0?`<i ${tip(t)} style="width:${v/m*100}%;background:${c}"></i>`:'';
+const tbl=(id,h,rows)=>$(id).innerHTML=`<thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(q=>`<tr class="${q.c||''}">${q.d.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody>`;
+{const t=$('tip'),show=(e,x,y)=>{const g=e.target.closest?.('[data-tip]');if(!g){t.hidden=true;return}t.textContent=g.dataset.tip;t.hidden=false;const b=t.getBoundingClientRect();t.style.left=Math.max(8,Math.min(x+14,innerWidth-b.width-8))+'px';t.style.top=(y-b.height-12<8?y+18:y-b.height-12)+'px'};
+ document.addEventListener('pointermove',e=>show(e,e.clientX,e.clientY));document.addEventListener('focusin',e=>{const b=e.target.getBoundingClientRect?.();if(b)show(e,b.left+b.width/2,b.top)});document.addEventListener('focusout',()=>t.hidden=true);addEventListener('scroll',()=>t.hidden=true,{passive:true})}
+/* 꺾은선: 축 하나, 0선. 값은 5% 간격과 지금 지급률에 바로 적는다. 좁아서 겹치는 숫자는 지금 값, 양 끝, 나머지 순서로 남긴다 */
+function line(id,xs,ser,cur,fy,fx){const el=$(id),w=el.clientWidth;if(!w)return;const h=320,L=78,Rr=18,Tt=34,B=34,all=ser.flatMap(q=>q.v);let lo=Math.min(0,...all),hi=Math.max(0,...all);if(hi===lo)hi=lo+1;
+ const raw=(hi-lo)/4,p=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw);lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
+ const X=v=>L+(w-L-Rr)*(v-xs[0])/(xs.at(-1)-xs[0]),Y=v=>Tt+(h-Tt-B)*(1-(v-lo)/(hi-lo)),tk=[];for(let v=lo;v<=hi+st/2;v+=st)tk.push(Math.round(v/st)*st);
+ el.setAttribute('viewBox',`0 0 ${w} ${h}`);el.innerHTML=tk.map(v=>`<path d="M${L} ${Y(v)}H${w-Rr}" stroke="${v===0?'#b9c4e6':'#34437a'}" stroke-width="${v===0&&lo<0?1.5:1}"/><text x="${L-8}" y="${Y(v)+5}" text-anchor="end">${fy(v)}</text>`).join('')+xs.filter(v=>v===xs[0]||v%5===0).map(v=>`<text x="${X(v)}" y="${h-10}" text-anchor="middle">${fx(v)}</text>`).join('')+
+ ser.map(q=>`<path d="${q.v.map((v,i)=>(i?'L':'M')+X(xs[i]).toFixed(1)+' '+Y(v).toFixed(1)).join('')}" fill="none" stroke="${q.c}" stroke-width="2.5" stroke-linejoin="round"/>`).join('')+`<g class="now"></g>`;
+ const home=xs.reduce((m,v,i)=>Math.abs(v-cur)<Math.abs(xs[m]-cur)?i:m,0),end=xs.length-1,order=[...new Set([home,end,0,...xs.map((v,i)=>i).filter(i=>xs[i]%5===0)])];let out=`<path d="M${X(xs[home])} ${Tt}V${h-B}" stroke="#f3f6ff" stroke-dasharray="3 4"/>`;
+ ser.forEach((q,si)=>{const put=[],down=q.v[0]>q.v[end];for(const i of order){const x=X(xs[i]),y=Y(q.v[i]),t=q.f(q.v[i]),now=i===home,tw=[...t].reduce((a,c)=>a+(/[가-힣]/.test(c)?1:/[,.]/.test(c)?.3:.6),0)*(now?18:15)+4,an=i===0?'start':i===end?'end':w>600?'middle':down?'start':'end',x0=an==='start'?x:an==='end'?x-tw:x-tw/2;
+  const below=down&&i===end&&y+28<h-B,ty=below?y+26:y-13;if(x0<L-2||x0+tw>w||put.some(([a,b,c])=>x0<b+8&&x0+tw>a-8&&Math.abs(ty-c)<20)||si&&Math.abs(Y(ser[0].v[i])-y)<(w>600?30:50))continue;put.push([x0,x0+tw,ty]);
+  out+=`<circle cx="${x}" cy="${y}" r="${now?6.5:4.5}" fill="${q.c}" stroke="#0b1433" stroke-width="2"/><text class="pt${now?' on':''}" x="${x}" y="${ty}" text-anchor="${an}">${t}</text>`}});
+ el.querySelector('.now').innerHTML=out}
+const RATES=Array.from({length:69},(_,i)=>1+i*.5);
+/* ---- 1. 수당 배분 */
+function pShare(c){const{s,T,fee,A,ok,pf,pay,tot}=c,rt=v=>f(T*v/RW)+'%',fx=v=>Math.abs(T*v/RW*100-Math.round(T*v/RW*100))<1e-9?rt(v):`${f(T)}% × ${v}/${RW}`,up=ZN>2,cut=['vat','cost','ship'].filter(ok);
+ $('a-flow').innerHTML=[['구매 금액',W2(s),'손님이 낸 돈'],['빼는 비용',(s-pf?'-':'')+W2(s-pf),[...(on('card')?[cn()]:[]),...cut.map(nm)].join(', ')||'켜 둔 비용이 없음'],['수익',W2(pf),'수당을 계산하는 출발점'],[`${ZN}명의 합계`,P2(tot),`수익의 ${f(T)}%`]].map(x=>`<div><small>${x[0]}</small><b>${x[1]}</b><small>${x[2]}</small></div>`).join('');
+ tbl('a-tb',['자리','비율 (수익 대비)','계산식','GO포인트','상품가 대비'],[...pay.map((v,i)=>({d:[WHO[i],rt(R[i]),`${N(pf)} × ${fx(R[i])}`,P2(v),pct(v,s)]})),{c:'sum',d:['합계',rt(RW),`${N(pf)} × ${rt(RW)}`,P2(tot),pct(tot,s)]}]);
+ legend('a-leg',[...GN.slice(0,Math.min(3,ZN)).map((n,i)=>[n,G[i]]),['회사에 남는 몫','#56648f']]);
+ $('a-up').innerHTML=seq(ZN).map(n=>{const g=[pay[0],n?pay[1]:0,sum(pay.slice(2,n+1))],t=sum(g);return`<div class="hb"><div>위에 ${n}명<small>${n?n===ZN-1?`${ZN}자리 모두 지급`:`${n+1}자리 지급`:'맨 처음 회원'}</small></div><div class="tr">${g.map((v,i)=>seg(v,tot||1,G[i],`${GN[i]}\n${P2(v)}`)).join('')}${seg(tot-t,tot||1,'#56648f',`빈자리 몫\n${P2(tot-t)}`)}</div><b>${P2(t)}</b></div>`}).join('');
+ const cs=RATES.map(t=>calc(s,t).pay);legend('a-leg2',[[ZN>1?'본인과 추천인 (각각)':'구매한 본인',G[0]],...(up?[['윗사람 (각각)',G[2]]]:[])]);
+ line('a-ln',RATES,[{n:ZN>1?'본인, 추천인 각':'본인',c:G[0],v:cs.map(p=>p[0]),f:P2},...(up?[{n:'윗사람 각',c:G[2],v:cs.map(p=>p[2]),f:P2}]:[])],T,v=>N(v)+'P',v=>v+'%');
+ const list=[10000,50000,100000,300000,500000,1000000];if(!list.includes(s)&&s)list.push(s);tbl('a-amt',['구매 금액','수익','본인',...(ZN>1?['추천인']:[]),...(up?['윗사람 각']:[]),`${ZN}명 합계`],list.sort((x,y)=>x-y).map(v=>{const q=calc(v,T);return{c:v===s?'cur':'',d:[W2(v),W2(q.pf),P2(q.pay[0]),...(ZN>1?[P2(q.pay[1])]:[]),...(up?[P2(q.pay[2])]:[]),P2(q.tot)]}}))}
+/* ---- 2. 상품가와 비용 */
+const GOODS=[['GO 세트 100',100000],['GO 세트 200',200000],['GO 세트 300',300000],['GO 세트 400',400000]],MAXP=2e6,COL=[['p','상품가'],['w','원가'],['pf','수익'],['t','수당 합계'],['l','회사에 남는 돈'],['r','상품가 대비']],SHOW={p:true,w:true,pf:true,t:true,l:true,r:true};
+/* 표는 한 번만 만들고 값만 바꾼다. 다시 만들면 가격을 적는 중에 커서가 빠진다 */
+function pGoods(T){const t=$('b-pr');if(!t.rows.length){$('b-col').innerHTML=COL.map(([k,n])=>`<label class="ec" style="padding:8px 14px 8px 0;margin:0"><input type="checkbox" data-col="${k}"${SHOW[k]?' checked':''}>${n}</label>`).join('');
+  t.innerHTML=`<thead><tr><th>상품</th>${COL.map(([k,n])=>`<th data-k="${k}">${n}</th>`).join('')}</tr></thead><tbody>${GOODS.map(([n,p],i)=>`<tr><td>${n}</td>${COL.map(([k])=>`<td data-k="${k}">${k==='p'?`<input type="number" inputmode="numeric" data-price="${i}" min="0" max="${MAXP}" step="1000" value="${p}" aria-label="${n} 상품가" style="width:130px;text-align:right"> 원`:''}</td>`).join('')}</tr>`).join('')}</tbody>`}
+ for(const c of t.querySelectorAll('[data-k]'))c.hidden=!SHOW[c.dataset.k];
+ GOODS.forEach(([,p,w],i)=>{const q=calc(p,T,{on:{cost:SHOW.w},cw:w}),v={w:W2(q.A.cost),pf:W2(q.pf),t:P2(q.tot),l:`<b class="${q.left<0?'neg':''}">${W2(q.left)}</b>`,r:pct(q.left,p)};for(const k in v)t.tBodies[0].rows[i].querySelector(`[data-k=${k}]`).innerHTML=v[k]});
+ $('b-cn').textContent='체크를 끄면 그 칸이 표에서 사라집니다. '+(SHOW.w?'':'원가를 껐으므로 원가를 빼지 않고 계산했습니다. 실제로 남는 돈은 이보다 적습니다. ')+'결제 수수료, 수수료, 배송비, 인건비는 위에서 켠 대로 적용합니다.'}
+function fall(el,total,rows,fm){let at=total;const lo=Math.min(0,rows.at(-1)[1]),m=(total-lo)||1,x=v=>(v-lo)/m*100;
+ $(el).innerHTML=rows.map(([n,v,col,kind,note,nm])=>{let a,b;if(kind==='full'){a=0;b=v}else if(kind==='off'){a=b=0}else{a=at-v;b=at;at=a}const l=x(Math.min(a,b)),w=Math.abs(b-a)/m*100;
+ return`<div class="hb ${kind==='off'?'off':''}"><div>${n}${note?`<small>${note}</small>`:''}</div><div class="tr">${kind==='off'?'':`<i ${tip(`${nm||n}\n${fm(v)}`)} style="position:absolute;left:${l}%;width:${Math.max(w,.3)}%;background:${col};border-radius:4px"></i>`}</div><b class="${kind==='full'&&v<0?'neg':''}">${kind==='off'?'빼지 않음':(kind==='full'||!v?'':'-')+fm(v)}</b></div>`}).join('')}
+function pCost(c){const{s,T,fa,A,ok,pf,tot,left}=c,g='#8592bd',row=k=>{return[nm(k),A[k],g,ok(k)?'cut':'off']};
+ $('b-h').textContent=s?`${W2(s)} 중 회사에 ${left<0?'남지 않고 '+W2(-left)+' 모자란다':W2(left)+'이 남는다'}`:'구매 금액을 입력하세요';
+ fall('b-wf',s,[['구매 금액',s,'#b9c4e6','full'],[cn(),fa,g,on('card')?'cut':'off'],row('vat'),row('cost'),row('ship'),['수당 합계',tot,G[2],'cut'],row('labor'),['회사에 남는 돈',left,left<0?'#e2604a':'#f3f6ff','full']],W2);
+ tbl('b-tb',['항목','금액','상품가 대비','수당이 줄어드나'],[{d:[cn()+(on('card')?'':' (꺼 둠)'),W2(fa),pct(fa,s),'예']},...K.map(k=>({d:[nm(k[0])+(ok(k[0])?'':' (꺼 둠)'),W2(A[k[0]]),pct(A[k[0]],s),k[0]==='labor'?'아니요':'예']})),{d:['수익 (수당 기준)',W2(pf),pct(pf,s),'']},{d:['수당 합계',P2(tot),pct(tot,s),'']},{c:'sum',d:['회사에 남는 돈',W2(left),pct(left,s),'']}]);
+ line('b-ln',RATES,[{n:'회사에 남는 돈',c:'#f3f6ff',v:RATES.map(t=>calc(s,t).left),f:W2}],T,v=>N(v),v=>v+'%');
+ let lo=0,hi=100;const at=p=>calc(s,T,{cp:p,on:{cost:true}}).left;if(!s)$('b-be').textContent='';else if(at(0)<0)$('b-be').innerHTML='<b class="neg">원가가 0원이어도 회사가 손해를 보는 조건입니다.</b>';else{for(let i=0;i<40;i++){const m=(lo+hi)/2;at(m)>=0?lo=m:hi=m}$('b-be').innerHTML=lo>99.9?'':`지금 조건에서는 <b>상품 원가가 상품가의 ${lo.toFixed(1)}%(${W2(s*lo/100)})를 넘으면</b> 회사가 손해를 봅니다.${on('card')&&['vat','ship','labor'].every(ok)?'':' 꺼 둔 비용은 빼지 않은 결과라서, 모두 켜고 보아야 실제에 가깝습니다.'}`}
+ pGoods(T)}
+/* ---- 3. 추천과 자리 */
+let Q=[],sel=1,add=0;const man0=()=>[[1,null,null,0],[2,1,1,1],[3,1,1,2],[4,2,2,1],[5,2,2,2]].map(([id,ref,up,line])=>({id,ref,up,line}));
+const at=i=>Q.find(x=>x.id===i),inOrg=(a,b)=>{for(let x=a;x!==null;x=at(x).up)if(x===b)return true;return false};
+function who(i){const a=at(i),o=[i,a.ref];let x=a.up;while(x!==null&&o.length<ZN){if(x!==a.ref)o.push(x);x=at(x).up}while(o.length<ZN)o.push(null);return o.slice(0,ZN)}
+const deepMsg=()=>{const u=[9,8,7,6,4,2],k=Math.max(0,ZN-2),g=u.slice(0,k),x=u.slice(k),j=a=>a.join(', ')+'번';return(g.length?`나머지는 가까운 윗사람 ${g.length}명인 ${j(g)}이 받습니다.`:'')+(x.length?` 그 밖의 ${j(x)}은 받지 못합니다.`:'')};
+const EX=[['처음 상태',()=>'1번이 2번과 3번을, 2번이 4번과 5번을 추천한 조직입니다. 사람을 누르면 그 사람 쪽에서 구매가 생겼을 때 누가 얼마를 받는지 나옵니다.',()=>{sel=4}],['내 바로 밑에 넣기',()=>'3번이 새 사람 6번을 자기 바로 밑에 넣었습니다. 추천인과 바로 윗사람이 같아서 3번이 직접 레퍼럴 수당을 받습니다.',()=>{Q.push({id:6,ref:3,up:3,line:1});sel=6}],['아랫사람 밑에 넣어 주기',()=>'1번이 새 사람 6번을 4번 밑에 넣어 주었습니다. 직접 레퍼럴 수당은 1번이 받고, '+(ZN>2?'바로 윗사람인 4번은 윗사람 1번째 몫을 받습니다.':'바로 윗사람인 4번은 받지 못합니다. 받는 인원을 2명으로 정했기 때문입니다.'),()=>{Q.push({id:6,ref:1,up:4,line:1});sel=6}],['아주 깊이 넣기',()=>'1번이 새 사람 10번을 일곱 단계 아래에 넣었습니다. 추천인 1번은 그래도 직접 레퍼럴 수당을 받습니다. '+deepMsg(),()=>{for(const[i,u]of[[6,4],[7,6],[8,7]])Q.push({id:i,ref:u,up:u,line:1});Q.push({id:9,ref:8,up:8,line:1});Q.push({id:10,ref:1,up:9,line:1});sel=10}]];
+let ex=0,msg='';function play(i){ex=i;add=0;Q=man0();EX[i][2]();msg=EX[i][1]()}
+function pPlace(c){const{pay}=c,kid={};for(const a of Q)if(a.up)(kid[a.up]??={})[a.line]=a.id;const pos=new Map(),empty=[];let cur=0,deep=0;const slot=w=>{cur+=w;return cur-w/2},go=(i,d)=>{deep=Math.max(deep,d);const k=kid[i]||{},op=add&&inOrg(i,add);let x;if(!k[1]&&!k[2]&&!op)x=slot(64);else{const z=[1,2].map(l=>{if(k[l])return go(k[l],d+1);if(!op)return slot(30);deep=Math.max(deep,d+1);const e={up:i,line:l,x:slot(64),d:d+1};empty.push(e);return e.x});x=(z[0]+z[1])/2}pos.set(i,[x,d]);return x};go(1,0);
+ const o=who(sel),H=84,XY=i=>[pos.get(i)[0],34+pos.get(i)[1]*H],el=$('c-tree'),wd=Math.max(cur,320),sh=(wd-cur)/2,col=i=>{const k=o.indexOf(i);return add||k<0?'#22305f':k>1?G[2]:G[k]};
+ el.setAttribute('viewBox',`${-sh} 0 ${wd} ${deep*H+68}`);el.style.maxWidth=wd*1.35+'px';
+ el.innerHTML=Q.filter(a=>a.up).map(a=>{const[x,y]=XY(a.id),[e,z]=XY(a.up);return`<path d="M${e} ${z}L${x} ${y}" stroke="#7f8fca" stroke-width="2"/>`}).join('')+empty.map(e=>{const[x,y]=XY(e.up);return`<path d="M${x} ${y}L${e.x} ${34+e.d*H}" stroke="#f7e463" stroke-width="1.5" stroke-dasharray="5 4"/>`}).join('')+
+ Q.map(a=>{const[x,y]=XY(a.id),k=o.indexOf(a.id);return`<g data-p="${a.id}" tabindex="0" role="button" aria-label="${a.id}번" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="24" fill="${col(a.id)}" stroke="${a.id===(add||sel)?'#f3f6ff':'#7f8fca'}" stroke-width="${a.id===(add||sel)?4:1.5}"/><text x="${x}" y="${y+7}" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" pointer-events="none">${a.id}</text></g>`}).join('')+
+ empty.map(e=>`<g data-u="${e.up}" data-l="${e.line}" tabindex="0" role="button" aria-label="${e.up}번 밑 ${e.line===1?'왼쪽':'오른쪽'} 빈자리" style="cursor:pointer"><circle cx="${e.x}" cy="${34+e.d*H}" r="22" fill="#0b1433" stroke="#f7e463" stroke-width="2.5" stroke-dasharray="5 4"/><text x="${e.x}" y="${42+e.d*H}" text-anchor="middle" fill="#f7e463" font-size="24" font-weight="700" pointer-events="none">+</text></g>`).join('');
+ $('c-ex').innerHTML=EX.map((x,i)=>`<button data-x="${i}" aria-pressed="${i===ex}">${x[0]}</button>`).join('');$('c-msg').textContent=ZN===1?'받는 인원을 1명으로 정해서, 누가 추천했고 어디에 넣었든 구매한 본인만 수당을 받습니다.':msg;
+ const a=at(sel),full=Q.length>=20;
+ $('c-side').innerHTML=add?`<h3>${add}번이 추천합니다</h3><p>노란 점선 동그라미가 넣을 수 있는 빈자리입니다. ${add}번 자신의 조직 안에서만 고를 수 있습니다.</p><div class="btns"><button data-s="0">그만두기</button></div>`:`<h3>${sel}번 쪽에서 ${W2(c.s)} 구매가 생기면</h3><p class="dim">${a.ref?`추천인 ${a.ref}번, 자리는 ${a.up}번 밑 ${a.line===1?'왼쪽':'오른쪽'}`:'맨 처음 회원이라 위에 아무도 없습니다.'}</p><table style="margin-top:8px"><tbody>${o.map((i,k)=>`<tr><td><i style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;background:${i?G[Math.min(k,2)]:'#56648f'}"></i>${WHO[k]}</td><td>${i?i+'번':'빈자리'}</td><td>${i?P2(pay[k]):'회사 '+N(pay[k])}</td></tr>`).join('')}</tbody></table><div class="btns">${full?'':`<button data-s="${sel}">${sel}번이 새 사람 추천하기</button>`}</div>`;
+ tbl('c-tb',['새 사람을 추천한 사람','넣은 자리','추천인이 받는 몫','바로 윗사람이 받는 몫'],[['나','내 바로 밑',`나: ${P2(pay[1]||0)}`,'따로 없음 (추천인과 같은 사람)'],['나','내 아랫사람 밑',`나: ${P2(pay[1]||0)}`,`아랫사람: ${P2(pay[2]||0)}`],['내 윗사람','내 바로 밑',`윗사람: ${P2(pay[1]||0)}`,`나: ${P2(pay[2]||0)}`]].map(d=>({d})));
+ $('c-grow').innerHTML=ZN===1?'<p>받는 인원이 1명이면 아래 단계에서 올라오는 수당이 없습니다.</p>':seq(ZN-1).map(i=>i+1).map(d=>`<div class="hb"><div>내 밑 ${d}단계<small>${d===1?'직접 추천했다면 추천인 몫':'윗사람 '+(d-1)+'번째 몫'}</small></div><div class="tr"><i ${tip(`내 밑 ${d}단계\n최대 ${2**d}명\n여기까지 모두 ${2**(d+1)-2}명`)} style="width:${2**d/2**(ZN-1)*100}%;background:${d===1?G[1]:G[2]};border-radius:0 4px 4px 0"></i></div><b>0~${N(2**d)}명<small>누적 0~${N(2**(d+1)-2)}명</small></b></div>`).join('')}
+/* ---- 4. 위치별 포인트 */
+let lv=6;
+/* 가상 회원 200명의 자료를 받는 인원마다 따로 계산한 값. f: 실제로 받을 사람이 있던 비중(실적, 원가, 배송비), d: 20명씩 묶은 한 달 평균, a: 평균, m: 가운데 순위 */
+const ZD={1:{f:[1,1,1],d:[113305,78003,65940,53911,44231,33846,27442,19587,13314,4954],a:45453,m:37253},2:{f:[0.99739736,0.99744858,0.9975],d:[161174,83343,60112,42109,33396,26253,20255,14210,8875,3617],a:45335,m:30285},3:{f:[0.99261395,0.99290562,0.99375],d:[163212,89785,61449,40074,30509,24213,18238,12466,8026,3195],a:45117,m:26877},4:{f:[0.98607809,0.98632884,0.9878125],d:[185494,87576,54975,35577,26695,21186,15958,10907,7023,2796],a:44819,m:23517},5:{f:[0.97179783,0.97230552,0.97472222],d:[208188,77845,48867,31624,23729,18832,14185,9696,6243,2485],a:44169,m:20904},6:{f:[0.94773208,0.94839287,0.950625],d:[220602,70061,43980,28461,21356,16949,12766,8726,5618,2237],a:43076,m:18814},7:{f:[0.91063338,0.91154429,0.91511364],d:[222840,63691,39981,25874,19415,15408,11606,7933,5108,2033],a:41389,m:17103},8:{f:[0.85823772,0.8590273,0.86197917],d:[214940,58382,36649,23717,17796,14123,10638,7271,4682,1864],a:39006,m:15677},9:{f:[0.79807728,0.79882809,0.80163462],d:[201070,53892,33830,21893,16428,13037,9820,6712,4322,1721],a:36272,m:14472},10:{f:[0.74107176,0.74176894,0.744375],d:[186708,50043,31414,20329,15254,12106,9119,6233,4013,1598],a:33682,m:13438},11:{f:[0.69166698,0.69231767,0.69475],d:[174258,46706,29319,18974,14237,11299,8511,5817,3746,1491],a:31436,m:12542},12:{f:[0.64843779,0.64904782,0.65132813],d:[163360,43785,27486,17787,13347,10592,7979,5454,3511,1398],a:29470,m:11758},13:{f:[0.61029439,0.61086854,0.61301471],d:[153744,41208,25869,16741,12562,9969,7509,5133,3305,1316],a:27735,m:11066},14:{f:[0.57638915,0.5769314,0.57895833],d:[145205,38920,24432,15811,11864,9415,7092,4848,3121,1243],a:26195,m:10451}};
+function layers(pay,n){return Array.from({length:n},(_,d)=>{const b=Math.min(ZN-1,n-1-d),up=[];for(let k=2;k<=b;k++)up.push(2**k*pay[k]);const q=[pay[0],b>=1?2*pay[1]:0,sum(up)];return{d,c:2**d,q,t:sum(q)}})}
+function pLevel(c){const{pay,s}=c,n=lv,A=layers(pay,n),m=A[0].t||1,all=sum(A.map(x=>x.t*x.c)),ppl=2**n-1,nm=d=>d?`내 밑 ${d}단계`:'맨 위 (나)';
+ $('d-n').innerHTML='<span class="dim" style="align-self:center">'+(ZN>1?'내 밑으로 꽉 찬 단계':'')+'</span>'+seq(ZN-1).map(i=>i+2).map(x=>`<button data-n="${x}" aria-pressed="${x===n}">${x-1}단계 (${N(2**x-2)}명)</button>`).join('');
+ $('d-h').textContent=n===1?`구매한 본인이 ${P2(pay[0])}를 모두 받는다`:`내 밑 ${n-1}단계까지 ${N(ppl-1)}명이 꽉 차면 나는 맨 아래의 ${A.at(-1).t?(A[0].t/A.at(-1).t).toFixed(1):'-'}배를 받는다`;
+ const rt=v=>f(c.T*v/RW)+'%',who4=['나','1단계 사람','2단계 사람','3단계 사람'];
+ $('d-win').innerHTML='<div role="row"><span></span>'+who4.map((x,i)=>`<b role="columnheader">${x}${i?'':'<small>맨 위</small>'}</b>`).join('')+'</div>'+Array.from({length:ZN+3},(_,d)=>`<div role="row"><span role="rowheader">${d?`내 밑 ${d}단계`:'나'}</span>${who4.map((x,i)=>{const k=d-i;return k<0?'<i role="cell"></i>':k>=ZN?'<i role="cell" class="no">수당 없음</i>':`<i role="cell" style="background:${G[Math.min(k,2)]}">${k?k+'단계':'본인'}<small>${rt(R[k])}</small></i>`}).join('')}</div>`).join('');
+ const g3=['본인 실적','직접 추천한 두 명','그 아래 조직'];legend('d-leg',g3.map((x,i)=>[x,G[i]]));
+ $('d-bar').innerHTML=A.map(x=>`<div class="hb"><div>${nm(x.d)}<small>${N(x.c)}명${x.d===n-1?', 맨 아래':''}</small></div><div class="tr">${x.q.map((v,i)=>seg(v,m,G[i],`${nm(x.d)} · ${g3[i]}\n${P2(v)}`)).join('')}</div><b>${P2(x.t)}</b></div>`).join('');
+ tbl('d-tb',['단계','인원',...g3,'1인당 합계','단계 전체'],[...A.map(x=>({d:[nm(x.d),N(x.c)+'명',...x.q.map(P2),`<b>${P2(x.t)}</b>`,P2(x.t*x.c)]})),{c:'sum',d:['전체 (나 포함)',N(ppl)+'명','','','','평균 '+P2(all/ppl),P2(all)]}]);
+ legend('d-leg2',[['인원 비중','#8592bd'],['포인트 비중',G[0]]]);const mx=Math.max(...A.map(x=>Math.max(x.c/ppl,x.t*x.c/(all||1))));
+ $('d-cmp').innerHTML=A.map(x=>{const a=x.c/ppl,b=all?x.t*x.c/all:0;return`<div class="hb"><div>${nm(x.d)}</div><div><div class="tr" style="height:14px">${seg(a,mx,'#8592bd',`${nm(x.d)} 인원\n${(a*100).toFixed(1)}%`)}</div><div class="tr" style="height:14px;margin-top:2px">${seg(b,mx,G[0],`${nm(x.d)} 포인트\n${(b*100).toFixed(1)}%`)}</div></div><b>${(a*100).toFixed(1)}%<small>${(b*100).toFixed(1)}%</small></b></div>`}).join('');
+ const k=c.T/35,{d:DEC,a:av,m:md}=ZD[ZN],t=sum(DEC);$('d-real').innerHTML=big([['약 '+P2(av*k),'200명의 평균'],['약 '+P2(md*k),'가운데 순위의 회원'],[(DEC[0]/t*100).toFixed(1)+'%','상위 20명이 받은 비중']]);
+ $('d-dec').innerHTML=DEC.map((v,i)=>`<div class="hb"><div>${i*20+1}~${i*20+20}위</div><div class="tr"><i ${tip(`${i*20+1}~${i*20+20}위 평균\n약 ${P2(v*k)}\n전체의 ${(v/t*100).toFixed(1)}%`)} style="width:${v/DEC[0]*100}%;background:${G[0]};border-radius:0 4px 4px 0"></i></div><b>${P2(v*k)}<small>${(v/t*100).toFixed(1)}%</small></b></div>`).join('')}
+/* ---- 5. 지급률과 회사 몫: 관리자 프로그램의 200명 자료(한 달 평균). fw는 실제로 받을 사람이 있던 자리의 비중을 실적, 원가, 배송비마다 따로 구한 값이다. 비용을 켜고 끄거나 수수료 %를 바꿔도 수당이 정확하다 */
+const M={sales:26639667,cost:6336333,ship:800000},fw=i=>ZD[ZN].f[i],cardM=()=>M.sales*cf()/100,vatM=()=>M.sales*val('vat',50)/100,mv=c=>c==='vat'?vatM():c==='card'?cardM():M[c],EC={card:true,vat:true,cost:true,ship:true,pay:true,fix:true},CK=['vat','cost','ship','card'],EN={card:'결제 수수료',vat:'수수료',cost:'상품 원가',ship:'배송비',pay:'수당',fix:'월 고정비'},prof=()=>Math.max(0,M.sales-sum(CK.map(c=>EC[c]?mv(c):0))),fill=()=>!EC.pay||!prof()?0:(fw(0)*(M.sales-(EC.card?cardM():0)-(EC.vat?vatM():0))-(EC.cost?fw(1)*M.cost:0)-(EC.ship?fw(2)*M.ship:0))/prof(),pays=(T,k)=>k*prof()*T/100*fill(),fix=()=>!EC.fix?0:Math.max(0,+$('e-fix').value||0),net=(T,k)=>k*prof()-pays(T,k)-fix();
+function pProfit(T){const amt=Math.min(1e10,Math.max(0,+$('e-sc').value||0)),k=amt/M.sales,n=net(T,k),g='#8592bd',FILL=fill(),pf=prof(),fo=document.activeElement?.dataset?.ec,en=c=>c==='vat'?nm('vat'):c==='card'?cn():EN[c],row=(c,v=mv(c)*k,col=g)=>[`<label class="ec"><input type="checkbox" data-ec="${c}"${EC[c]?' checked':''}>${en(c)}</label>`,v,col,EC[c]?'cut':'off','',en(c)];$('e-scv').textContent=man(amt)+'원';$('e-fixv').textContent=man(Math.max(0,+$('e-fix').value||0))+'원';if(document.activeElement!==$('e-sr'))$('e-sr').value=LIM.sc[1]>LIM.sc[0]?Math.round(Math.log(Math.max(LIM.sc[0],amt)/LIM.sc[0])/Math.log(LIM.sc[1]/LIM.sc[0])*300):300;
+ $('e-h').textContent=`${EC.pay?`지급률 ${f(T)}%면`:'수당을 빼지 않으면'} 회사는 한 달에 ${man(Math.abs(n))}원 ${n<0?'적자다':'흑자다'}`;
+ fall('e-wf',M.sales*k,[['월 실적',M.sales*k,'#b9c4e6','full'],row('card'),row('vat'),row('cost'),row('ship'),row('pay',pays(T,k),G[2]),row('fix',fix()),['회사에 남는 돈',n,n<0?'#e2604a':'#f3f6ff','full']],x=>man(x)+'원');if(fo)document.querySelector(`[data-ec=${fo}]`).focus();{const off=Object.keys(EN).filter(c=>!EC[c]).map(c=>EN[c]);$('e-note').textContent='항목마다 켜고 끌 수 있습니다. 결제 수수료, 수수료(%), 상품 원가, 배송비를 끄면 수익이 늘어 수당도 함께 늘어납니다.'+(off.length?` 지금은 꺼 둔 항목(${off.join(', ')})을 빼지 않은 결과라 실제로 남는 돈은 이보다 적습니다.`:'')}
+ line('e-ln',RATES,[{n:'회사 손익',c:'#f3f6ff',v:RATES.map(t=>net(t,k)),f:x=>man(x)+'원'}],T,v=>man(v),v=>v+'%');
+ const rs=[35,30,25,20,15,10];if(!rs.includes(T))rs.push(T);tbl('e-tb',['지급률','수당','회사에 남는 돈','손익분기 월 실적','실적이 줄어도 되는 한계'],rs.sort((a,b)=>b-a).map(t=>{const u=1-t/100*FILL,be=fix()/(pf*u)*M.sales,d=1-(1-.35*FILL)/u;return{c:t===T?'cur':'',d:[f(t)+'%',EC.pay?man(pays(t,k))+'원':'빼지 않음',`<b class="${net(t,k)<0?'neg':''}">${man(net(t,k))}원</b>`,EC.fix?man(be)+'원':'-',!EC.pay?'-':t===35?'기준':`-${(d*100).toFixed(1)}%`]}}));
+ const sc=[50,75,100,125,150],V=[35,30,25,20,15].map(t=>sc.map(q=>net(t,k*q/100))),mx=Math.max(1,...V.flat().map(Math.abs)),mix=v=>{const a=Math.min(1,Math.abs(v)/mx),A=[58,66,96],B=v<0?[176,62,44]:[22,124,130];return`rgb(${A.map((x,i)=>Math.round(x+(B[i]-x)*(.25+.75*a))).join()})`};
+ $('e-ht').innerHTML=`<thead><tr><th>지급률</th>${sc.map(q=>`<th style="text-align:center">지금의 ${q}%<br>${man(amt*q/100)}원</th>`).join('')}</tr></thead><tbody>${[35,30,25,20,15].map((t,i)=>`<tr><td>${t}%</td>${V[i].map((v,j)=>`<td ${tip(`지급률 ${t}%, 실적 ${man(amt*sc[j]/100)}원\n${man(v)}원`)} style="background:${mix(v)}">${v>0?'+':''}${man(v)}</td>`).join('')}</tr>`).join('')}</tbody>`}
+/* ---- 6. 총 지급액. 맨 위부터 두 줄로 차례로 찬 조직: k단계 위에 사람이 있는 회원 수 = N - (2^k - 1) */
+const won=x=>Math.abs(x)<1e8?W2(x):man(x)+'원',cnt=n=>seq(ZN).map(k=>Math.max(0,n-(2**k-1))),paid=(c,n)=>sum(cnt(n).map((m,k)=>m*c.pay[k]));
+function pTotal(c){const{s,T,fee,fa,A,ok,pf,pay}=c,n=Math.min(RG.mem[3],Math.max(0,Math.floor(+$('f-n').value||0))),m=cnt(n),all=paid(c,n),max=n*sum(pay),g='#8592bd',left=n*(s-fee-sum(K.map(k=>ok(k[0])?A[k[0]]:0)))-all;
+ $('f-pv').textContent=won(s);$('f-nv').textContent=N(n)+'명';
+ $('f-b').innerHTML=[1,10,63,100,200,1000,5000,10000,100000].filter(x=>x>=LIM.mem[0]&&x<=LIM.mem[1]).map(x=>`<button data-m="${x}" aria-pressed="${x===n}">${N(x)}명</button>`).join('');
+ $('f-h').textContent=n&&s?`${N(n)}명이 ${won(s)}씩 사면 모두 ${N(all)}P를 지급한다`:'상품금액과 회원 수를 입력하세요';
+ $('f-fx').innerHTML=big([[won(n*s),`총 상품금액 (${won(s)} × ${N(n)}명)`],[N(all)+'P',`총 지급액 (수익의 ${pct(all,n*pf)})`],[n?N(all/n)+'P':'-','한 사람이 받는 평균'],[`<span class="${left<0?'neg':''}">${won(left)}</span>`,'회사에 남는 돈']]);
+ const off=[...(on('card')?[]:[cn()]),...K.filter(k=>!ok(k[0])).map(k=>nm(k[0]))];
+ $('f-note').textContent=`${ZN}자리가 모두 찬 구매만 있다면 최대 ${N(max)}P(수익의 ${f(T)}%)이고, 그보다 큰 금액은 나가지 않습니다.`+(off.length?` 꺼 둔 비용(${off.join(', ')})은 빼지 않아서 실제로 남는 돈은 이보다 적습니다.`:'');
+ const row=k=>[nm(k),n*A[k],g,ok(k)?'cut':'off'];
+ fall('f-wf',n*s,[['총 상품금액',n*s,'#b9c4e6','full'],[cn(),n*fa,g,on('card')?'cut':'off'],row('vat'),row('cost'),row('ship'),['총 지급액',all,G[2],'cut'],row('labor'),['회사에 남는 돈',left,left<0?'#e2604a':'#f3f6ff','full']],won);
+ tbl('f-tb',['자리','한 번에 받는 포인트','지급 횟수','지급액 합계','비중'],[...pay.map((v,k)=>({d:[WHO[k],P2(v),N(m[k])+'회',P2(v*m[k]),pct(v*m[k],all)]})),{c:'sum',d:['합계','',N(sum(m))+'회',P2(all),all?'100%':'-']}]);
+ const ps=[30000,50000,100000,200000,300000,500000,1000000],ns=[63,200,1000,10000];if(s&&!ps.includes(s))ps.push(s);if(n&&!ns.includes(n))ns.push(n);ps.sort((a,b)=>a-b);ns.sort((a,b)=>a-b);
+ tbl('f-mx',['1인당 상품금액',...ns.map(x=>N(x)+'명')],ps.map(p=>{const q=calc(p,T);return{d:[won(p),...ns.map(x=>{const v=man(paid(q,x));return p===s&&x===n?`<b class="hit">${v}P</b>`:v+'P'})]}}))}
+/* 전체 요약: 모든 비용과 월 고정비 200만 원을 뺀 값 */
+function pCo(){const p=M.sales-cardM()-M.cost-M.ship-vatM(),w=fw(0)*(M.sales-cardM()-vatM())-fw(1)*M.cost-fw(2)*M.ship,a=[35,30,25,20].map(t=>[t,w*t/100,p-w*t/100-2e6]),m=Math.max(1,...a.map(x=>Math.abs(x[2])));$('co-v').textContent=f(val('vat',50));$('co-c').textContent=f(cf());
+ $('co').innerHTML=a.map(x=>`<div class="row"><div>${x[0]}%<small>수당 ${man(x[1])}원</small></div><div class="bar" style="width:${Math.abs(x[2])/m*100}%;background:${x[2]<0?'#e2604a':'#f7e463'}"></div><strong>${man(x[2])}원</strong></div>`).join('')}
+/* ---- 나를 1번으로 본 조직: LR[0]은 왼쪽, LR[1]은 오른쪽의 단계별 인원. 윗단계 한 사람 밑에 두 명까지만 들어간다 */
+let LR=[[1,0,0,0,0],[1,0,0,0,0]];const PRE=()=>seq(ZN).map(n=>[['추천한 사람 없음','좌우 1명씩'][n]||`좌우 ${n}단계까지`,n]);
+const cap=(d,x)=>d?2*x[d-1]:1,fitLR=()=>{for(const x of LR)for(let d=0;d<ZN-1;d++)x[d]=Math.max(0,Math.min(x[d],cap(d,x)))};
+function pMe(c){const{s,pay}=c,own=$('me-own').checked,sd=LR.map(x=>sum(x.map((v,d)=>v*pay[d+1]))),mine=own?pay[0]:0,all=mine+sum(sd),pp=LR.map(sum),fo=document.activeElement?.dataset?.lr;
+ $('me-b').innerHTML=PRE().map(([t,n])=>`<button data-pre="${n}" aria-pressed="${LR.every(x=>x.every((v,d)=>v===(d<n?2**d:0)))}">${t}</button>`).join('');
+ const st=(i,d)=>`<div class="sp"><button data-lr="${i},${d},-1" aria-label="${i?'오른쪽':'왼쪽'} ${d+1}단계 한 명 빼기" ${LR[i][d]?'':'disabled'}>−</button><em><small>${i?'오른쪽':'왼쪽'}</small>${N(LR[i][d])}명</em><button data-lr="${i},${d},1" aria-label="${i?'오른쪽':'왼쪽'} ${d+1}단계 한 명 더하기" ${LR[i][d]<cap(d,LR[i])?'':'disabled'}>+</button></div>`;
+ $('me').innerHTML=`<div class="ml one w${own?'':' off'}" style="background:${C[0]};width:50%"><div class="m"><span>나 (1번) · 내가 구매 · ${f(R[0]*c.T/RW)}%</span><b>${P2(mine)}</b></div></div>`+seq(ZN-1).map(d=>{const n=LR[0][d]+LR[1][d];return`<div class="ml${n?'':' off'}" style="background:${C[d+1]};width:${60+(ZN>2?40*d/(ZN-2):0)}%">${st(0,d)}<div class="m"><span>내 밑 ${d+1}단계 · ${d?'':'내가 추천 · '}${f(R[d+1]*c.T/RW)}%</span><b>${P2(n*pay[d+1])}</b><span>${N(n)}명 × ${P2(pay[d+1])}</span></div>${st(1,d)}</div>`}).join('');
+ $('me-h').textContent=!pp[0]&&!pp[1]?`아래에 아무도 없으면 나는 ${P2(all)}를 받는다`:`왼쪽 ${N(pp[0])}명, 오른쪽 ${N(pp[1])}명이 ${W2(s)}씩 사면 나는 ${P2(all)}를 받는다`;
+ $('me-fx').innerHTML=big([[P2(mine),own?'내 구매에서':'내 구매 없음'],[P2(sd[0]),`왼쪽 줄에서 (${N(pp[0])}명)`],[P2(sd[1]),`오른쪽 줄에서 (${N(pp[1])}명)`],[P2(all),'내가 받는 합계']]);
+ if(fo){const b=document.querySelector(`[data-lr="${fo}"]`);(b.disabled?b.parentNode.querySelector('button:not(:disabled)'):b)?.focus()}}
+/* ---- 수당 받는 인원 바꾸기 */
+function zText(){const l=ZN-1,t={n:ZN+'명',all:N(2**ZN-1)+'명',wh:l?`누구나 자기 밑 ${l}단계까지 받는다`:'구매한 본인만 받는다',wp:l?`한 사람씩 위에서 아래로 보세요. 색칠된 칸이 그 사람이 수당을 받는 범위입니다. 나도, 내 밑 사람도 똑같이 자기 밑 ${l}단계까지 받습니다. 꽉 차면 ${l>1?seq(l).map(i=>N(2**(i+1))).join(' + ')+' = ':''}${N(2**ZN-2)}명입니다.`:'받는 인원이 1명이면 아래에서 올라오는 수당이 없습니다. 구매한 사람이 총 지급률만큼 모두 받습니다.',wq:l?`조직은 ${l}단계 아래로도 계속 이어집니다. 내 밑 ${l+1}단계부터는 나에게 수당이 없고, 구매한 사람과 더 가까운 윗사람들이 받습니다. 모두 바로 윗사람이 추천한 경우이며, 내가 직접 추천한 사람은 더 깊은 자리에 넣어도 추천인 몫을 받습니다.`:'',rt:`${f(LIM.rate[0])}%부터 ${f(LIM.rate[1])}%까지 조절합니다. 35%보다 높일 수는 없습니다.`,zr:`${LIM.n[0]}명부터 ${LIM.n[1]}명까지`,s0:man(LIM.sc[0])+'원',s1:man(LIM.sc[1])+'원',who:(l?'구매한 본인과 본인을 추천한 사람':'구매한 본인 한 명')+(ZN>2?`, 그리고 그 밖에 가장 가까운 윗사람 ${ZN-2}명`:'')};
+ for(const e of document.querySelectorAll('[data-z]'))e.textContent=t[e.dataset.z];for(const b of document.querySelectorAll('[data-zz]'))b.disabled=b.dataset.zz<0?ZN<=LIM.n[0]:ZN>=LIM.n[1]}
+function setZ(n){n=clampTo('n',n);if(n===ZN)return;const full=lv===ZN;ZN=n;setR();lv=full?n:Math.min(lv,n);LR=LR.map(x=>seq(n-1).map(i=>x[i]||0));fitLR();if(ex>=0)msg=EX[ex][1]();zText();all()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-zz]');if(b)setZ(ZN+ +b.dataset.zz)});
+/* ---- 7. 최저·최고 설정 */
+const RK='goplan-range-v2'+(EMB&&'-'+EMB),fmtR=(k,v)=>RG[k][1]==='원'?won(v):N2(v)+RG[k][1],N2=v=>(+v).toLocaleString('ko-KR',{maximumFractionDigits:2});
+function rangeOut(k){const c0=()=>calc(+$('sale').value,+$('rate').value),mine=c=>($('me-own').checked?c.pay[0]:0)+sum(LR.map(x=>sum(x.map((v,d)=>v*(c.pay[d+1]||0))))),at=(v,fn)=>{const z=ZN;let o;if(k==='n'){ZN=v;setR();o=fn();ZN=z;setR();return o}const el=RG[k][7][0]&&$(RG[k][7][0]),old=el&&el.value,m=el&&[el.min,el.max];if(el){el.min='';el.max='';el.value=v}o=fn();if(el){el.min=m[0];el.max=m[1];el.value=old}return o};
+ const J={rate:['내가 받는 수당',()=>P2(mine(c0()))],n:['내가 받는 수당',()=>P2(mine(c0()))],sale:['내가 받는 수당',()=>P2(mine(c0()))],mem:['총 지급액',()=>man(paid(c0(),+$('f-n').value))+'P'],sc:['회사의 한 달 손익',()=>man(net(+$('rate').value,+$('e-sc').value/M.sales))+'원'],fix:['회사의 한 달 손익',()=>man(net(+$('rate').value,+$('e-sc').value/M.sales))+'원']},[t,fn]=k==='set'?['상품 하나의 수당 합계']:J[k]||['구매 한 번에 회사에 남는 돈',()=>W2(c0().left)];
+ const v=k==='set'?LIM.set.map(p=>P2(calc(p,+$('rate').value,{on:{cost:SHOW.w}}).tot)):LIM[k].map(x=>at(x,fn));return`<small style="color:var(--dim);display:block;font-size:14px">${t}</small>${v[0]===v[1]?v[0]+' (같음)':v[0]+' ~ '+v[1]}`}
+const nowR=k=>k==='n'?ZN:k==='set'?null:+$(RG[k][7][0]).value;
+function pRange(){const t=$('g-tb');if(!t.rows.length)t.innerHTML='<thead><tr><th>항목</th><th>최저치</th><th>지금 값</th><th>최고치</th><th>최저 ~ 최고일 때 결과</th></tr></thead><tbody>'+Object.keys(RG).map(k=>{const g=RG[k],i=j=>`<td><input type="number" data-r="${k}" data-j="${j}" min="${g[2]}" max="${g[3]}" step="${g[6]}" aria-label="${g[0]} ${j?'최고치':'최저치'}" style="width:148px;text-align:right"> ${g[1]}<small class="gs" data-gs="${k}${j}"></small></td>`;return`<tr><td>${g[0]}</td>${i(0)}<td data-now="${k}"></td>${i(1)}<td data-out="${k}"></td></tr>`}).join('')+'</tbody>';
+ for(const i of t.querySelectorAll('[data-r]'))if(i!==document.activeElement)i.value=LIM[i.dataset.r][i.dataset.j];
+ for(const k in RG){t.querySelector(`[data-now=${k}]`).textContent=k==='set'?fmtR(k,Math.min(...GOODS.map(g=>g[1])))+' ~ '+fmtR(k,Math.max(...GOODS.map(g=>g[1]))):fmtR(k,nowR(k));t.querySelector(`[data-out=${k}]`).innerHTML=rangeOut(k);if(RG[k][1]==='원')for(const j of[0,1])t.querySelector(`[data-gs=${k}${j}]`).textContent=man(LIM[k][j])==='0'?'':man(LIM[k][j])+'원'}}
+/* 정한 범위를 입력 칸에 적용하고 벗어난 지금 값을 맞춘다 */
+function applyR(){for(const k in RG)for(const id of RG[k][7]){const e=$(id),v=+e.value||0;e.min=LIM[k][0];e.max=LIM[k][1];e.value=clampTo(k,v)}
+ for(const g of GOODS)g[1]=clampTo('set',g[1]);for(const i of document.querySelectorAll('[data-price]')){i.min=LIM.set[0];i.max=LIM.set[1];i.value=GOODS[i.dataset.price][1]}const z=clampTo('n',ZN);if(z!==ZN)setZ(z);zText();all()}
+function setLim(k,j,raw){const g=RG[k],v=raw===''?NaN:Math.round(+raw/g[6]*1e6)/1e6,n=Math.min(g[3],Math.max(g[2],k==='rate'||k==='n'?Math.round(v)*g[6]:+raw));let m='';if(raw===''||!isFinite(n))m=`${g[0]}: 숫자를 적어 주세요.`;else if(j?n<LIM[k][0]:n>LIM[k][1])m=`${g[0]}: 최저치가 최고치보다 클 수 없어서 바꾸지 않았습니다.`;else{LIM[k][j]=n;if(n!==+raw)m=+raw>=g[2]&&+raw<=g[3]?`${g[0]}: ${fmtR(k,g[6])} 간격으로만 정할 수 있어서 ${fmtR(k,n)}로 맞췄습니다.`:`${g[0]}: 적을 수 있는 범위는 ${fmtR(k,g[2])}부터 ${fmtR(k,g[3])}까지라서 ${fmtR(k,n)}로 맞췄습니다.`;try{localStorage.setItem(RK,JSON.stringify(LIM))}catch{}}
+ applyR();$('g-msg').textContent=m||`${g[0]} 범위를 ${fmtR(k,LIM[k][0])}부터 ${fmtR(k,LIM[k][1])}까지로 정했습니다.`}
+try{const o=JSON.parse(localStorage.getItem(RK)||'null')||(x=>({...x,n:0,mem:0}))(JSON.parse(localStorage.getItem('goplan-range-v1')||'{}'));for(const k in RG){const a=o[k],g=RG[k];if(Array.isArray(a)&&a.length===2&&a.every(v=>typeof v==='number'&&v>=g[2]&&v<=g[3])&&a[0]<=a[1])LIM[k]=a}}catch{}
+$('g-tb').onchange=e=>{const d=e.target.dataset;if(d.r){setLim(d.r,+d.j,e.target.value);e.target.value=LIM[d.r][d.j]}};
+$('g-re').onclick=()=>{for(const k in RG)LIM[k]=[RG[k][4],RG[k][5]];try{localStorage.removeItem(RK);localStorage.removeItem('goplan-range-v1')}catch{}applyR();$('g-msg').textContent='모든 범위를 처음으로 되돌렸습니다.'};
+/* 범위를 벗어나게 적으면 칸을 나갈 때 맞춘다 */
+document.addEventListener('change',e=>{for(const k in RG)if(RG[k][7].includes(e.target.id)){const v=clampTo(k,+e.target.value||0);if(v!==+e.target.value||e.target.value===''){e.target.value=v;e.target.dispatchEvent(new Event('input',{bubbles:true}));e.target.value=v}}});
+/* ---- 바꾼 값 저장. 새로고침하거나 창을 닫아도 남는다.
+   파일로 열면 localStorage가 가끔 비어 보여서 IndexedDB에도 같이 적고, 열 때 더 새로운 쪽을 쓴다 */
+const SK='goplan-state-v1'+(EMB&&'-'+EMB),SV=['sale','rate','v-card','v-vat','v-cost','v-ship','v-labor','f-n','e-sc','e-fix'],SC=['c-card','c-vat','c-cost','c-ship','c-labor','me-own'];
+const snap=()=>({v:Object.fromEntries(SV.filter(i=>$(i).value!=='').map(i=>[i,+$(i).value])),c:Object.fromEntries(SC.map(i=>[i,$(i).checked])),zn:ZN,lv,lr:LR,ec:EC,show:SHOW,goods:GOODS.map(g=>g[1]),q:Q,sel,ex,msg,lim:LIM,pg});
+let ready=false,last='',stamp=0;
+const idb=(mode,fn)=>new Promise(ok=>{try{const o=indexedDB.open('goplan',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');o.onerror=()=>ok(null);o.onsuccess=()=>{try{const t=o.result.transaction('s',mode),q=fn(t.objectStore('s'));t.oncomplete=()=>{ok(q.result);o.result.close()};t.onerror=t.onabort=()=>ok(null)}catch{ok(null)}}}catch{ok(null)}});
+function save(){if(!ready)return;const j=JSON.stringify(snap());if(j===last)return;last=j;stamp=Date.now();const d=JSON.stringify({t:stamp,d:JSON.parse(j)});try{localStorage.setItem(SK,d)}catch{}idb('readwrite',s=>s.put(d,SK))}
+const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
+/* 저장된 값이 잘못됐으면 그 항목만 건너뛴다 */
+function restore(o){if(!o||typeof o!=='object')return;
+ for(const k in RG){const a=o.lim?.[k],g=RG[k];if(Array.isArray(a)&&a.length===2&&a.every(v=>typeof v==='number'&&v>=g[2]&&v<=g[3])&&a[0]<=a[1])LIM[k]=[...a]}
+ for(const i of SV){$(i).min='';$(i).max='';if(i==='rate'){$(i).min=1;$(i).max=35}if(typeof o.v?.[i]==='number'&&isFinite(o.v[i]))$(i).value=o.v[i]}for(const i of SC)if(typeof o.c?.[i]==='boolean')$(i).checked=o.c[i];
+ for(const k in EC)if(typeof o.ec?.[k]==='boolean')EC[k]=o.ec[k];for(const k in SHOW)if(typeof o.show?.[k]==='boolean')SHOW[k]=o.show[k];for(const i of document.querySelectorAll('[data-col]'))i.checked=SHOW[i.dataset.col];
+ GOODS.forEach((g,i)=>{if(typeof o.goods?.[i]==='number')g[1]=o.goods[i]});
+ if(int(o.zn,1,14))ZN=clampTo('n',o.zn);setR();lv=int(o.lv,1,ZN)?o.lv:ZN;LR=[0,1].map(i=>seq(ZN-1).map(d=>int(o.lr?.[i]?.[d],0,1e5)?o.lr[i][d]:0));fitLR();
+ const q=o.q;if(Array.isArray(q)&&q.length&&q.length<=20&&q[0]?.id===1&&q[0].up===null&&q[0].ref===null&&q.every((x,i)=>!i||int(x?.id,2,99)&&!q.slice(0,i).some(y=>y.id===x.id||y.up===x.up&&y.line===x.line)&&q.slice(0,i).some(y=>y.id===x.up)&&q.slice(0,i).some(y=>y.id===x.ref)&&int(x.line,1,2))){Q=q.map(x=>({id:x.id,ref:x.ref,up:x.up,line:x.line}));sel=Q.some(x=>x.id===o.sel)?o.sel:1;add=0;ex=int(o.ex,-1,EX.length-1)?o.ex:-1;msg=ex>=0?EX[ex][1]():typeof o.msg==='string'?o.msg.slice(0,200):''}
+ applyR()}
+const read=d=>{try{const x=JSON.parse(d);return x&&x.d?x:null}catch{return null}};
+/* ---- 화면 전환 */
+let pg='all';$('nav').innerHTML=PG.map(x=>`<a href="#${x[0]}" data-g="${x[0]}">${x[1]}</a>`).join('');
+function all(){draw();pCo();pMe(calc(+$('sale').value,+$('rate').value));if(document.activeElement!==$('e-card'))$('e-card').value=$('v-card').value;if(document.activeElement!==$('e-vat'))$('e-vat').value=$('v-vat').value;const s=+$('sale').value,T=+$('rate').value,c=calc(s,T);$('rate2').value=T;$('tv2').textContent=f(T)+'%';if(document.activeElement!==$('f-p'))$('f-p').value=$('sale').value;if(document.activeElement!==$('sale2'))$('sale2').value=$('sale').value;({share:pShare,cost:pCost,place:pPlace,level:pLevel,profit:()=>pProfit(T),total:pTotal,range:pRange})[pg]?.(c);save()}
+function route(first){const h=location.hash.slice(1);pg=PG.some(x=>x[0]===h)?h:'all';for(const x of PG)$('p-'+x[0]).hidden=x[0]!==pg;for(const a of $('nav').children)a.dataset.g===pg?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');$('bar').hidden=pg==='all';$('s2l').hidden=pg==='profit'||pg==='total';$(pg==='cost'?'cs-slot':pg==='total'?'cs-slot2':'cs-home').append($('cs'));all();if(first!==true)scrollTo(0,0);$('nav').querySelector('[aria-current]')?.scrollIntoView({block:'nearest',inline:'center'})}
+$('nav').onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();history.pushState(null,'','#'+a.dataset.g);route()};
+addEventListener('hashchange',route);addEventListener('popstate',route);
+$('rate').oninput=$('sale').oninput=$('cs').oninput=all;$('rate2').oninput=()=>{$('rate').value=$('rate2').value;all()};$('sale2').oninput=()=>{$('sale').value=$('sale2').value;all()};$('e-fix').oninput=$('e-sc').oninput=all;$('f-p').oninput=()=>{$('sale').value=$('f-p').value;all()};$('f-n').oninput=all;$('f-b').onclick=e=>{const b=e.target.closest('[data-m]');if(b){$('f-n').value=b.dataset.m;all()}};$('e-card').oninput=()=>{$('v-card').value=$('e-card').value;all()};$('e-vat').oninput=()=>{$('v-vat').value=$('e-vat').value;all()};$('e-sr').oninput=()=>{const v=LIM.sc[0]*(LIM.sc[1]/LIM.sc[0])**($('e-sr').value/300),u=10**(Math.floor(Math.log10(v)+1e-9)-1);$('e-sc').value=clampTo('sc',Math.round(v/u)*u);all()};
+$('e-wf').onchange=e=>{const c=e.target.dataset.ec;if(c){EC[c]=e.target.checked;all()}};
+$('b-col').onchange=e=>{SHOW[e.target.dataset.col]=e.target.checked;all()};$('b-pr').oninput=e=>{const i=e.target.dataset.price;if(i!==undefined){delete GOODS[i][2];GOODS[i][1]=Math.min(LIM.set[1],Math.max(0,Math.floor(+e.target.value||0)));all()}};$('b-pr').onchange=e=>{const i=e.target.dataset.price;if(i!==undefined){e.target.value=GOODS[i][1]=clampTo('set',GOODS[i][1]);all()}};
+$('me').onclick=e=>{const b=e.target.closest('[data-lr]');if(b){const[i,d,v]=b.dataset.lr.split(',').map(Number);LR[i][d]+=v;fitLR();all()}};$('me-b').onclick=e=>{const b=e.target.closest('[data-pre]');if(b){const n=+b.dataset.pre;LR=[0,1].map(()=>seq(ZN-1).map(d=>d<n?2**d:0));all()}};$('me-own').onchange=all;
+$('d-n').onclick=e=>{if(e.target.dataset.n){lv=+e.target.dataset.n;all()}};
+$('p-place').onclick=e=>{const b=e.target.closest('[data-x],[data-s],[data-p],[data-u]');if(!b)return;const d=b.dataset;if(d.x)play(+d.x);else if(d.s!==undefined){add=+d.s}else if(d.p){if(add){add=+d.p}else sel=+d.p}else{const id=Math.max(...Q.map(x=>x.id))+1;Q.push({id,ref:add,up:+d.u,line:+d.l});msg=`${add}번이 새 사람 ${id}번을 ${d.u}번 밑 ${d.l==='1'?'왼쪽':'오른쪽'}에 넣었습니다.`;sel=id;add=0;ex=-1}all()};
+$('c-tree').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('g')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}};
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(all,120)});
+let DEF;play(0);{const own=Object.fromEntries(Object.entries(LIM).map(([k,v])=>[k,[...v]]));for(const k in RG)LIM[k]=[RG[k][4],RG[k][5]];DEF=JSON.stringify(snap());Object.assign(LIM,own)}
+const goTo=p=>{if(!location.hash&&p&&p!=='all'&&PG.some(x=>x[0]===p))try{history.replaceState(null,'','#'+p)}catch{location.hash=p}};
+zText();applyR();{let a=null;try{a=read(localStorage.getItem(SK))}catch{}if(a){stamp=a.t;restore(a.d);goTo(a.d.pg)}route(true);
+ const t0=stamp;let used=false;const mark=()=>used=true;addEventListener('input',mark,true);addEventListener('click',mark,true);
+ idb('readonly',s=>s.get(SK)).then(d=>{const b=read(d);if(b&&b.t>t0&&!used){restore(b.d);goTo(b.d.pg);route(true)}ready=true;if(a||b||used)save()});setTimeout(()=>{if(!ready){ready=true;if(used)save()}},1500);
+ addEventListener('pagehide',save)}
+/* 바깥 페이지가 저장된 설정을 보내면 그 값으로 맞춘다. 인원 배치나 금액처럼 여기서만 쓰는 값은 그대로 둔다 */
+if(EMB){const up=m=>parent.postMessage({goplan:1,...m},'*'),tall=()=>up({h:document.querySelector('header').offsetHeight+document.querySelector('main').offsetHeight});new ResizeObserver(tall).observe(document.querySelector('main'));
+ addEventListener('message',e=>{if(e.source!==parent||e.data?.goplan!==1||!e.data.s)return;const x=e.data.s,o=snap(),num=v=>typeof v==='number'&&isFinite(v);if(!num(x.rate)||!int(x.zn,1,14))return;
+  CW=Array.isArray(x.w)&&x.w.length===x.zn&&x.w.every(num)&&sum(x.w)>0?x.w:null;if(Array.isArray(x.goods)&&x.goods.length){GOODS.splice(0,GOODS.length,...x.goods.map(g=>[String(g[0]).replace(/[<>&"]/g,''),+g[1]||0,+g[2]||0]));$('b-pr').innerHTML=''}
+  $('rate').step=$('rate2').step='0.01';for(const i of SV)if(i!=='rate')$(i).step='any';
+  const full=o.lv===o.zn;Object.assign(o.v,x.v,{rate:x.rate});Object.assign(o.c,x.c);Object.assign(o.ec,x.ec);o.zn=x.zn;if(full)o.lv=x.zn;o.lim=x.lim;o.goods=GOODS.map(g=>g[1]);const keepW=GOODS.map(g=>g[2]);restore(o);GOODS.forEach((g,i)=>{if(g[1]===o.goods[i])g[2]=keepW[i]});all();
+  $('emb').textContent=EMB==='user'?`회사가 정한 기준: 총 지급률 ${f(x.rate)}%, 수당 받는 인원 ${x.zn}명${x.zn>1?` (내 밑 ${x.zn-1}단계까지)`:''}`:`관리자에 저장된 설정으로 시작했습니다: 총 지급률 ${f(x.rate)}%, 수당 받는 인원 ${x.zn}명. 여기서 바꾼 값은 실제 설정에 저장되지 않습니다.`});
+ up({ready:1});tall()}
+{let armed=0;$('g-all').onclick=()=>{if(Date.now()-armed>6000){armed=Date.now();$('g-msg').textContent='가격, 비용, 인원, 조직도까지 모든 값이 처음으로 돌아갑니다. 되돌리려면 6초 안에 한 번 더 누르세요.';return}armed=0;for(const k in RG)LIM[k]=[RG[k][4],RG[k][5]];try{localStorage.removeItem(RK);localStorage.removeItem('goplan-range-v1')}catch{}restore(JSON.parse(DEF));$('g-msg').textContent='모든 값을 처음으로 되돌렸습니다.'}}
+}</script></body></html>

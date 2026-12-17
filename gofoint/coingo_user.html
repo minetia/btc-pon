@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>coingo 내 페이지</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1226);--ink:light-dark(#141a33,#eef1ff);--dim:light-dark(#555f80,#aab4d8);--panel:light-dark(#eff2fb,#1a2143);--line:light-dark(#cfd6ea,#3a457a);--main:light-dark(#2b3fc4,#8fa2ff);--on:light-dark(#fff,#0e1226);--hot:light-dark(#c2301a,#ff8d78)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+.test{background:var(--panel);border-bottom:1px solid var(--line)}.test>div{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--dim)}.test select{flex:0 1 260px}
+.test>div,main{max-width:1180px;margin:auto;padding:10px 16px}main{padding-block:22px 50px}
+h1{font-size:26px;margin:0}h2{font-size:21px;margin:34px 0 8px}p{margin:6px 0;max-width:70ch}.dim{color:var(--dim)}.bad{color:var(--hot);font-weight:700}
+button,input,select{font:inherit;min-height:42px;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}button{cursor:pointer}button.go{background:var(--main);color:var(--on);border-color:var(--main);font-weight:700}
+:focus-visible{outline:3px solid var(--main);outline-offset:1px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;margin-top:20px}.kpi b{display:block;font-size:27px;line-height:1.2}
+.map{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;align-items:start;margin-top:12px}.scroll{overflow-x:auto}
+svg{display:block;width:100%;margin:auto;user-select:none;-webkit-user-select:none}svg path{stroke:var(--line);stroke-width:2;fill:none}svg g{cursor:pointer}svg g:focus{outline:none}svg circle{fill:var(--panel);stroke:var(--line);stroke-width:2}svg text{fill:var(--ink);font-size:21px;font-weight:700;text-anchor:middle;pointer-events:none}
+.me circle{fill:#3b4fd8;stroke:#3b4fd8}.me text{fill:#fff}.rf circle{fill:var(--ink);stroke:var(--ink)}.rf text{fill:var(--bg)}.no{opacity:.4}.on circle,svg g:focus-visible circle{stroke:var(--hot);stroke-width:5}
+.seat circle{fill:var(--bg);stroke:var(--main);stroke-dasharray:5 4}.seat text{fill:var(--main)}.seat:hover circle,.seat:focus circle{fill:var(--main)}.seat:hover text,.seat:focus text{fill:var(--on)}path.d{stroke:var(--main);stroke-dasharray:5 4;opacity:.6}
+.more rect{fill:var(--main)}svg .more text{fill:var(--on);font-size:17px}svg .more:focus-visible rect{stroke:var(--ink);stroke-width:3}.view{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0}.view button[aria-pressed=true]{background:var(--main);color:var(--on);border-color:var(--main);font-weight:700}#box{overflow:hidden}svg.big{height:min(66vh,680px);border:1px solid var(--line);border-radius:8px;cursor:grab;touch-action:none}svg.big:active{cursor:grabbing}.map.wide{grid-template-columns:minmax(0,1fr)}svg text.nm{font-size:13px!important;font-weight:400!important;fill:var(--dim)!important}.gap{width:14px}#crumb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px}#crumb button{min-height:40px;padding:3px 12px;line-height:1.2;text-align:center}#crumb small{display:block;font-size:13px;font-weight:400}#crumb .now{outline:3px solid var(--ink);outline-offset:1px}.map.wide #side{max-width:480px}#side h2{margin-top:0}#side button{width:100%;margin-top:12px}dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0}dt{color:var(--dim)}dd{margin:0;text-align:right;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--dim);font-size:14px}.r{text-align:right;font-variant-numeric:tabular-nums}
+#fq{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:var(--panel);padding:16px;border-radius:8px}#fq label{display:grid;gap:4px;font-size:14px;color:var(--dim);flex:0 1 200px}#fq .view{flex-basis:100%;margin:0}
+#qs{grid-template-columns:1fr auto;gap:0;max-width:560px;margin:16px 0}#qs>*{padding:9px 0;border-bottom:1px solid var(--line)}#qs .s{color:var(--ink);font-weight:700;font-size:20px;border-bottom:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 44px}.rule{margin:8px 0;padding-left:20px;max-width:70ch}.rule li{margin:5px 0}td small{display:block;color:var(--dim);font-size:14px}td button{min-height:34px;padding:2px 10px}
+.filt{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}
+dialog{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:400px}dialog form{display:grid;gap:14px}dialog label{display:grid;gap:4px;font-size:14px;color:var(--dim)}.btns{display:flex;gap:10px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:6px;max-width:90vw;z-index:9}
+@media(max-width:820px){.map{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<div class="test" id="test" hidden><div><label for="who">테스트용 로그인</label><select id="who"></select><span>아직 실제 로그인이 없어 누구나 바꿔 볼 수 있습니다.</span></div></div>
+<main>
+<h1 id="hi"></h1><div id="off" class="bad" hidden>활동이 정지된 상태입니다. 구매와 추천을 할 수 없고 수당도 지급되지 않습니다.</div>
+<div class="kpi" id="kpi"></div>
+<h2 id="hist">내 구매·수당 내역</h2>
+<form id="fq"><label>시작일<input id="qa" type="date" required></label><label>끝일<input id="qb" type="date" required></label><button class="go">조회</button><div class="view" id="qk"></div></form>
+<dl id="qs"></dl>
+<div class="view" id="qt" role="group" aria-label="보는 내역"></div><div class="filt" id="qf" hidden><span id="lt"></span><button id="all">모두 보기</button></div>
+<div class="scroll"><table><thead id="lh"></thead><tbody id="log"></tbody></table></div><button id="more" hidden style="margin-top:12px">더 보기</button>
+<h2>내 조직</h2><p class="dim">내가 1번입니다. 다른 번호는 내 조직에 들어온 순서입니다. <b>흰색(밝은 화면에서는 검은색)</b>은 내가 직접 추천한 사람이고, 흐린 번호는 너무 아래에 있어 나에게 수당이 오지 않는 사람입니다. 파란 <b>+숫자</b>를 누르면 그 아래로 이어집니다. <b id="rule"></b></p>
+<div class="view" id="view"></div><div id="crumb"></div><div class="map" id="map"><div id="box"><svg id="svg" role="group" aria-label="내 조직도"></svg></div><div id="side"></div></div>
+<div class="two"><div><h2>내 수당 비율</h2><div id="myr"></div></div><div><h2>상품별 내 포인트</h2><div id="myg"></div></div></div>
+<h2>수당 규칙</h2><ul class="rule"><li>상품 구매가 있어야 수당이 생깁니다. 가입이나 추천만으로는 들어오지 않습니다.<li>환불하면 그 구매로 받은 포인트는 회수됩니다.<li>지난 구매의 포인트는 구매한 날의 비율로 정해지고, 나중에 비율이 바뀌어도 그대로입니다.</ul>
+</main>
+<dialog id="dlg"><form method="dialog" id="df"></form></dialog><div id="toast" role="status" hidden></div>
+<script id="engine">
+/* 수당 계산. 비율은 모두 bp(1% = 100) 정수다. */
+const Plan=(()=>{
+const CAP=3500, MAX_PRICE=2000000, MAXN=14, STD=[1050,1050,350,350,350,350]; // 수익에 바로 곱하는 비율, 합계 35%. 수당 받는 인원은 비율의 개수이고 1~14명. 방문판매법 제20조 제3항: 한 판매의 수당 합계가 상품가의 35% 이내. 수익은 상품가보다 클 수 없으므로 수익의 35% 이내면 늘 지켜진다
+const pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>ymd(new Date()),ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return ymd(d)};
+const now=()=>{const d=new Date();return`${ymd(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const GOODS=[['종합비타민 60일분',49000,11000],['유산균 30일분',39000,9000],['기초화장품 세트',89000,19000],['세탁세제 3L 2개',24000,9000]],COSTS={ship:3000,card:250,fee:1000,labor:750,fixed:2000000,use:{card:true,vat:false,cost:false,ship:false,labor:false,pay:true,fixed:false}},SETS=[100,200,300,400].map(n=>['GO 세트 '+n,n*1000,n*240]); // 임의로 정한 예시값. use: 계산에 넣을 비용
+const fail=m=>{throw new Error(m)},sum=a=>a.reduce((x,y)=>x+y,0),next=a=>a.reduce((m,x)=>Math.max(m,x.id),0)+1;
+const text=(v,l,n=60)=>{v=String(v??'').trim();return v&&v.length<=n?v:fail(`${l}: 1~${n}자로 입력하세요.`)};
+const whole=(v,l,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi?v:fail(`${l}: ${lo.toLocaleString()}~${hi.toLocaleString()} 사이의 정수로 입력하세요.`);
+/* 최저·최고 범위. [이름, 단위, 넘을 수 없는 최저, 최고, 처음 최저, 처음 최고, 간격] 설명 페이지의 RG와 같은 항목이다 */
+const RNG={rate:['총 지급률','%',1,35,1,35,.5],n:['수당 받는 인원','명',1,MAXN,1,MAXN,1],sale:['한 사람의 구매 금액','원',1,1e8,1000,1e8,1000],set:['상품가','원',0,MAX_PRICE,0,MAX_PRICE,1000],mem:['회원 수','명',1,1e6,1,1e4,1],card:['결제 수수료','%',0,20,0,20,.1],vat:['수수료','%',0,50,0,50,.1],cost:['상품 원가','%',0,100,0,100,.5],ship:['배송비','원',0,1e5,0,1e5,100],labor:['인건비','%',0,100,0,100,.5],sc:['월 실적','원',1e5,1e10,1e6,1e9,1e4],fix:['월 고정비','원',0,1e10,0,1e9,1e5]};
+const ranges=()=>Object.fromEntries(Object.entries(RNG).map(([k,v])=>[k,[v[4],v[5]]]));
+const within=(S,k,v)=>{const a=S.range[k];if(!(v>=a[0]&&v<=a[1]))fail(`${RNG[k][0]}: 정해 둔 범위 ${a[0].toLocaleString()}~${a[1].toLocaleString()}${RNG[k][1]} 안에서만 저장할 수 있습니다. 범위는 '플랜 설정'의 '자세히'에서 바꿉니다.`);return v};
+function setRange(S,k,lo,hi){
+ const g=RNG[k]||fail('없는 항목입니다.');if(![lo,hi].every(v=>typeof v==='number'&&isFinite(v)&&v>=g[2]&&v<=g[3]))fail(`${g[0]}: ${g[2].toLocaleString()}~${g[3].toLocaleString()}${g[1]} 사이로 적어 주세요.`);
+ if(lo>hi)fail(`${g[0]}: 최저치가 최고치보다 클 수 없습니다.`);if(k==='n'&&!(Number.isInteger(lo)&&Number.isInteger(hi)))fail('수당 받는 인원은 정수로 적어 주세요.');
+ const c=S.costs,p=planAt(S,today()),cur={rate:[sum(p.levels)/100],n:[p.levels.length],card:[c.card/100],vat:[c.fee/100],ship:[c.ship],labor:[c.labor/100],fix:[c.fixed],set:S.products.filter(x=>!x.off).map(x=>x.price)}[k]||[],out=cur.find(v=>v<lo||v>hi);
+ if(out!==undefined)fail(`${g[0]}: 지금 쓰는 값 ${out.toLocaleString()}${g[1]}가 범위를 벗어납니다. 지금 값을 먼저 바꾸세요.`);
+ S.range[k]=[lo,hi];if(k==='set')S.priceCap=Math.max(1,hi);log(S,`범위 변경: ${g[0]} ${lo.toLocaleString()}~${hi.toLocaleString()}${g[1]}`)}
+/* 나누는 비중: 본인 15 : 추천인 15 : 윗사람 각 5. even이 있는 플랜은 총 지급률을 이 비중으로 정확히 나누고, 없으면 levels를 그대로 곱한다 */
+const weights=n=>Array.from({length:n},(_,i)=>i<2?15:5);
+const rates=p=>{if(!p.even)return p.levels;const w=weights(p.levels.length),h=sum(w);return w.map(v=>p.even*v/h)};
+const share=(p,k,profit)=>{if(!p.even)return Math.floor(profit*p.levels[k]/10000);const w=weights(p.levels.length);return Math.floor(profit*p.even*w[k]/(10000*sum(w)))};
+const log=(S,w)=>S.audit.unshift({at:now(),what:w});
+const get=(S,id)=>S.agents.find(a=>a.id===id)||fail('회원을 찾을 수 없습니다.');
+const planAt=(S,day)=>S.plans.filter(p=>p.from<=day).sort((a,b)=>a.from<b.from?1:a.from>b.from?-1:b.id-a.id)[0];
+function checkRates(levels){
+ if(!Array.isArray(levels)||levels.length<1||levels.length>MAXN)fail(`수당 받는 인원은 1~${MAXN}명입니다.`);
+ levels.forEach(v=>whole(v,'지급률(bp)',0,10000));
+ if(sum(levels)>CAP)fail(`수익의 ${sum(levels)/100}%: 법정 상한 35%를 넘어 저장할 수 없습니다.`)}
+function setPlan(S,levels,from,why,even){
+ checkRates(levels);within(S,'n',levels.length);within(S,'rate',sum(levels)/100);if(even!==undefined&&even!==sum(levels))fail('비율의 합계가 총 지급률과 다릅니다.');why=text(why,'변경 사유',200);
+ if(!/^\d{4}-\d\d-\d\d$/.test(from)||from<today())fail('적용일은 오늘 이후여야 합니다.');
+ S.plans.push({id:next(S.plans),from,levels,why,...(even?{even}:{})});log(S,`수당 비율 변경: ${levels.length}명, ${levels.map(v=>v/100).join('/')} = 수익의 ${sum(levels)/100}%, 적용일 ${from}, 사유: ${why}`)}
+/* a가 b이거나 b의 아래에 있는가 */
+const under=(S,a,b)=>{for(let x=a;x!==null;x=get(S,x).up)if(x===b)return true;return false};
+/* 추천인이 넣을 수 있는 빈자리: 자기 바로 밑과 자기 조직 전체. 가까운 자리부터 */
+function seats(S,ref){
+ const kid={},out=[];for(const a of S.agents)if(a.up!==null)(kid[a.up]??={})[a.line]=a.id;
+ let q=[ref];for(let d=1;q.length;d++){const n=[];for(const u of q)for(const line of[1,2]){const k=kid[u]?.[line];k?n.push(k):out.push({up:u,line,d})}q=n}
+ return out}
+/* ref = 추천한 사람, up·line = 추천인이 고른 자리 */
+/* 단계 사이의 비례를 지키면서 합계를 총 지급률(bp)에 맞춘다. 나누고 남은 0.01%는 소수점이 큰 단계부터 준다 */
+const scaleTo=(levels,total)=>{const h=sum(levels),t=Math.min(total,CAP);if(!h)return[...levels];const x=levels.map(v=>v*t/h),o=x.map(v=>Math.floor(v+1e-9));let k=t-sum(o);for(const i of x.map((v,i)=>i).sort((i,j)=>x[j]-o[j]-x[i]+o[i]||i-j))if(k>0&&levels[i]){o[i]++;k--}return o};
+/* 테스트용: 지난 주문도 지금 적용 중인 비율로 다시 계산한다 */
+function applyAll(S){const p=planAt(S,today());for(const o of S.orders){const n=S.plans.find(q=>q.id===o.plan).levels.length;o.plan=p.id;if(n!==p.levels.length)o.pay=split(S,o.seller,o.profit,p)}recalc(S);log(S,'지난 테스트 주문을 모두 새 비율로 다시 계산')}
+function addAgent(S,name,ref,up,line,joined=today()){
+ name=text(name,'이름');
+ if(ref!==null){if(get(S,ref).off)fail('정지된 회원은 추천할 수 없습니다.');whole(line,'줄',1,2);get(S,up);
+  if(!under(S,up,ref))fail('추천인 자신의 조직 안에서만 자리를 고를 수 있습니다.');
+  if(S.agents.some(a=>a.up===up&&a.line===line))fail('그 자리에는 이미 다른 사람이 있습니다.')}
+ const id=next(S.agents);S.agents.push({id,name,ref,up,line,off:false,joined});return id}
+/* 수당 자리 n개의 주인: 본인, 추천인, 그리고 추천인을 뺀 윗사람(가까운 순서) */
+function who(S,seller,n=planAt(S,today()).levels.length){
+ const s=get(S,seller),out=[s.id,s.ref];let x=s.up;
+ while(x!==null&&out.length<n){if(x!==s.ref)out.push(x);x=get(S,x).up}
+ while(out.length<n)out.push(null);return out.slice(0,n)}
+/* 수익 = 상품가 - 결제 수수료 - 켜 둔 비용(수수료 %, 원가, 배송비). 인건비와 월 고정비는 회사 몫에서만 빼고 수당에는 영향이 없다 */
+function gain(S,amount,cost){const c=S.costs,u=c.use,card=Math.round(amount*c.card/10000),vat=Math.round(amount*c.fee/10000);return{card,vat,cost,ship:c.ship,labor:Math.round(amount*c.labor/10000),profit:Math.max(0,amount-(u.card?card:0)-(u.vat?vat:0)-(u.cost?cost:0)-(u.ship?c.ship:0))}}
+/* 상품을 정하지 않은 금액의 원가는 판매 중인 상품의 평균 원가율로 어림한다 */
+const guess=(S,amount)=>{const p=S.products.filter(x=>!x.off),t=sum(p.map(x=>x.price));return t?Math.round(amount*sum(p.map(x=>x.cost))/t):0};
+/* 구매할 때 뺀 비용. 주문마다 남겨 두므로 나중에 설정을 바꿔도 지난 구매의 금액은 그대로다 */
+const terms=S=>({card:S.costs.card,fee:S.costs.fee,ship:S.costs.ship,use:['card','vat','cost','ship'].filter(k=>S.costs.use[k])});
+/* 주문 전체를 지금 비용으로 다시 계산한다. 설정을 바꿔도 저절로 부르지 않고, 다시 계산하겠다고 했을 때만 쓴다 */
+function recalc(S){for(const o of S.orders){const l=S.plans.find(p=>p.id===o.plan);o.profit=gain(S,o.amount,o.cost).profit;o.terms=terms(S);for(const q of o.pay)q.pt=share(l,q.lv-1,o.profit)}}
+function setUse(S,k,on){if(!(k in COSTS.use))fail('없는 비용입니다.');S.costs.use[k]=!!on;log(S,`비용 체크 변경: ${({card:'결제 수수료',vat:'수수료',cost:'상품 원가',ship:'배송비',labor:'인건비',pay:'수당',fixed:'월 고정비'})[k]} ${on?'켬':'끔'}`)}
+/* 원 미만은 버리므로 합계가 상한을 넘지 않는다. 빈자리와 정지된 사람 몫은 회사에 남는다. */
+function split(S,seller,profit,plan){
+ return who(S,seller,plan.levels.length).flatMap((id,k)=>id===null||get(S,id).off?[]:[{to:id,lv:k+1,pt:share(plan,k,profit)}])}
+function addOrder(S,seller,prod,qty,day=today()){
+ if(get(S,seller).off)fail('정지된 회원은 구매할 수 없습니다.');
+ const p=S.products.find(x=>x.id===prod&&!x.off)||fail('판매 중인 상품이 아닙니다.'),amount=p.price*whole(qty,'수량',1,1000),plan=planAt(S,day),profit=gain(S,amount,p.cost*qty).profit,pay=split(S,seller,profit,plan);
+ if(sum(pay.map(x=>x.pt))*10000>amount*CAP)fail('수당이 35%를 넘습니다.');
+ const id=next(S.orders);S.orders.push({id,seller,product:p.name,qty,amount,cost:p.cost*qty,profit,plan:plan.id,day,refunded:false,pay,terms:terms(S)});return id}
+function refund(S,id){const o=S.orders.find(x=>x.id===id);if(!o||o.refunded)fail('이미 환불됐거나 없는 주문입니다.');o.refunded=true;log(S,`주문 ${id} 환불, 수당 전액 회수`)}
+function saveProduct(S,id,name,price,cost,off=false){
+ name=text(name,'상품명');whole(price,'가격',1,MAX_PRICE);if(!off)within(S,'set',price);whole(cost,'원가',0,MAX_PRICE);
+ if(id)Object.assign(S.products.find(p=>p.id===id)||fail('상품이 없습니다.'),{name,price,cost,off});else S.products.push({id:next(S.products),name,price,cost,off});log(S,`상품 저장: ${name} ${price.toLocaleString()}원, 원가 ${cost.toLocaleString()}원`)}
+/* 상품 하나를 한 주문에 하나씩 팔고 수당 자리가 모두 찼을 때 남는 돈 */
+function unit(S,p){const l=planAt(S,today()),g=gain(S,p.price,p.cost),pay=sum(l.levels.map((v,k)=>share(l,k,g.profit)));return{...g,pay,left:p.price-(S.costs.use.card?g.card:0)-(S.costs.use.labor?g.labor:0)-(S.costs.use.vat?g.vat:0)-(S.costs.use.cost?g.cost:0)-(S.costs.use.ship?g.ship:0)-(S.costs.use.pay?pay:0)}}
+/* 최근 90일 실적을 한 달 평균으로 바꾼 회사 손익. 환불된 주문은 뺀다 */
+function books(S){
+ const from=ago(89),u=S.costs.use,o=S.orders.filter(x=>!x.refunded&&x.day>=from&&x.day<=today()).map(x=>({...gain(S,x.amount,x.cost),amount:x.amount,pay:sum(x.pay.map(q=>q.pt))})),m=f=>sum(o.map(f))/3;
+ const b={n:o.length/3,sales:m(x=>x.amount),card:m(x=>x.card),vat:m(x=>x.vat),cost:m(x=>x.cost),ship:m(x=>x.ship),labor:m(x=>x.labor),pay:m(x=>x.pay),fixed:S.costs.fixed};
+ b.profit=b.sales-(u.card?b.card:0)-(u.vat?b.vat:0)-(u.cost?b.cost:0)-(u.ship?b.ship:0);b.left=b.profit-(u.pay?b.pay:0)-(u.labor?b.labor:0);b.net=b.left-(u.fixed?b.fixed:0);
+ const l=planAt(S,today()),rest=b.sales?b.profit/b.sales*(1-(u.pay?sum(l.levels)/1e4:0))-(u.labor?b.labor/b.sales:0):0; // 수당 자리가 모두 찼을 때 실적 1원당 남는 돈
+ b.need=rest>0?b.fixed/rest:null;return b}
+function setCosts(S,ship,card,fixed,fee=S.costs.fee,labor=S.costs.labor){whole(labor,'인건비(bp)',0,10000);within(S,'ship',ship);within(S,'card',card/100);within(S,'vat',fee/100);within(S,'labor',labor/100);within(S,'fix',fixed);S.costs={labor,use:S.costs.use,ship:whole(ship,'배송비',0,100000),card:whole(card,'결제 수수료(bp)',0,2000),fee:whole(fee,'수수료(bp)',0,5000),fixed:whole(fixed,'월 고정비',0,10000000000)};log(S,`비용 변경: 배송비 ${ship.toLocaleString()}원, 결제 수수료 ${card/100}%, 수수료 ${fee/100}%, 인건비 ${labor/100}%, 월 고정비 ${fixed.toLocaleString()}원`)}
+/* 플랜 설정 화면의 값 묶음. levels: 자리별 비율(bp), even: 15 : 15 : 5 비중을 쓰는지 */
+const stdOf=n=>weights(n).map(v=>v*100);
+function current(S){const p=planAt(S,today()),c=S.costs,t=sum(p.levels),n=p.levels.length;return{levels:[...p.levels],even:!!p.even||p.levels.join()===scaleTo(stdOf(n),t).join(),card:c.card,fee:c.fee,ship:c.ship,labor:c.labor,fixed:c.fixed,use:{...c.use}}}
+const planOf=(S,d)=>({id:next(S.plans),from:today(),levels:d.levels,why:'미리보기',...(d.even&&sum(d.levels)?{even:sum(d.levels)}:{})});
+/* 저장하지 않고 이 설정이면 어떻게 되는지 본다. 최근 90일 구매에 같은 설정을 적용한 셈이다 */
+function project(S,d){const p=planOf(S,d),from=ago(89),T={...S,plans:[...S.plans,p],costs:{use:d.use,card:d.card,fee:d.fee,ship:d.ship,labor:d.labor,fixed:d.fixed}};
+ T.orders=S.orders.filter(o=>!o.refunded&&o.day>=from).map(o=>{const profit=gain(T,o.amount,o.cost).profit;return{...o,plan:p.id,profit,pay:split(T,o.seller,profit,p)}});return T}
+/* 플랜 설정을 한 번에 적용한다. redo를 켜지 않으면 지난 구매는 바뀌지 않는다 */
+function apply(S,d,{day=today(),why='플랜 설정에서 변경',redo=false}={}){
+ const c=current(S),e=d.even&&sum(d.levels)?sum(d.levels):undefined,costs=['card','fee','ship','labor','fixed'];
+ if(d.levels.join()!==c.levels.join()||!!d.even!==c.even||day>today())setPlan(S,[...d.levels],day,why,e);
+ if(costs.some(k=>d[k]!==c[k]))setCosts(S,d.ship,d.card,d.fixed,d.fee,d.labor);
+ for(const k in COSTS.use)if(!!d.use[k]!==S.costs.use[k])setUse(S,k,d.use[k]);
+ if(redo)applyAll(S)}
+/* 날짜 조회의 빠른 선택. [시작일, 끝일] */
+function span(k,S){const t=today(),[y,m]=t.split('-').map(Number);
+ if(k==='today')return[t,t];if(k==='month')return[t.slice(0,8)+'01',t];
+ if(k==='last')return[ymd(new Date(y,m-2,1)),ymd(new Date(y,m-1,0))];
+ return[S.orders.reduce((a,o)=>o.day<a?o.day:a,t),t]}
+/* 조직도 자리 계산. top부터 lim단계 아래까지만 그리고, 그 밑은 인원수(more)로 알려 준다. open(id)가 참이면 빈자리도 넣는다 */
+function layout(S,top,lim,open=()=>false){
+ const kid={},size=new Map(),pos=new Map(),more=new Map(),empty=[];for(const a of S.agents)if(a.up!==null)(kid[a.up]??={})[a.line]=a.id;
+ const cnt=i=>{if(!size.has(i))size.set(i,1+[1,2].reduce((n,l)=>n+(kid[i]?.[l]?cnt(kid[i][l]):0),0));return size.get(i)};let cur=8,deep=0;const slot=w=>{cur+=w;return cur-w/2};
+ const go=(id,d)=>{deep=Math.max(deep,d);const k=kid[id]||{},has=k[1]||k[2];let x;
+  if(d>=lim){if(has)more.set(id,cnt(id)-1);x=slot(44)}
+  else if(!has&&!open(id))x=slot(44);
+  else{const c=[1,2].map(l=>{if(k[l])return go(k[l],d+1);if(!open(id))return slot(22);deep=Math.max(deep,d+1);const e={up:id,line:l,x:slot(44),d:d+1};empty.push(e);return e.x});x=(c[0]+c[1])/2}
+  pos.set(id,[x,d]);return x};
+ go(top,0);return{pos,more,empty,deep,width:cur+8,kid}}
+/* 테스트 요원을 n명까지 늘린다. 이미 있는 사람, 주문, 설정은 건드리지 않는다 */
+function grow(S,n=200){
+ let r=2000;const rnd=m=>{r=r+0x6D2B79F5|0;let t=Math.imul(r^r>>>15,1|r);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)%m},root=S.agents.find(a=>a.up===null).id,old=S.agents.length;
+ const free=seats(S,root);while(S.agents.length<n){const{up,line}=free.splice(rnd(Math.min(12,free.length)),1)[0];let f=up;if(rnd(4)===0)for(let k=1+rnd(2);k--;)f=get(S,f).up??f;while(f!==null&&get(S,f).off)f=get(S,f).up;if(f===null)break;
+  const id=addAgent(S,`테스트 요원 ${pad(next(S.agents))}`,f,up,line,ago(90+rnd(30)));free.push({up:id,line:1},{up:id,line:2})}
+ const act=S.agents.filter(a=>!a.off),goods=S.products.filter(p=>!p.off),add=S.agents.length-old;
+ if(goods.length)Array.from({length:add*4},()=>rnd(90)).sort((a,b)=>b-a).forEach(d=>{if(planAt(S,ago(d)))addOrder(S,act[rnd(act.length)].id,goods[rnd(goods.length)].id,1+rnd(3),ago(d))});
+ if(add)log(S,`테스트 요원 ${add}명과 주문 추가 (모두 ${S.agents.length}명)`)}
+function stats(S){
+ const m=new Map(S.agents.map(a=>[a.id,{pt:0,ref:0,sales:0}])),lv=Array(MAXN).fill(0),y=today().slice(0,4);let sales=0,paid=0;
+ for(const o of S.orders)if(!o.refunded){m.get(o.seller).sales+=o.amount;const yr=o.day.slice(0,4)===y;if(yr)sales+=o.amount;
+  for(const p of o.pay){const a=m.get(p.to);a.pt+=p.pt;if(p.lv===2)a.ref+=p.pt;lv[p.lv-1]+=p.pt;if(yr)paid+=p.pt}}
+ return{m,lv,sales,paid,y}}
+/* 예시 상품을 GO 세트로 바꾼다. 예전 예시 상품은 지우지 않고 판매만 멈춰서 지난 주문은 그대로 남는다 */
+function sets(S){for(const p of S.products)if(GOODS.some(g=>g[0]===p.name&&g[1]===p.price&&g[2]===p.cost))p.off=true;for(const[name,price,cost]of SETS)if(!S.products.some(p=>p.name===name))S.products.push({id:next(S.products),name,price,cost,off:false});log(S,'상품을 GO 세트 100~400으로 변경. 예전 예시 상품은 판매 중지')}
+function seed(){
+ let r=50;const rnd=n=>{r=r+0x6D2B79F5|0;let t=Math.imul(r^r>>>15,1|r);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)%n}; // 씨앗 고정: 늘 같은 조직
+ const S={v:13,costs:structuredClone(COSTS),range:ranges(),pointName:'GO포인트',priceCap:MAX_PRICE,agents:[],products:[],orders:[],audit:[],plans:[{id:1,from:ago(365),levels:[...STD],why:'기본 플랜'}]};
+ SETS.forEach(([name,price,cost],i)=>S.products.push({id:i+1,name,price,cost,off:false}));
+ const free=[];for(let i=1;i<=50;i++){const[u,l]=free.length?free.splice(rnd(Math.min(5,free.length)),1)[0]:[null,null];let f=u;if(i%5===0)for(let k=i%15===0?2:1;k--;)f=get(S,f).up??f; // 다섯 명 중 한 명은 더 위에서 추천해 내려놓은 사람
+  addAgent(S,`테스트 요원 ${pad(i)}`,f,u,l,ago(150-i));free.push([i,1],[i,2])}
+ Array.from({length:200},()=>rnd(90)).sort((a,b)=>b-a).forEach(d=>addOrder(S,1+rnd(50),1+rnd(4),1+rnd(3),ago(d)));
+ log(S,'테스트 요원 50명과 주문 200건 생성');grow(S);return S}
+/* v12까지: 예전 예시 상품(종합비타민 등)으로 만든 테스트 주문을 같은 순서의 GO 세트로 바꾼다. 다른 상품의 주문은 그대로 두고 구매 조건만 남긴다 */
+function to13(S){const t=terms(S);let n=0;for(const o of S.orders){const i=GOODS.findIndex(g=>g[0]===o.product);o.terms={...t,use:[...t.use]};if(i<0)continue;
+  const[name,price,cost]=SETS[i],l=S.plans.find(p=>p.id===o.plan);o.product=name;o.amount=price*o.qty;o.cost=cost*o.qty;o.profit=gain(S,o.amount,o.cost).profit;for(const q of o.pay)q.pt=share(l,q.lv-1,o.profit);n++}
+ S.products=S.products.filter(p=>!(p.off&&GOODS.some(g=>g[0]===p.name)));if(n)log(S,`지난 테스트 주문 ${n}건의 상품을 GO 세트 100~400으로 변경하고 금액을 다시 계산`);log(S,'구매할 때의 조건을 주문마다 저장. 이제 설정을 바꿔도 지난 구매의 수당은 바뀌지 않음');S.v=13;return S}
+/* 예전 저장본을 바꾼다. 지난 주문과 지급액은 그대로 둔다. v1: 본인 포함 5단계, v2: 추천인 = 바로 위 사람 */
+function upgrade(S){
+ if(![1,2,3,4,5,6,7,8,9,10,11,12].includes(S?.v))return S;S=structuredClone(S);if(S.v===12)return to13(S);const cost0=()=>{if(S.costs){S.costs.use={...COSTS.use,...S.costs.use};S.costs.labor??=COSTS.labor}};cost0();S.range=ranges();
+ if(S.v===1){const base=Math.min(planAt(S,today()).base,7000);for(const p of S.plans)p.levels.push(0);S.plans.push({id:next(S.plans),from:today(),levels:[1500,1500,500,500,500,500],base,why:'내 밑 5단계로 변경'});log(S,'내 밑 5단계 플랜으로 변환')}
+ /* v8까지: 기준금액(수익의 70%)에 15/15/5%를 곱하던 것을 수익에 바로 곱하는 10.5/10.5/3.5%로 바꾼다. 총 지급률은 같다 */
+ if(S.v<9){for(const p of S.plans){p.levels=p.levels.map(v=>Math.floor(v*p.base/10000));delete p.base}log(S,'수당 비율을 수익에 바로 곱하는 방식으로 표시 변경 (총 지급률은 그대로)')}
+ if(S.v<3){for(const a of S.agents)a.ref=a.up;log(S,'추천인과 자리를 나눠 관리하도록 변환')}
+ /* v3: 원가가 없던 저장본. 원가를 상품가의 25%로 임시로 넣고, 옛 샘플 상품은 판매를 멈추고 새 예시 상품을 더한다 */
+ if(S.v<4){for(const p of S.products){p.cost=Math.round(p.price*.25);if(p.name.startsWith('샘플 '))p.off=true}for(const o of S.orders)o.cost=Math.round(o.amount*.25);
+ for(const[name,price,cost]of GOODS)if(price<=S.priceCap)S.products.push({id:next(S.products),name,price,cost,off:false});
+ S.costs=structuredClone(COSTS);log(S,'상품 원가와 회사 손익 추가. 예전 상품과 주문의 원가는 상품가의 25%로 임시 설정')}
+ if(S.v<5){/* v4: 상품가 기준이던 수당을 수익 기준으로 바꾸고 테스트 주문 전체를 다시 계산한다 */
+ S.costs.use={...COSTS.use};recalc(S);log(S,'수당 기준을 상품가에서 수익(상품가 - 결제 수수료)으로 바꾸고 전체 다시 계산')}
+ if(S.v<6)grow(S);
+ if(S.pointName==='코인 포인트'||S.pointName==='고 포인트'){S.pointName='GO포인트';log(S,'포인트 이름을 GO포인트로 변경')}
+ /* v9까지: 월 고정비의 처음 값이 1,000만 원이었다. 직접 고친 값은 건드리지 않는다 */
+ if(S.costs.fixed===10000000){S.costs.fixed=2000000;log(S,'월 고정비 처음 값을 1,000만 원에서 200만 원으로 변경')}
+ /* v10까지: 상품가에 포함된 부가세였다. 직접 정하는 수수료 %로 바꾼다 */
+ if(S.costs.fee===undefined){S.costs.fee=COSTS.fee;if(S.costs.use.vat)recalc(S);log(S,'부가세 항목을 수수료 %로 변경 (처음 값 10%)')}
+ /* v11까지: 받는 인원 6명 고정, 결제 수수료는 늘 뺌, 범위 없음 */
+ cost0();S.range.set[1]=S.priceCap;S.range.fix[1]=Math.max(S.range.fix[1],S.costs.fixed);sets(S);log(S,'설명 페이지와 같은 옵션으로 확장: 수당 받는 인원, 인건비, 비용 체크박스, 최저·최고 범위');
+ S.v=12;return to13(S)}
+/* 불러온 백업 검사: 형식이 맞고 35%를 넘는 주문이 없어야 한다. */
+function check(S){try{
+ const I=Number.isInteger,T=x=>typeof x==='string',B=x=>typeof x==='boolean',D=x=>/^\d{4}-\d\d-\d\d$/.test(x),A=(x)=>{if(!x)throw 0},ids=new Set(),seat=new Set(),uniq=a=>A(new Set(a.map(x=>x.id)).size===a.length);
+ A(S.v===13&&Object.keys(RNG).every(k=>{const a=S.range[k];return Array.isArray(a)&&a.length===2&&a.every(v=>typeof v==='number'&&v>=RNG[k][2]&&v<=RNG[k][3])&&a[0]<=a[1]})&&I(S.costs.labor)&&S.costs.labor>=0&&S.costs.labor<=10000&&I(S.costs.fee)&&S.costs.fee>=0&&S.costs.fee<=5000&&Object.keys(COSTS.use).every(k=>B(S.costs.use[k]))&&I(S.costs.ship)&&S.costs.ship>=0&&I(S.costs.card)&&S.costs.card>=0&&I(S.costs.fixed)&&S.costs.fixed>=0&&T(S.pointName)&&I(S.priceCap)&&(S.saved===undefined||I(S.saved))&&S.priceCap<=MAX_PRICE&&S.agents.length&&S.plans.length);
+ for(const p of S.plans){A(I(p.id)&&D(p.from)&&T(p.why));checkRates(p.levels);A(p.even===undefined||I(p.even)&&p.even>0&&p.even===sum(p.levels))}A(planAt(S,today()));
+ for(const a of S.agents){A(I(a.id)&&!ids.has(a.id)&&T(a.name)&&B(a.off)&&(ids.size?ids.has(a.up)&&(a.line===1||a.line===2)&&ids.has(a.ref)&&under(S,a.up,a.ref):a.up===null&&a.ref===null));const k=a.up+'-'+a.line;A(!seat.has(k));seat.add(k);ids.add(a.id)}
+ for(const p of S.products)A(I(p.id)&&T(p.name)&&I(p.price)&&p.price>0&&I(p.cost)&&p.cost>=0&&B(p.off));
+ for(const o of S.orders){A(I(o.id)&&ids.has(o.seller)&&T(o.product)&&I(o.qty)&&I(o.amount)&&o.amount>0&&I(o.cost)&&o.cost>=0&&I(o.profit)&&o.profit>=0&&o.profit<=o.amount&&D(o.day)&&B(o.refunded)&&o.terms&&I(o.terms.card)&&I(o.terms.fee)&&I(o.terms.ship)&&Array.isArray(o.terms.use));for(const p of o.pay)A(ids.has(p.to)&&I(p.lv)&&p.lv>0&&p.lv<=S.plans.find(q=>q.id===o.plan).levels.length&&I(p.pt)&&p.pt>=0);A(sum(o.pay.map(p=>p.pt))*10000<=o.amount*CAP)}
+ for(const a of S.audit)A(T(a.at)&&T(a.what));uniq(S.plans);uniq(S.products);uniq(S.orders);return true}catch{return false}}
+return{CAP,MAX_PRICE,RNG,MAXN,ranges,setRange,weights,rates,share,today,sum,text,whole,log,get,under,planAt,setPlan,addAgent,seats,who,split,addOrder,refund,saveProduct,setCosts,setUse,gain,guess,recalc,scaleTo,applyAll,layout,grow,current,project,apply,span,stdOf,unit,books,stats,seed,check,upgrade}})();
+if(typeof module!=='undefined')module.exports=Plan;
+</script>
+<script>{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),N=n=>Number(n).toLocaleString('ko-KR'),pc=b=>(b/100).toLocaleString('ko-KR',{maximumFractionDigits:2})+'%',C=id=>'T'+String(id).padStart(3,'0'),W={1:'왼쪽',2:'오른쪽'},KEY='coingo-plan-v1';
+let S,me=0,pick=0,top=0,adding=false,show=20,H={k:'month',a:'',b:'',t:'buy',who:0},tt,last=0,busy=false;
+const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4500)};
+/* 저장: localStorage와 IndexedDB 두 곳에 쓴다. file://로 연 페이지는 새로고침 직후 localStorage가 잠시 비어 보일 때가 있어, 두 곳 중 더 새로운 것을 읽는다. */
+const db=f=>new Promise((ok,no)=>{const q=indexedDB.open('coingo',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onerror=()=>no(q.error);q.onsuccess=()=>{const d=q.result,t=d.transaction('s','readwrite'),v=f(t.objectStore('s'));t.oncomplete=()=>{d.close();ok(v.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}}});
+const soon=p=>Promise.race([p,new Promise(ok=>setTimeout(ok,1500))]).catch(()=>{});
+const parse=raw=>{try{const j=Plan.upgrade(JSON.parse(raw));return j&&Plan.check(j)?j:null}catch{return null}},age=j=>j?.saved||0;
+async function newest(){let raw=null;try{raw=localStorage.getItem(KEY)}catch{}const alt=await soon(db(o=>o.get(KEY))),a=parse(raw),b=parse(alt);return{best:age(b)>age(a)?b:a||b,raw:raw||alt}}
+async function store(){S.saved=Math.max(Date.now(),last+1);last=S.saved;const t=JSON.stringify(S);let ok=false;try{const o=localStorage.getItem(KEY);if(o&&/^\{"v":([1-9]|1[0-2]),/.test(o))localStorage.setItem(KEY+'-before-v13',o)}catch{}try{localStorage.setItem(KEY,t);ok=true}catch{}try{await db(o=>o.put(t,KEY));ok=true}catch{}return ok}
+/* 저장하기 전에 더 새로운 저장본이 있으면 덮어쓰지 않고 그것을 불러온다 */
+async function stale(){const{best}=await newest();if(age(best)<=last)return false;S=best;last=age(best);adding=false;vb=null;draw();toast('다른 창에서 바뀐 더 새로운 내용을 불러왔습니다. 확인한 뒤 다시 해 주세요.');return true}
+/* 내 조직: 나와 내 아래 사람만. 번호는 들어온 순서라 새 사람이 와도 바뀌지 않는다 */
+let org,num;
+function build(){const kid={};for(const a of S.agents)if(a.up!==null)(kid[a.up]??={})[a.line]=a;org=new Map();const go=(a,d)=>{org.set(a.id,{a,d,kid:kid[a.id]||{}});for(const l of[1,2])if(kid[a.id]?.[l])go(kid[a.id][l],d+1)};go(Plan.get(S,me),0);
+ num=new Map([[me,1]]);[...org.keys()].filter(i=>i!==me).sort((x,y)=>x-y).forEach((id,i)=>num.set(id,i+2))}
+const under=id=>{const k=org.get(id).kid;return[1,2].reduce((n,l)=>n+(k[l]?1+under(k[l].id):0),0)};
+const lvOf=id=>Plan.who(S,id).indexOf(me);
+/* 나에게 온 수당만 모은다 */
+const mine=()=>S.orders.flatMap(o=>o.pay.filter(q=>q.to===me).map(q=>({id:o.id,day:o.day,seller:o.seller,lv:q.lv,pt:q.pt,back:o.refunded,rate:Plan.rates(S.plans.find(p=>p.id===o.plan))[q.lv-1]}))).sort((a,b)=>a.day<b.day?1:a.day>b.day?-1:b.id-a.id);
+/* 보는 방식. easy: top부터 화면 폭에 들어가는 단계까지만 크게. map: 전체를 끌고 확대하며 본다 */
+let mode='easy',vb=null,full=[1,1],seen=new Set();
+const kidsOf=id=>S.agents.some(a=>a.up===id),svgEl=$('svg');
+function plot(root,open){if(mode==='map'){const q=Plan.layout(S,root,99,open);return{...q,X:1,H:72,R:19,nm:false}}
+ const av=Math.max(280,$('box').clientWidth);let q=Plan.layout(S,top,2,open);for(let k=3;q.more.size&&k<20;k++){const t=Plan.layout(S,top,k,open);if(t.width*1.45>av)break;q=t}
+ const X=Math.min(av/q.width,2.6),nm=44*X>=88;return{...q,X,H:nm?122:88,R:25,nm}}
+function fitSvg(q){seen=new Set(q.pos.keys());const w=q.width*q.X,h=q.deep*q.H+(mode==='map'?70:q.nm?110:92);full=[w,h];$('map').classList.toggle('wide',mode==='map');svgEl.classList.toggle('big',mode==='map');
+ if(mode==='map'){svgEl.style.maxWidth='none';if(!vb)allMap();else setVb()}else{svgEl.style.maxWidth=w+'px';svgEl.setAttribute('viewBox',`0 0 ${w} ${h}`)}}
+const ratio=()=>(svgEl.clientHeight||500)/(svgEl.clientWidth||900),setVb=()=>{svgEl.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.w*ratio()}`)};
+function allMap(){const w=Math.max(full[0],full[1]/ratio())*1.03;vb={w,x:(full[0]-w)/2,y:Math.min(0,(full[1]-w*ratio())/2)};setVb()}
+function zoom(f,cx=.5,cy=.5){const w=Math.min(Math.max(vb.w*f,260),Math.max(full[0],full[1]/ratio())*1.3),d=vb.w-w;vb.x+=d*cx;vb.y+=d*ratio()*cy;vb.w=w;setVb()}
+function centre(id){const c=svgEl.querySelector(`g[data-id="${id}"] circle`);if(!c||mode!=='map')return;const w=Math.min(vb.w,svgEl.clientWidth/.9);vb={w,x:+c.getAttribute('cx')-w/2,y:+c.getAttribute('cy')-w*ratio()*.45};setVb()}
+function views(id){$('view').innerHTML=`<button data-mode="easy" aria-pressed="${mode==='easy'}">간편 보기</button><button data-mode="map" aria-pressed="${mode==='map'}">전체 지도</button>`+(mode==='map'?`<span class="gap"></span><button data-z="in">＋ 크게</button><button data-z="out">－ 작게</button><button data-z="all">전체 맞춤</button><button data-z="me">고른 사람으로</button><span class="dim">끌어서 움직일 수 있습니다.</span>`:'');
+ $('view').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.mode){mode=b.dataset.mode;vb=null;redraw();if(mode==='map')centre(id())}else if(b.dataset.z==='in')zoom(.7);else if(b.dataset.z==='out')zoom(1.4);else if(b.dataset.z==='all')allMap();else centre(id())}}
+/* 고른 사람이 그림에 없으면 그 사람이 나오는 곳으로 옮긴다 */
+function show_(id){redraw();if(!seen.has(id)){top=kidsOf(id)?id:Plan.get(S,id).up??id;redraw()}centre(id)}
+{let d=null,moved=false;svgEl.addEventListener('pointerdown',e=>{if(mode==='map'&&e.button===0){d={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y};moved=false}});
+ svgEl.addEventListener('pointermove',e=>{if(!d)return;const a=e.clientX-d.x,b=e.clientY-d.y;if(!moved&&Math.hypot(a,b)<5)return;if(!moved){moved=true;svgEl.setPointerCapture(e.pointerId)}const k=vb.w/svgEl.clientWidth;vb.x=d.vx-a*k;vb.y=d.vy-b*k;setVb()});
+ for(const n of['pointerup','pointercancel'])svgEl.addEventListener(n,()=>d=null);
+ svgEl.addEventListener('click',e=>{if(moved){moved=false;e.stopPropagation();e.preventDefault()}},true);
+ svgEl.addEventListener('wheel',e=>{if(mode!=='map')return;e.preventDefault();const b=svgEl.getBoundingClientRect();zoom(e.deltaY<0?.85:1.18,(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height)},{passive:false})}
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(S)redraw()},150)});
+const redraw=()=>draw();
+function tree(){
+ if(!org.has(top))top=me;views(()=>pick);const Q=plot(me,()=>adding),{pos,more,empty,X,H,R,nm}=Q,D=nm?R+24:0,P=id=>[pos.get(id)[0]*X,32+pos.get(id)[1]*H],on=[...org.values()].filter(o=>pos.has(o.a.id));
+ const up=[];for(let x=adding?top:pick;;x=Plan.get(S,x).up){up.unshift(x);if(x===me)break}$('crumb').hidden=mode==='map'||up.length<2;$('crumb').innerHTML=up.map(x=>`<button data-go="${x}" class="${x===up.at(-1)?'now':''}"><b>${x===me?'나':num.get(x)+'번'}</b></button>`).join('<span class="dim">›</span>');
+ $('svg').innerHTML=on.filter(o=>pos.has(o.a.up)).map(o=>{const[q,r]=P(o.a.id),[e,z]=P(o.a.up);return`<path d="M${e} ${z+D}C${e} ${z+D+(H-D)/2} ${q} ${r-(H-D)/2} ${q} ${r-D/2}"/>`}).join('')+empty.map(v=>{const[e,z]=P(v.up);return`<path class="d" d="M${e} ${z+(D||R)}L${v.x*X} ${33+v.d*H-R}"/>`}).join('')+
+ on.map(({a})=>{const[q,r]=P(a.id),Y=r,n=num.get(a.id),c=a.id===me?'me':a.ref===me?'rf':lvOf(a.id)<0?'no':'';return`<g class="${c}${a.id===pick&&!adding?' on':''}" data-id="${a.id}" tabindex="0" role="button" aria-label="${n}번 ${E(a.name)}"><title>${n}번 ${E(a.name)}</title><circle cx="${q}" cy="${r}" r="${c==='me'||c==='rf'?R+2:R}"/><text x="${q}" y="${r+7}">${n}</text>${nm?`<text class="nm" x="${q}" y="${Y+R+17}">${E(a.name.length>10?a.name.slice(0,9)+'…':a.name)}</text>`:''}</g>`}).join('')+
+ [...more].map(([id,n])=>{const[q,w]=P(id);return`<g class="more" data-top="${id}" tabindex="0" role="button" aria-label="${num.get(id)}번 아래 ${n}명 보기"><title>${num.get(id)}번 아래 ${n}명 보기</title><rect x="${q-21}" y="${w+R+(nm?23:1)}" width="42" height="22" rx="11"/><text x="${q}" y="${w+R+(nm?39:17)}">+${n}</text></g>`}).join('')+empty.map(v=>`<g class="seat" data-up="${v.up}" data-line="${v.line}" tabindex="0" role="button" aria-label="${num.get(v.up)}번 밑 ${W[v.line]} 빈자리"><title>${num.get(v.up)}번 밑 ${W[v.line]}</title><circle cx="${v.x*X}" cy="${32+v.d*H}" r="${R-1}"/><text x="${v.x*X}" y="${39+v.d*H}">+</text></g>`).join('');
+ fitSvg(Q);return empty.length}
+function side(n){const a=Plan.get(S,pick),o=org.get(pick),lv=lvOf(pick),l=Plan.rates(Plan.planAt(S,Plan.today())),got=Plan.sum(mine().filter(q=>q.seller===pick&&!q.back).map(q=>q.pt)),add=Plan.get(S,me).off?'':'<button class="go" id="add">새 사람 추천하기</button>';
+ if(adding){$('side').innerHTML=`<h2>넣을 자리 고르기</h2><p>${n?`점선 동그라미가 빈자리입니다. 지금 ${n}곳이 보이고 모두 ${Plan.seats(S,me).length}곳이 있습니다. 원하는 자리를 누르세요.`:`이 화면에는 빈자리가 없습니다. 아래쪽에 ${Plan.seats(S,me).length}곳이 있습니다.`} 파란 +숫자를 누르면 더 아래가 나옵니다.</p><p class="dim">어디에 넣어도 직접 레퍼럴 수당은 내가 받습니다.</p><button id="stop">그만두기</button>`;$('stop').onclick=()=>{adding=false;draw()};return}
+ const refs=[...org.values()].filter(q=>q.a.ref===pick).map(q=>num.get(q.a.id)).sort((x,y)=>x-y);
+ const gv=[1,2].map(q=>o.kid[q]).filter(q=>q&&q.ref!==pick).map(q=>num.get(q.id)).sort((x,y)=>x-y).map(q=>q+'번').join(', ')||'없음';
+ $('side').innerHTML=pick===me?`<h2>1번 · 나</h2><dl><dt>위치<dd>내 조직의 맨 위<dt>내 아래 단계<dd>${Math.max(...[...org.values()].map(q=>q.d))}단계, ${org.size-1}명<dt>내가 직접 추천한 사람<dd>${refs.length?refs.map(q=>q+'번').join(', '):'없음'}<dt>다른 사람이 추천해<br>내 밑에 넣어 준 사람<dd>${gv}<dt>내가 구매하면 내 비율<dd>수익의 ${pc(l[0])}<dt>내 구매로 받은 수당<dd>${N(got)}P</dl>${org.size===1?'<p>아직 내 아래에 사람이 없습니다. 첫 사람을 추천하면 여기에 2번으로 나타납니다.</p>':'<p class="dim">번호를 누르면 그 사람의 정보가 나옵니다.</p>'}${add}`
+ :`<h2>${num.get(pick)}번 · ${E(a.name)}</h2><dl><dt>위치<dd>${a.up===me?'내 바로 밑':num.get(a.up)+'번 밑'} ${W[a.line]}<dt>단계<dd>내 밑 ${o.d}단계<dt>추천인<dd>${a.ref===me?'나':org.has(a.ref)?num.get(a.ref)+'번':'다른 사람'}<dt>이 사람이 직접 추천한 사람<dd>${refs.length?refs.map(q=>q+'번').join(', '):'없음'}<dt>다른 사람이 추천해<br>밑에 넣어 준 사람<dd>${gv}<dt>이 사람 아래 전체<dd>${under(pick)?under(pick)+'명':'아직 없음'}<dt>이 사람이 구매하면 내 비율<dd>${lv<0?'없음':'수익의 '+pc(l[lv])}<dt>지금까지 받은 수당<dd>${N(got)}P</dl>${a.off?'<p class="bad">활동이 정지된 사람입니다.</p>':''}${got?`<button data-who="${pick}">이 사람으로 번 내역 보기</button>`:''}${pick!==top&&o.kid[1]||pick!==top&&o.kid[2]?`<button id="from">${num.get(pick)}번부터 아래로 보기</button>`:''}${add}`;
+ if($('from'))$('from').onclick=()=>{top=pick;mode='easy';draw()};
+ if($('add'))$('add').onclick=()=>{adding=true;pick=me;top=me;draw()}}
+/* ---- 구매·수당 내역. 날짜로 조회하고, 구매한 날의 기록을 그대로 보여준다 */
+const QK={today:'오늘',month:'이번 달',last:'지난달',all:'전체'},QT={buy:'내 구매 내역',got:'내 수당 내역',who:'사람별 합계'},nameOf=id=>num.get(id)+'번 '+E(Plan.get(S,id).name);
+function log(){if(QK[H.k])[H.a,H.b]=Plan.span(H.k,S);$('qa').value=H.a;$('qb').value=H.b;const press=(id,o,c,d)=>$(id).innerHTML=Object.entries(o).map(([k,v])=>`<button type="button" data-${d}="${k}" aria-pressed="${k===c}">${v}</button>`).join('');press('qk',QK,H.k,'q');press('qt',QT,H.t,'t');
+ const inn=q=>q.day>=H.a&&q.day<=H.b,buy=S.orders.filter(o=>o.seller===me&&inn(o)).sort((a,b)=>a.day<b.day?1:a.day>b.day?-1:b.id-a.id),all=mine().filter(inn),ok=all.filter(q=>!q.back),pt=f=>Plan.sum(ok.filter(f).map(q=>q.pt)),P=v=>N(v)+'P';
+ $('qs').innerHTML=`<dt>내가 구매한 금액<dd>${N(Plan.sum(buy.filter(o=>!o.refunded).map(o=>o.amount)))}원<dt>내 구매로 받은 포인트<dd>${P(pt(q=>q.lv===1))}<dt>직접 레퍼럴 수당<dd>${P(pt(q=>q.lv===2))}<dt>내 밑 조직 수당<dd>${P(pt(q=>q.lv>2))}<dt class="s">모두 합쳐 번 포인트<dd class="s">${P(pt(()=>true))}`;
+ if(H.who&&!org.has(H.who))H.who=0;$('qf').hidden=!(H.t==='got'&&H.who);if(H.who)$('lt').innerHTML=`<b>${nameOf(H.who)}</b>의 구매로 번 것만 보고 있습니다.`;
+ let rows,head,none;
+ if(H.t==='buy'){head='<th>날짜<th>상품<th class="r">구매 금액<th class="r">받은 포인트<th>상태';none='이 기간에 구매한 상품이 없습니다.';rows=buy.map(o=>{const p=o.pay.find(q=>q.to===me&&q.lv===1)?.pt||0;return`<tr><td>${o.day}<td>${E(o.product)} × ${o.qty}<td class="r">${N(o.amount)}원<td class="r">${o.refunded?`0P<small>${P(p)} 회수</small>`:`<b>${P(p)}</b>`}<td>${o.refunded?'<span class="bad">환불</span>':'완료'}`})}
+ else if(H.t==='got'){head='<th>날짜<th>구매한 사람<th>받은 이유<th class="r">그때 비율<th class="r">받은 포인트';none='이 기간에 받은 수당이 없습니다.';rows=all.filter(q=>q.lv>1&&(!H.who||q.seller===H.who)).map(q=>`<tr><td>${q.day}<td>${nameOf(q.seller)}<td>${q.lv===2?'직접 레퍼럴 수당':'내 밑 조직 수당'}<td class="r">${pc(q.rate)}<td class="r">${q.back?`0P<small>환불로 ${P(q.pt)} 회수</small>`:`<b>+${P(q.pt)}</b>`}`)}
+ else{head='<th>구매한 사람<th>나와의 관계<th class="r">구매 횟수<th class="r">번 포인트<th>';none='이 기간에 받은 수당이 없습니다.';const m=new Map();for(const q of ok)if(q.lv>1){const x=m.get(q.seller)||[0,0];x[0]++;x[1]+=q.pt;m.set(q.seller,x)}rows=[...m].sort((a,b)=>b[1][1]-a[1][1]).map(([i,x])=>`<tr><td>${nameOf(i)}<td>${Plan.get(S,i).ref===me?'내가 직접 추천':'내 밑 '+org.get(i).d+'단계'}<td class="r">${N(x[0])}번<td class="r"><b>${P(x[1])}</b><td><button data-who="${i}">내역</button>`)}
+ $('lh').innerHTML='<tr>'+head;$('log').innerHTML=rows.slice(0,show).join('')||`<tr><td colspan="5">${none}`;$('more').hidden=rows.length<=show;$('more').textContent=`더 보기 (${N(rows.length-show)}건 남음)`}
+/* 관리자가 정한 비율과 상품이 그대로 나온다 */
+function mineRate(){const p=Plan.planAt(S,Plan.today()),R=Plan.rates(p),n=R.length,has=i=>i<n,rows=[['내가 살 때','',0],['내가 추천한 사람이 살 때','직접 레퍼럴 수당',1],['다른 사람이 추천해 내 밑에 온 사람이 살 때',`내 밑 ${n-1}단계까지`,2]].filter(x=>has(x[2]));
+ $('myr').innerHTML=`<table><tbody>${rows.map(([a,b,i])=>`<tr><td class="w">${a}${b?`<small>${b}</small>`:''}<td class="r"><b>${pc(R[i])}</b>`).join('')}</tbody></table><p class="dim">상품가에서 비용을 뺀 금액에 곱합니다.${n>2?` 맨 아래 ${n-1}단계는 그 사람을 누가 추천했는지에 따라 들어오지 않을 수 있습니다.`:''}</p>`;
+ $('myg').innerHTML=`<div class="scroll"><table><thead><tr><th>상품<th class="r">상품가<th class="r">내가 살 때${has(1)?'<th class="r">추천한 사람':''}${has(2)?'<th class="r">내 밑 사람':''}</thead><tbody>${S.products.filter(x=>!x.off).map(x=>{const g=Plan.gain(S,x.price,x.cost).profit;return`<tr><td>${E(x.name)}<td class="r">${N(x.price)}원${rows.map(q=>`<td class="r">${N(Plan.share(p,q[2],g))}P`).join('')}`}).join('')||'<tr><td colspan="5">판매 중인 상품이 없습니다.'}</tbody></table></div><p class="dim">그 사람이 상품 하나를 살 때 나에게 들어오는 포인트입니다.</p>`}
+function draw(){
+ if(!S.agents.some(a=>a.id===me))me=S.agents[0].id;build();if(!org.has(pick))pick=me;const a=Plan.get(S,me),all=mine().filter(q=>!q.back),mon=Plan.today().slice(0,7);
+ $('who').innerHTML=$('test').hidden?'':S.agents.map(q=>`<option value="${q.id}"${q.id===me?' selected':''}>${C(q.id)} ${E(q.name)}</option>`).join('');
+ $('hi').textContent=`${a.name}님의 페이지`;$('off').hidden=!a.off;
+ $('kpi').innerHTML=[[N(Plan.sum(all.map(q=>q.pt)))+'P','내 '+E(S.pointName)],[N(Plan.sum(all.filter(q=>q.day.startsWith(mon)).map(q=>q.pt)))+'P','이번 달 받은 포인트'],[[...org.values()].filter(q=>q.a.ref===me).length+'명','내가 직접 추천한 사람'],[org.size-1+'명','내 아래 조직 전체']].map(q=>`<div><b>${q[0]}</b><span class="dim">${q[1]}</span></div>`).join('');
+ {const p=Plan.planAt(S,Plan.today()),n=p.levels.length;$('rule').textContent=n>1?`수당은 내 밑 ${n-1}단계까지 들어옵니다.`:'지금은 내가 직접 구매한 것만 수당이 됩니다.'}
+ side(tree());log();mineRate();keepView()}
+async function run(f,ok){if(busy)return false;busy=true;try{if(await stale())return false;const c=structuredClone(S);try{f(c)}catch(e){toast(e.message);return false}S=c;const done=await store();toast(done?ok:'브라우저에 저장하지 못했습니다.');return true}finally{busy=false}}
+function place(up,line){const n=num.get(up);$('df').innerHTML=`<div><b>${up===me?'내 바로 밑':n+'번 밑'} ${W[line]}</b><div class="dim">추천인은 나입니다.</div></div><label>새 사람 이름<input id="en" maxlength="60" required autofocus></label><div class="btns"><button type="button" id="dx">취소</button><button class="go" value="ok">이 자리에 넣기</button></div>`;$('dx').onclick=()=>$('dlg').close('');$('dlg').returnValue='';
+ $('dlg').onclose=async()=>{if($('dlg').returnValue!=='ok')return;const v=$('en').value;let id;if(await run(s=>{id=Plan.addAgent(s,v,me,up,line);Plan.log(s,`회원 페이지에서 등록: ${C(id)} ${v.trim()}, 추천인 ${C(me)}, 자리 ${C(up)} 밑 ${W[line]}`)},'새 사람을 넣었습니다.')){adding=false;pick=id;show_(id)}};$('dlg').showModal()}
+const hit=e=>{const g=e.target.closest('g');if(!g)return;if(g.dataset.top){top=+g.dataset.top;if(!adding)pick=top;return draw()}if(g.dataset.up)return place(+g.dataset.up,+g.dataset.line);if(adding)return;pick=+g.dataset.id;draw();$('svg').querySelector(`[data-id="${pick}"]`).focus({preventScroll:true})};
+$('svg').onclick=hit;$('svg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit(e)}};
+$('crumb').onclick=e=>{const b=e.target.closest('button');if(!b)return;top=+b.dataset.go;if(!adding)pick=top;draw()};
+$('all').onclick=()=>{H.who=0;show=20;log();keepView()};$('more').onclick=()=>{show+=50;log()};
+$('fq').onsubmit=e=>{e.preventDefault();const a=$('qa').value,b=$('qb').value;if(a>b)return toast('시작일이 끝일보다 늦습니다.');H={...H,a,b,k:Object.keys(QK).find(k=>Plan.span(k,S).join()===a+','+b)||''};show=20;log();keepView()};
+$('qk').onclick=e=>{const k=e.target.dataset.q;if(k){H.k=k;show=20;log();keepView()}};$('qt').onclick=e=>{const t=e.target.dataset.t;if(t){H.t=t;H.who=0;show=20;log();keepView()}};
+document.addEventListener('click',e=>{const w=e.target.dataset?.who;if(!w)return;H.who=+w;H.t='got';if(e.target.closest('#side'))H.k=+w===me?H.k:'all';if(+w===me){H.t='buy';H.who=0;H.k='all'}show=20;log();keepView();$('hist').scrollIntoView({block:'start'})});
+/* 보던 사람과 보는 방식을 새로고침 뒤에도 남긴다 */
+const VK='coingo-user-view-v1',keepView=()=>{try{localStorage.setItem(VK,JSON.stringify({me,pick,top,mode,h:H}))}catch{}},view=()=>{try{return JSON.parse(localStorage.getItem(VK)||'{}')}catch{return{}}};
+const enter=id=>{const v=first?view():{};first=false;me=pick=top=id;if(v.me===id){const ok=i=>S.agents.some(a=>a.id===i)&&Plan.under(S,i,id);if(ok(v.pick))pick=v.pick;if(ok(v.top))top=v.top;if(v.mode==='map')mode='map';if(v.h&&QT[v.h.t]&&typeof v.h.a==='string')H={...H,...v.h}}else H.who=0;adding=false;vb=null;draw()};let first=true;
+$('who').onchange=()=>enter(+$('who').value);
+/* 주소에 #번호가 있으면 그 사람의 실제 화면처럼 보이고, 없으면 테스트용 선택 칸이 나온다 */
+const open_=()=>{const id=+location.hash.slice(1);$('test').hidden=!!id;enter(id||me||view().me||2)};addEventListener('hashchange',open_);
+/* 관리자 화면에서 바뀐 내용을 따라간다 */
+const sync=async()=>{if(busy||$('dlg').open||!S)return;const{best}=await newest();if(age(best)>last){S=best;last=age(best);draw()}};
+addEventListener('storage',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});addEventListener('focus',sync);
+(async()=>{const{best}=await newest();S=best||Plan.seed();last=age(best);open_()})();
+}</script></body></html>
