@@ -23,6 +23,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 10px;
 .tabs{display:flex;gap:4px;overflow-x:auto;margin-top:14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:4}.tabs button{border:0;background:none;color:var(--dim);border-radius:0;flex:none;min-height:48px;padding:6px 16px;font-size:17px}.tabs button[aria-selected=true]{color:var(--main);font-weight:700;box-shadow:inset 0 -3px var(--main)}section>h2:first-child,section>.two h2{margin-top:24px}
 .pages{display:flex;gap:4px;flex-wrap:wrap}.pages a{color:var(--main);padding:8px 10px;border-radius:6px;text-decoration:none}.pages a[aria-current]{color:var(--ink);font-weight:700}.pages a:hover{text-decoration:underline}
 @media(max-width:480px){.tabs button{padding:6px 10px;font-size:16px}}
+#shop{border-top:1px solid var(--line);margin:16px 0}.item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px 28px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}.item b{font-size:19px;display:block}.item .pr{font-size:17px}.item small{display:block;color:var(--dim);font-size:15px}.qty{display:flex;align-items:center;gap:6px}.qty button{width:44px;padding:0;font-size:20px}.qty input{width:72px;text-align:center}.item .go{min-width:210px}
+@media(max-width:640px){.item{grid-template-columns:1fr}.item .go{width:100%}}
 .filt{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}
 dialog{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:400px}dialog form{display:grid;gap:14px}dialog label{display:grid;gap:4px;font-size:14px;color:var(--dim)}.btns{display:flex;gap:10px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:6px;max-width:90vw;z-index:9}
@@ -39,6 +41,7 @@ dialog{border:1px solid var(--line);border-radius:8px;background:var(--bg);color
 <div class="view" id="qt" role="group" aria-label="보는 내역"></div><div class="filt" id="qf" hidden><span id="lt"></span><button id="all">모두 보기</button></div>
 <div class="scroll"><table><thead id="lh"></thead><tbody id="log"></tbody></table></div><button id="more" hidden style="margin-top:12px">더 보기</button>
 </section>
+<section id="t-buy" hidden><h2>상품 구매</h2><p class="dim">구매하면 내 포인트가 바로 들어옵니다. 환불은 이 페이지에서 할 수 없으니 회사에 문의해 주세요.</p><div id="shop"></div><p class="dim">지금은 시험용이라 실제 결제는 되지 않습니다.</p></section>
 <section id="t-org" hidden><h2>내 조직</h2><p class="dim">내가 1번입니다. 다른 번호는 내 조직에 들어온 순서입니다. <b>흰색(밝은 화면에서는 검은색)</b>은 내가 직접 추천한 사람이고, 흐린 번호는 너무 아래에 있어 나에게 수당이 오지 않는 사람입니다. 파란 <b>+숫자</b>를 누르면 그 아래로 이어집니다. <b id="rule"></b></p>
 <div class="view" id="view"></div><div id="crumb"></div><div class="map" id="map"><div id="box"><svg id="svg" role="group" aria-label="내 조직도"></svg></div><div id="side"></div></div>
 </section>
@@ -287,7 +290,7 @@ function side(n){const a=Plan.get(S,pick),o=org.get(pick),lv=lvOf(pick),l=Plan.r
  if($('from'))$('from').onclick=()=>{top=pick;mode='easy';draw()};
  if($('add'))$('add').onclick=()=>{adding=true;pick=me;top=me;draw()}}
 /* ---- 구매·수당 내역. 날짜로 조회하고, 구매한 날의 기록을 그대로 보여준다 */
-const TB={hist:'구매·수당 내역',org:'내 조직',rate:'내 수당 비율'};let tab='hist';
+const TB={hist:'구매·수당 내역',buy:'상품 구매',org:'내 조직',rate:'내 수당 비율'};let tab='hist';
 $('nav').innerHTML=Object.entries(TB).map(([k,v])=>`<button role="tab" id="n-${k}" data-tab="${k}" aria-controls="t-${k}">${v}</button>`).join('');
 const go=(k,again=true)=>{tab=k;for(const q in TB){$('t-'+q).hidden=q!==k;$('n-'+q).setAttribute('aria-selected',q===k)}if(k==='org'&&again){vb=null;draw()}else if(again)keepView();if(again)scrollTo(0,0)};
 $('nav').onclick=e=>{const k=e.target.dataset.tab;if(k){if(k!=='org')adding=false;go(k)}};
@@ -301,6 +304,16 @@ function log(){if(QK[H.k])[H.a,H.b]=Plan.span(H.k,S);$('qa').value=H.a;$('qb').v
  else if(H.t==='got'){head='<th>날짜<th>구매한 사람<th>받은 이유<th class="r">그때 비율<th class="r">받은 포인트';none='이 기간에 받은 수당이 없습니다.';rows=all.filter(q=>q.lv>1&&(!H.who||q.seller===H.who)).map(q=>`<tr><td>${q.day}<td>${nameOf(q.seller)}<td>${q.lv===2?'직접 레퍼럴 수당':'내 밑 조직 수당'}<td class="r">${pc(q.rate)}<td class="r">${q.back?`0P<small>환불로 ${P(q.pt)} 회수</small>`:`<b>+${P(q.pt)}</b>`}`)}
  else{head='<th>구매한 사람<th>나와의 관계<th class="r">구매 횟수<th class="r">번 포인트<th>';none='이 기간에 받은 수당이 없습니다.';const m=new Map();for(const q of ok)if(q.lv>1){const x=m.get(q.seller)||[0,0];x[0]++;x[1]+=q.pt;m.set(q.seller,x)}rows=[...m].sort((a,b)=>b[1][1]-a[1][1]).map(([i,x])=>`<tr><td>${nameOf(i)}<td>${Plan.get(S,i).ref===me?'내가 직접 추천':'내 밑 '+org.get(i).d+'단계'}<td class="r">${N(x[0])}번<td class="r"><b>${P(x[1])}</b><td><button data-who="${i}">내역</button>`)}
  $('lh').innerHTML='<tr>'+head;$('log').innerHTML=rows.slice(0,show).join('')||`<tr><td colspan="5">${none}`;$('more').hidden=rows.length<=show;$('more').textContent=`더 보기 (${N(rows.length-show)}건 남음)`}
+/* 상품 구매. 회원은 본인 이름으로 사기만 하고, 환불은 관리자만 한다 */
+const cart={},mineOf=(p,n)=>{const l=Plan.planAt(S,Plan.today());return Plan.share(l,0,Plan.gain(S,p.price*n,p.cost*n).profit)},qtyOf=id=>Math.min(1000,Math.max(1,Math.floor(cart[id])||1));
+function shop(){const off=Plan.get(S,me).off,L=S.products.filter(p=>!p.off);
+ $('shop').innerHTML=L.map(p=>{const n=qtyOf(p.id);return`<div class="item" data-p="${p.id}"><div><b>${E(p.name)}</b><span class="pr">${N(p.price)}원</span><small>하나 사면 나에게 ${N(mineOf(p,1))}P</small></div><div class="qty"><button type="button" data-n="-1" aria-label="${E(p.name)} 하나 줄이기">−</button><input type="number" min="1" max="1000" step="1" value="${n}" aria-label="${E(p.name)} 수량"><button type="button" data-n="1" aria-label="${E(p.name)} 하나 늘리기">+</button></div><button type="button" class="go" data-buy${off?' disabled':''}></button></div>`}).join('')||'<p>지금 판매하는 상품이 없습니다.</p>';
+ for(const r of $('shop').querySelectorAll('.item'))label(r)}
+const label=r=>{const p=S.products.find(q=>q.id===+r.dataset.p),n=qtyOf(p.id);r.querySelector('[data-buy]').textContent=`${N(p.price*n)}원 구매하기`;r.querySelector('[data-n="-1"]').disabled=n<=1;r.querySelector('[data-n="1"]').disabled=n>=1000};
+$('shop').oninput=e=>{const r=e.target.closest('.item');cart[r.dataset.p]=+e.target.value;label(r)};$('shop').onchange=e=>{const r=e.target.closest('.item');e.target.value=qtyOf(+r.dataset.p)};
+$('shop').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=b.closest('.item'),id=+r.dataset.p;if(b.dataset.n){cart[id]=Math.min(1000,Math.max(1,qtyOf(id)+ +b.dataset.n));r.querySelector('input').value=cart[id];return label(r)}buy(id,qtyOf(id))};
+function buy(id,n){const p=S.products.find(q=>q.id===id);$('df').innerHTML=`<div><b>${E(p.name)} ${N(n)}개를 구매할까요?</b></div><dl><dt>구매 금액<dd>${N(p.price*n)}원<dt>나에게 들어오는 포인트<dd>${N(mineOf(p,n))}P</dl><p class="dim">구매한 뒤에는 이 페이지에서 취소하거나 환불할 수 없습니다.</p><div class="btns"><button type="button" id="dx">취소</button><button class="go" value="ok">구매하기</button></div>`;$('dx').onclick=()=>$('dlg').close('');$('dlg').returnValue='';
+ $('dlg').onclose=async()=>{if($('dlg').returnValue!=='ok')return;if(await run(s=>{Plan.addOrder(s,me,id,n);Plan.log(s,`회원 페이지에서 구매: ${C(me)} ${p.name} ${n}개, ${N(p.price*n)}원`)},'구매했습니다. 포인트가 들어왔습니다.')){delete cart[id];H={...H,k:'month',t:'buy',who:0};show=20;draw();go('hist')}};$('dlg').showModal()}
 /* 관리자가 정한 비율과 상품이 그대로 나온다 */
 function mineRate(){const p=Plan.planAt(S,Plan.today()),R=Plan.rates(p),n=R.length,has=i=>i<n,rows=[['내가 살 때','',0],['내가 추천한 사람이 살 때','직접 레퍼럴 수당',1],['다른 사람이 추천해 내 밑에 온 사람이 살 때',`내 밑 ${n-1}단계까지`,2]].filter(x=>has(x[2]));
  $('myr').innerHTML=`<table><tbody>${rows.map(([a,b,i])=>`<tr><td class="w">${a}${b?`<small>${b}</small>`:''}<td class="r"><b>${pc(R[i])}</b>`).join('')}</tbody></table><p class="dim">상품가에서 비용을 뺀 금액에 곱합니다.${n>2?` 맨 아래 ${n-1}단계는 그 사람을 누가 추천했는지에 따라 들어오지 않을 수 있습니다.`:''}</p>`;
@@ -311,7 +324,7 @@ function draw(){
  $('hi').textContent=`${a.name}님의 페이지`;$('off').hidden=!a.off;
  $('kpi').innerHTML=[[N(Plan.sum(all.map(q=>q.pt)))+'P','내 '+E(S.pointName)],[N(Plan.sum(all.filter(q=>q.day.startsWith(mon)).map(q=>q.pt)))+'P','이번 달 받은 포인트'],[[...org.values()].filter(q=>q.a.ref===me).length+'명','내가 직접 추천한 사람'],[org.size-1+'명','내 아래 조직 전체']].map(q=>`<div><b>${q[0]}</b><span class="dim">${q[1]}</span></div>`).join('');
  {const p=Plan.planAt(S,Plan.today()),n=p.levels.length;$('rule').textContent=n>1?`수당은 내 밑 ${n-1}단계까지 들어옵니다.`:'지금은 내가 직접 구매한 것만 수당이 됩니다.'}
- side(tree());log();mineRate();keepView()}
+ side(tree());log();mineRate();shop();keepView()}
 async function run(f,ok){if(busy)return false;busy=true;try{if(await stale())return false;const c=structuredClone(S);try{f(c)}catch(e){toast(e.message);return false}S=c;const done=await store();toast(done?ok:'브라우저에 저장하지 못했습니다.');return true}finally{busy=false}}
 function place(up,line){const n=num.get(up);$('df').innerHTML=`<div><b>${up===me?'내 바로 밑':n+'번 밑'} ${W[line]}</b><div class="dim">추천인은 나입니다.</div></div><label>새 사람 이름<input id="en" maxlength="60" required autofocus></label><div class="btns"><button type="button" id="dx">취소</button><button class="go" value="ok">이 자리에 넣기</button></div>`;$('dx').onclick=()=>$('dlg').close('');$('dlg').returnValue='';
  $('dlg').onclose=async()=>{if($('dlg').returnValue!=='ok')return;const v=$('en').value;let id;if(await run(s=>{id=Plan.addAgent(s,v,me,up,line);Plan.log(s,`회원 페이지에서 등록: ${C(id)} ${v.trim()}, 추천인 ${C(me)}, 자리 ${C(up)} 밑 ${W[line]}`)},'새 사람을 넣었습니다.')){adding=false;pick=id;show_(id)}};$('dlg').showModal()}
