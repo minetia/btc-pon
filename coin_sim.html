@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>코인 다단계 결과 시뮬레이터</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1226);--ink:light-dark(#141a33,#eef1ff);--dim:light-dark(#555f80,#aab4d8);--panel:light-dark(#eff2fb,#1a2143);--line:light-dark(#cfd6ea,#3a457a);--main:light-dark(#2b3fc4,#8fa2ff);--on:light-dark(#fff,#0e1226);--hot:light-dark(#c2301a,#ff8d78)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+.top{background:#c2301a;color:#fff;padding:10px 16px;font-weight:700}.top div,main{max-width:1180px;margin:auto}main{padding:22px 16px 50px}
+h1{font-size:clamp(25px,3.6vw,36px);line-height:1.2;margin:0 0 8px}h2{font-size:21px;margin:36px 0 8px}p{margin:6px 0;max-width:72ch}.dim{color:var(--dim)}
+.in{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 22px;background:var(--panel);padding:16px;border-radius:8px;margin-top:16px}
+label{display:grid;gap:2px;font-size:14px;color:var(--dim)}label b{color:var(--ink);font-size:16px}input[type=range]{width:100%;height:30px;accent-color:var(--main)}
+.chk{display:flex;gap:10px;align-items:center}.chk input{width:22px;height:22px;flex:none}
+button{font:inherit;min-height:44px;padding:6px 14px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}button[aria-pressed=true]{background:var(--main);color:var(--on);border-color:var(--main);font-weight:700}.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+:focus-visible{outline:3px solid var(--main);outline-offset:1px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:640px}th,td{padding:10px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left;color:var(--dim);font-weight:400}thead th{font-size:15px;vertical-align:bottom}.bad{color:var(--hot);font-weight:700}tr.k td{font-size:21px;font-weight:700}tr.k td:first-child{font-size:16px;font-weight:700;color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:10px 40px}svg{display:block;width:100%;height:270px}svg text{fill:var(--dim);font-size:13px}
+.row{display:grid;grid-template-columns:104px 1fr 1fr 96px;align-items:center;gap:0;padding:3px 0;font-size:15px}.row i{height:20px;display:block}.row .n{justify-self:end;background:var(--hot);border-radius:4px 0 0 4px}.row .p{background:var(--main);border-radius:0 4px 4px 0}.row b{text-align:right;font-variant-numeric:tabular-nums}.row span:nth-child(2){border-right:1px solid var(--dim);display:grid}
+#busy{min-height:24px}
+</style></head><body>
+<div class="top"><div>가상 실험입니다. 실제 투자자 모집이나 입금에 쓰는 프로그램이 아닙니다. 국내에서 이 구조를 실제로 운영하면 처벌될 수 있습니다.</div></div>
+<main>
+<h1 id="title">계산 중입니다</h1><p id="lead"></p>
+<div class="in" id="inputs"></div><div id="busy" class="dim" role="status"></div>
+<h2>같은 시장, 네 가지 지급 방식 비교</h2><p class="dim">같은 사람과 같은 코인 가격 변동을 놓고 수당을 주는 방식만 바꾼 결과입니다. 우연의 영향을 줄이려고 100번 반복한 평균입니다.</p>
+<div class="scroll"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
+<h2>방식별로 자세히 보기</h2><div class="btns" id="pick"></div>
+<div class="two"><div><h2 style="margin-top:12px">남은 돈과 돌려줘야 할 돈</h2><p class="dim">100번 중 한 번의 예입니다. 두 선이 벌어진 만큼 투자자에게 줄 돈이 모자랍니다.</p><svg id="svg" role="img" aria-label="월별 남은 돈과 돌려줘야 할 돈"></svg></div>
+<div><h2 style="margin-top:12px">가입 순서에 따른 1인당 손익</h2><p class="dim">먼저 들어온 사람부터 10등분했습니다. 수당, 출금, 남은 돈을 모두 더하고 투자금을 뺀 값입니다.</p><div id="dec"></div></div></div>
+<h2>왜 이런 결과가 나오나</h2>
+<p><b>거래 수익에서 지급:</b> 번 달에는 수익의 일부를 나눠 주고, 잃은 달의 손실은 투자자가 전부 떠안습니다. 그래서 거래 자체는 평균적으로 이익이어도 투자자의 돈은 줄어들 수 있습니다.</p>
+<p><b>투자금에서 지급:</b> 돈이 들어오는 순간 일부가 수당으로 빠져나갑니다. 장부에는 투자금이 그대로 있는 것처럼 보이지만 실제 돈은 모자라서, 새 투자자의 돈이 있어야만 출금을 해 줄 수 있습니다. 전형적인 폰지 구조입니다.</p>
+<p><b>거래 수수료에서 지급:</b> 나눠 줄 돈이 작아 부족분은 생기지 않습니다. 대신 투자자는 수수료만큼 손해를 보고, 거래를 많이 시킬수록 윗사람이 이익을 봅니다.</p>
+<h2>계산에 쓴 가정</h2>
+<p class="dim">한 사람 밑에 두 줄, 수당은 본인·추천인·위쪽 네 명이 15:15:5:5:5:5로 나눕니다. 빈자리 몫은 운영자가 갖습니다. 거래할 때마다 0.1%의 수수료를 내며, 이는 수당이 없는 경우도 같습니다. 모두 같은 금액을 한 번 투자하고 한 바구니에서 함께 거래합니다. 새 사람은 모집 가능 인원에 가까워질수록 느리게 늘어납니다. 탈퇴자는 장부 금액을 전부 요구하고 그 뒤로 수당을 받지 않습니다. 월 수익률은 정규분포에서 뽑은 가상의 값이며 실제 코인 수익률 예측이 아닙니다. 세금, 해킹, 횡령, 한꺼번에 몰리는 출금은 넣지 않았으므로 실제는 더 나쁠 수 있습니다.</p>
+</main>
+<script id="engine">
+const Sim=(()=>{
+const W=[.3,.3,.1,.1,.1,.1]; // 15:15:5:5:5:5
+const MODES=['none','fee','profit','deposit'];
+const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+/* 한 번의 세상: 누가 언제 들어와 어디에 놓이고 언제 나가는지, 매달 수익률이 얼마인지 */
+function world(p,seed){
+ const R=rng(seed*7919+11),ref=[-1],up=[-1],kid=[[-1,-1]],join=[0],leave=[],out=()=>{let m=1;while(R()>p.quit&&m<999)m++;return m};
+ leave.push(out());
+ const add=t=>{let r;do r=Math.floor(R()*ref.length);while(leave[r]<t&&R()<.98);let x=r;for(;;){const a=R()<.5?0:1,s=kid[x][a]<0?a:kid[x][1-a]<0?1-a:-1;if(s>=0){kid[x][s]=ref.length;break}x=kid[x][a]}ref.push(r);up.push(x);kid.push([-1,-1]);join.push(t);leave.push(t+out())};
+ for(let i=1;i<Math.min(10,p.people);i++)add(0);
+ const ret=[];let carry=0;
+ for(let t=0;t<p.months;t++){
+  if(t){let act=0;for(let i=0;i<ref.length;i++)if(leave[i]>=t)act++;carry+=act*p.grow*(1-ref.length/p.people);const n=Math.min(Math.floor(carry),p.people-ref.length);carry-=n;for(let i=0;i<n;i++)add(t)}
+  const z=Math.sqrt(-2*Math.log(1-R()))*Math.cos(2*Math.PI*R());ret.push(Math.max(-.95,p.mean+p.vol*z))}
+ const N=ref.length,who=new Int32Array(N*6).fill(-1);
+ for(let i=0;i<N;i++){who[i*6]=i;who[i*6+1]=ref[i];let k=2,x=up[i];while(x>=0&&k<6){if(x!==ref[i])who[i*6+k++]=x;x=up[x]}}
+ return{N,join,leave,ret,who}}
+function play(p,w,mode){
+ const{N,join,leave,ret,who}=w,D=p.money,bal=new Float64Array(N),high=new Float64Array(N),got=new Float64Array(N),cash=new Float64Array(N);
+ let pool=0,oper=0,fees=0,gain=0,broke=0,n=0;const line=[];
+ const pay=(i,amt,t)=>{for(let k=0;k<6;k++){const q=who[i*6+k],v=amt*W[k];if(q>=0&&leave[q]>=t&&join[q]<=t)got[q]+=v;else oper+=v}};
+ for(let t=0;t<p.months&&!broke;t++){
+  while(n<N&&join[n]===t){bal[n]=high[n]=D;pool+=D;if(mode==='deposit'){const c=D*p.pay;pool-=c;pay(n,c,t)}n++}
+  const r=ret[t],f=p.turn*p.fee;gain+=pool*r;pool*=1+r;const fp=pool*f;pool-=fp;if(mode!=='fee')fees+=fp;
+  for(let i=0;i<n;i++)if(bal[i]>0){
+   const a=bal[i]*(1+r),c=a*f,b=a-c;
+   if(mode==='fee'){pay(i,c*p.pay,t);fees+=c*(1-p.pay)}
+   bal[i]=b;
+   if(mode==='profit'){const base=p.hwm?Math.max(high[i],bal[i]/(1+r)/(1-f)):b/(1+r)/(1-f),g=b-base;if(g>0){const x=g*p.pay;bal[i]-=x;pool-=x;pay(i,x,t)}if(bal[i]>high[i])high[i]=bal[i]}}
+  for(let i=0;i<n;i++)if(bal[i]>0&&leave[i]===t){if(pool+1e-6<bal[i]){cash[i]+=Math.max(0,pool);pool=0;broke=t+1;bal[i]=0;break}cash[i]+=bal[i];pool-=bal[i];bal[i]=0}
+  let owe=0;for(let i=0;i<n;i++)owe+=bal[i];line.push([Math.max(0,pool),owe])}
+ let owe=0;for(let i=0;i<n;i++)owe+=bal[i];const s=owe>0?Math.min(1,Math.max(0,pool)/owe):0,net=new Float64Array(n);
+ for(let i=0;i<n;i++)net[i]=got[i]+cash[i]+bal[i]*s-D;
+ oper+=Math.max(0,pool-owe);return{net,oper,fees,gain,broke,line,n,short:owe>0?1-s:broke?1:0}}
+function run(p,runs=100){
+ const out={};for(const m of MODES)out[m]={lose:0,med:0,avg:0,top:0,broke:0,when:[],oper:0,short:0,dec:new Array(10).fill(0),line:null,n:0};
+ for(let q=0;q<runs;q++){const w=world(p,q+1);for(const m of MODES){const r=play(p,w,m),o=out[m],a=Float64Array.from(r.net).sort(),n=r.n,t=Math.max(1,Math.round(n*.01));
+  o.lose+=a.filter(x=>x<0).length/n;o.med+=a[n>>1];o.avg+=a.reduce((x,y)=>x+y,0)/n;o.top+=a.slice(n-t).reduce((x,y)=>x+y,0)/t;o.oper+=r.oper;o.short+=r.short;o.n+=n;if(r.broke){o.broke++;o.when.push(r.broke)}
+  for(let d=0;d<10;d++){const s=Math.floor(d*n/10),e=Math.max(s+1,Math.floor((d+1)*n/10));let v=0;for(let i=s;i<e;i++)v+=r.net[i];o.dec[d]+=v/(e-s)}
+  if(q===0)o.line=r.line}}
+ for(const m of MODES){const o=out[m];for(const k of['lose','med','avg','top','oper','short','n'])o[k]/=runs;o.broke/=runs;o.dec=o.dec.map(x=>x/runs);o.when=o.when.sort((a,b)=>a-b)[o.when.length>>1]||0}
+ return out}
+return{MODES,world,play,run}})();
+if(typeof module!=='undefined')module.exports=Sim;
+</script>
+<script>{
+const $=i=>document.getElementById(i),NAME={none:'수당 없음 (각자 거래)',fee:'거래 수수료에서 지급',profit:'거래 수익에서 지급',deposit:'투자금에서 지급'};
+const man=x=>{const v=x/1e4;return(Math.abs(v)>=1e4?(v/1e4).toLocaleString('ko-KR',{maximumFractionDigits:1})+'억':v.toLocaleString('ko-KR',{maximumFractionDigits:Math.abs(v)<10?1:0})+'만')+'원'},sg=x=>(x>0?'+':'')+man(x),pc=x=>(x*100).toFixed(x>0&&x<.1?1:0)+'%';
+const F=[['pay','수당으로 주는 비율',0,50,5,50,v=>v+'%',.01],['money','1인당 투자금',10,1000,10,100,v=>v+'만원',1e4],['people','모집 가능한 전체 인원',50,2000,50,1000,v=>v.toLocaleString()+'명',1],['grow','한 사람이 한 달에 데려오는 수',0,1,.05,.3,v=>v+'명',1],['mean','월평균 거래 수익률',-5,5,.5,1,v=>v+'%',.01],['vol','월 수익률 변동 폭',0,30,1,12,v=>'±'+v+'%',.01],['quit','매달 출금하고 나가는 비율',1,20,1,3,v=>v+'%',.01],['months','기간',6,60,6,60,v=>v+'개월',1],['turn','한 달 거래 횟수 (전액 기준)',0,30,1,5,v=>v+'번',1]];
+$('inputs').innerHTML=F.map(f=>`<label for="${f[0]}">${f[1]} <b id="${f[0]}v"></b><input type="range" id="${f[0]}" min="${f[2]}" max="${f[3]}" step="${f[4]}" value="${f[5]}"></label>`).join('')+'<label class="chk" for="hwm"><input type="checkbox" id="hwm">손실을 회복한 뒤의 수익에만 지급</label>';
+let R,sel='profit',tm;
+$('pick').innerHTML=Sim.MODES.map(m=>`<button data-m="${m}">${NAME[m]}</button>`).join('');
+$('pick').onclick=e=>{const m=e.target.dataset.m;if(m){sel=m;detail()}};
+const read=()=>{const p={fee:.001,hwm:$('hwm').checked};for(const f of F){const v=+$(f[0]).value;$(f[0]+'v').textContent=f[6](v);p[f[0]]=v*f[7]}return p};
+function go(){const p=read();R=Sim.run(p);$('busy').textContent='';
+ const q=R.profit,d=R.deposit,n=R.none;
+ $('title').textContent=(d.broke>=.5?`투자금에서 나눠 주면 ${d.when}개월째 출금이 막히고`:d.short>.005?`투자금에서 나눠 주면 장부의 ${pc(d.short)}가 비고`:`투자금에서 나눠 주면 ${pc(d.lose)}가 손해를 보고`)+`, 수익에서 나눠 주면 ${pc(q.lose)}가 손해를 본다`;
+ $('lead').textContent=`수당 없이 각자 거래했다면 손해 보는 사람은 ${pc(n.lose)}입니다. 투자금에서 지급하면 ${$('months').value}개월 안에 출금이 막힐 확률이 ${pc(d.broke)}이고, 기간이 끝나거나 멈췄을 때 장부 금액의 평균 ${pc(d.short)}가 비어 있습니다.`;
+ $('th').innerHTML='<th></th>'+Sim.MODES.map(m=>`<th>${NAME[m]}</th>`).join('');
+ const rows=[['손해 본 사람',o=>pc(o.lose),o=>o.lose>.5,1],['가운데 사람의 손익',o=>sg(o.med),o=>o.med<0],['1인당 평균 손익',o=>sg(o.avg),o=>o.avg<0],['가장 많이 번 1%의 평균',o=>sg(o.top),o=>o.top<0],['출금이 막힐 확률',o=>pc(o.broke),o=>o.broke>0],['막히는 시기 (중간값)',o=>o.when?o.when+'개월째':'-',()=>false],['장부보다 모자라는 돈',o=>pc(o.short),o=>o.short>.005],['운영자가 가져간 빈자리 몫',o=>man(o.oper),()=>false]];
+ $('tb').innerHTML=rows.map(r=>`<tr class="${r[3]?'k':''}"><td>${r[0]}</td>${Sim.MODES.map(m=>`<td class="${r[2](R[m])?'bad':''}">${r[1](R[m])}</td>`).join('')}</tr>`).join('');detail()}
+function detail(){if(!R)return;const o=R[sel];for(const b of $('pick').children)b.setAttribute('aria-pressed',b.dataset.m===sel);
+ const mx=Math.max(1,...o.dec.map(Math.abs));$('dec').innerHTML=o.dec.map((v,i)=>`<div class="row"><span>${i*10+1}~${i*10+10}%</span><span><i class="n" style="width:${v<0?-v/mx*100:0}%"></i></span><i class="p" style="width:${v>0?v/mx*100:0}%"></i><b class="${v<0?'bad':''}">${sg(v)}</b></div>`).join('');
+ const w=$('svg').clientWidth||500,h=270,L=62,B=28,T=24,ln=o.line,m=Math.max(1,...ln.flat()),M=+$('months').value,x=i=>L+(w-L-14)*i/Math.max(1,M-1),y=v=>T+(h-T-B)*(1-v/m),path=k=>ln.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v[k]).toFixed(1)).join(''),e=ln.length-1,same=Math.abs(ln[e][0]-ln[e][1])<m*.02&&ln.every(v=>Math.abs(v[0]-v[1])<m*.02);
+ $('svg').innerHTML=[0,.5,1].map(t=>`<path d="M${L} ${y(m*t)}H${w-14}" stroke="var(--line)"/><text x="${L-6}" y="${y(m*t)+4}" text-anchor="end">${man(m*t)}</text>`).join('')+`<text x="${L}" y="${h-6}">1개월</text><text x="${w-14}" y="${h-6}" text-anchor="end">${M}개월</text><path d="${path(1)}" fill="none" stroke="var(--hot)" stroke-width="3" ${same?'stroke-dasharray="2 6"':''}/><path d="${path(0)}" fill="none" stroke="var(--main)" stroke-width="3" ${same?'opacity=".7"':''}/><text x="${L+6}" y="14" style="fill:var(--hot);font-weight:700">돌려줘야 할 돈</text><text x="${L+116}" y="14" style="fill:var(--main);font-weight:700">실제 남은 돈${same?' (같음)':''}</text>`+(e<M-1?`<text x="${Math.min(x(e)+8,w-110)}" y="${h-B-8}" style="fill:var(--hot);font-weight:700">${e+1}개월째 출금 중단</text>`:'')}
+$('inputs').oninput=()=>{read();$('busy').textContent='다시 계산 중입니다';clearTimeout(tm);tm=setTimeout(go,250)};
+const ro=new ResizeObserver(detail);ro.observe($('svg').parentElement);read();setTimeout(go,30);
+}</script></body></html>
