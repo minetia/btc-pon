@@ -13,7 +13,7 @@ h1{font-size:clamp(32px,4.6vw,48px)}h2{font-size:clamp(24px,3.4vw,34px)}h3{margi
 p{margin:12px 0 0;max-width:62ch}.dim{color:var(--dim)}
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1180px;margin:auto}.alt{background:var(--panel)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.pages{max-width:1180px;margin:auto;padding:4px 16px;display:flex;gap:4px;justify-content:flex-end;font-size:15px}.pages a{color:var(--dim);padding:8px 10px;text-decoration:none}.pages a[aria-current]{color:var(--ink);font-weight:700}.pages a:hover{text-decoration:underline}
+.ttl{display:flex;align-items:center;gap:12px}.help{margin-left:auto;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 12px;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap}.help:hover{background:#fff;color:#3b4fd8}.pages{max-width:1180px;margin:auto;padding:4px 16px;display:flex;gap:4px;justify-content:flex-end;font-size:15px}.pages a{color:var(--dim);padding:8px 10px;text-decoration:none}.pages a[aria-current]{color:var(--ink);font-weight:700}.pages a:hover{text-decoration:underline}
 </style></head><body>
 <style>
 [hidden]{display:none!important}
@@ -32,7 +32,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--yel)}#tv
 /* 관리자·사용자 페이지 안에 들어갔을 때 */
 [data-embed] .law{position:static}[data-embed] .law .in{font-size:0}[data-embed=admin] nav [data-g=range],[data-embed=user] nav :is([data-g=range],[data-g=cost],[data-g=profit],[data-g=total]),[data-embed] #emb:empty{display:none}[data-embed=user] .corp{display:none!important}#emb{background:var(--panel);padding-block:12px;font-weight:700}html:not([data-embed]) #emb{display:none}
 </style>
-<div class="pages" id="pages" hidden><a href="coingo.html">관리자</a><a href="coingo_user.html">회원</a><a href="coingo_plan.html" aria-current="page">플랜 설명</a></div><header class="law"><div class="in">GO포인트 플랜 설명<nav id="nav" aria-label="자세한 설명"></nav></div></header>
+<div class="pages" id="pages" hidden><a href="coingo.html">관리자</a><a href="coingo_user.html">회원</a><a href="coingo_plan.html" aria-current="page">플랜 설명</a></div><header class="law"><div class="in"><span class="ttl">GO포인트 플랜 설명<a class="help" href="guide_plan.html" target="_blank">사용 설명서</a></span><nav id="nav" aria-label="자세한 설명"></nav></div></header>
 <main><div id="emb" class="band"></div><div id="p-all">
 <section class="band"><div class="in">
 <h1 style="font-size:clamp(27px,4.6vw,48px)">내가 사거나 내 아래에서 사면<br>나에게 수당이 들어온다</h1>

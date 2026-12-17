@@ -21,7 +21,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 10px;
 #qs{grid-template-columns:1fr auto;gap:0;max-width:560px;margin:16px 0}#qs>*{padding:9px 0;border-bottom:1px solid var(--line)}#qs .s{color:var(--ink);font-weight:700;font-size:20px;border-bottom:0}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 44px}.rule{margin:8px 0;padding-left:20px;max-width:70ch}.rule li{margin:5px 0}td small{display:block;color:var(--dim);font-size:14px}td button{min-height:34px;padding:2px 10px}
 .tabs{display:flex;gap:4px;overflow-x:auto;margin-top:14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:4}.tabs button{border:0;background:none;color:var(--dim);border-radius:0;flex:none;min-height:48px;padding:6px 16px;font-size:17px}.tabs button[aria-selected=true]{color:var(--main);font-weight:700;box-shadow:inset 0 -3px var(--main)}section>h2:first-child,section>.two h2{margin-top:24px}
-.pages{display:flex;gap:4px;flex-wrap:wrap}.pages a{color:var(--main);padding:8px 10px;border-radius:6px;text-decoration:none}.pages a[aria-current]{color:var(--ink);font-weight:700}.pages a:hover{text-decoration:underline}
+.help{margin-left:auto;align-self:center;flex:none;border:1px solid var(--main);color:var(--main);border-radius:6px;padding:5px 12px;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap;position:sticky;right:0;background:var(--bg);box-shadow:-10px 0 10px var(--bg)}.help:hover{background:var(--main);color:var(--on)}@media(max-width:480px){.tabs .help{padding:5px 8px;font-size:14px}}.pages{display:flex;gap:4px;flex-wrap:wrap}.pages a{color:var(--main);padding:8px 10px;border-radius:6px;text-decoration:none}.pages a[aria-current]{color:var(--ink);font-weight:700}.pages a:hover{text-decoration:underline}
 @media(max-width:480px){.tabs button{padding:6px 10px;font-size:16px}}
 #shop{border-top:1px solid var(--line);margin:16px 0}.item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px 28px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}.item b{font-size:19px;display:block}.item .pr{font-size:17px}.item small{display:block;color:var(--dim);font-size:15px}.qty{display:flex;align-items:center;gap:6px}.qty button{width:44px;padding:0;font-size:20px}.qty input{width:72px;text-align:center}.item .go{min-width:210px}
 @media(max-width:640px){.item{grid-template-columns:1fr}.item .go{width:100%}}
@@ -291,7 +291,7 @@ function side(n){const a=Plan.get(S,pick),o=org.get(pick),lv=lvOf(pick),l=Plan.r
  if($('add'))$('add').onclick=()=>{adding=true;pick=me;top=me;draw()}}
 /* ---- 구매·수당 내역. 날짜로 조회하고, 구매한 날의 기록을 그대로 보여준다 */
 const TB={hist:'구매·수당 내역',buy:'상품 구매',org:'내 조직',rate:'내 수당 비율'};let tab='hist';
-$('nav').innerHTML=Object.entries(TB).map(([k,v])=>`<button role="tab" id="n-${k}" data-tab="${k}" aria-controls="t-${k}">${v}</button>`).join('');
+$('nav').innerHTML=Object.entries(TB).map(([k,v])=>`<button role="tab" id="n-${k}" data-tab="${k}" aria-controls="t-${k}">${v}</button>`).join('')+'<a class="help" href="guide_user.html" target="_blank">사용 설명서</a>';
 const go=(k,again=true)=>{tab=k;for(const q in TB){$('t-'+q).hidden=q!==k;$('n-'+q).setAttribute('aria-selected',q===k)}if(k==='org'&&again){vb=null;draw()}else if(again)keepView();if(again)scrollTo(0,0)};
 $('nav').onclick=e=>{const k=e.target.dataset.tab;if(k){if(k!=='org')adding=false;go(k)}};
 const QK={today:'오늘',month:'이번 달',last:'지난달',all:'전체'},QT={buy:'내 구매 내역',got:'내 수당 내역',who:'사람별 합계'},nameOf=id=>num.get(id)+'번 '+E(Plan.get(S,id).name);
@@ -340,7 +340,7 @@ const VK='coingo-user-view-v1',keepView=()=>{try{localStorage.setItem(VK,JSON.st
 const enter=id=>{const v=first?view():{};first=false;me=pick=top=id;if(v.me===id){const ok=i=>S.agents.some(a=>a.id===i)&&Plan.under(S,i,id);if(ok(v.pick))pick=v.pick;if(ok(v.top))top=v.top;if(v.mode==='map')mode='map';if(v.h&&QT[v.h.t]&&typeof v.h.a==='string')H={...H,...v.h}}else H.who=0;if(v.me===id&&TB[v.tab])tab=v.tab;go(tab,false);adding=false;vb=null;draw()};let first=true;
 $('who').onchange=()=>enter(+$('who').value);
 /* 주소에 #번호가 있으면 그 사람의 실제 화면처럼 보이고, 없으면 테스트용 선택 칸이 나온다 */
-const open_=()=>{const id=+location.hash.slice(1);$('test').hidden=!!id;enter(id||me||view().me||2)};addEventListener('hashchange',open_);
+const open_=()=>{const id=+location.hash.slice(1);document.querySelector('.help').href='guide_user.html'+(id?'?m='+id:'');$('test').hidden=!!id;enter(id||me||view().me||2)};addEventListener('hashchange',open_);
 /* 관리자 화면에서 바뀐 내용을 따라간다 */
 const sync=async()=>{if(busy||$('dlg').open||!S)return;const{best}=await newest();if(age(best)>last){S=best;last=age(best);draw()}};
 addEventListener('storage',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});addEventListener('focus',sync);
