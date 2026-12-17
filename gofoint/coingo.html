@@ -253,7 +253,7 @@ if(typeof module!=='undefined')module.exports=Plan;
 <script>{
 if(!Plan.SHOW.cost)for(const e of document.querySelectorAll('[data-cost]')){e.hidden=true;for(const q of e.querySelectorAll('input'))q.required=false}
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),N=n=>Number(n).toLocaleString('ko-KR'),pc=b=>(b/100).toLocaleString('ko-KR',{maximumFractionDigits:2})+'%',C=a=>'T'+String(a.id).padStart(3,'0');
-const L=['구매한 본인','추천인',...Array.from({length:12},(_,i)=>`윗사람 ${i+1}번째`)],CO=['#3b4fd8','#4fc1c6','#a5d48f','#f7e463','#f39a4b','#f2a0c4','#c3b1f0','#9fc3ff','#e8d0a0','#8fd9b6','#ffb3a1','#d5d9e8','#a9e0ea','#e3c1a6'],W={1:'왼쪽',2:'오른쪽'},T={home:'한눈에 보기',plan:'플랜 설정',agent:'회원',order:'구매·환불',set:'상품·설정',log:'이력'},KEY='coingo-plan-v1';
+const L=['구매한 본인','추천인',...Array.from({length:12},(_,i)=>`윗사람 ${i+1}번째`)],CO=['#3b4fd8','#4fc1c6','#a5d48f','#f7e463','#f39a4b','#f2a0c4','#c3b1f0','#9fc3ff','#e8d0a0','#8fd9b6','#ffb3a1','#d5d9e8','#a9e0ea','#e3c1a6'],W={1:'왼쪽',2:'오른쪽'},T={home:'한눈에 보기',plan:'플랜 설정',agent:'회원관리',order:'구매·환불',set:'상품·설정',log:'이력'},KEY='coingo-plan-v1';
 let S,sel=0,adding=0,top=0,tt;
 const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4500)};
 /* 저장: localStorage와 IndexedDB 두 곳에 쓴다. file://로 연 페이지는 새로고침 직후 localStorage가 잠시 비어 보일 때가 있어, 두 곳 중 더 새로운 것을 읽는다. */
