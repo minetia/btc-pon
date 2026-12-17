@@ -61,7 +61,7 @@ header .pages{float:right;display:flex;gap:4px;padding:0;margin:0;border:0}.page
 <div id="bar"><div id="df2"></div><label class="ck"><input type="checkbox" id="pa">지난 구매도 다시 계산 (테스트용)</label><button id="undo">되돌리기</button><button class="go" id="ps">적용하기</button></div>
 <h2>상품별로 보면</h2><p class="dim">수당을 받을 사람이 모두 있을 때입니다. 상품 이름과 가격은 <button type="button" class="tx" data-tab="set">상품·설정</button>에서 바꿉니다.</p><div class="scroll"><table><thead id="muh"></thead><tbody id="mu"></tbody></table></div>
 <h2>수당 비율 변경 이력</h2><div class="scroll"><table><thead><tr><th>적용일<th>인원<th>본인 / 추천인 / 윗사람 순서<th>합계 (수익 대비)<th>사유<th></thead><tbody id="pl"></tbody></table></div></section>
-<section id="t-set" hidden><h2>상품</h2><form id="fg"><label>상품명<input id="gn" maxlength="60" required></label><label>상품가 (원)<input id="gp" type="number" min="1" required></label><label>원가 (원)<input id="gc" type="number" min="0" required></label><button class="go">상품 추가</button></form><div class="scroll"><table><thead><tr><th>상품<th class="r">상품가<th class="r">원가<th>상태<th></thead><tbody id="gl"></tbody></table></div>
+<section id="t-set" hidden><h2>상품</h2><form id="fg"><label>상품명<input id="gn" maxlength="60" required></label><label>상품가 (원)<input id="gp" type="number" min="1" required></label><label data-cost>원가 (원)<input id="gc" type="number" min="0" required></label><button class="go">상품 추가</button></form><div class="scroll"><table><thead><tr><th>상품<th class="r">상품가<th class="r" data-cost>원가<th>상태<th></thead><tbody id="gl"></tbody></table></div>
 <h2>기본 설정</h2><form id="fs"><label>포인트 이름<input id="sn" maxlength="20" required></label><button class="go">저장</button></form><p class="dim">1포인트는 1원으로 고정입니다. 상품 가격의 최저와 최고는 '플랜 설정'의 '자세히'에서 정합니다.</p>
 <h2>백업</h2><p class="dim">고친 내용은 지금 쓰는 브라우저에만 저장됩니다. 다른 컴퓨터로 옮기거나 방문 기록을 지우기 전에 백업 파일을 받아 두세요.</p>
 <div class="btns"><button id="save">백업 파일 받기</button><button id="open">백업 불러오기</button><button id="reset">테스트 요원 200명 처음 상태로</button></div><input type="file" id="file" accept=".json" hidden></section>
@@ -72,6 +72,8 @@ header .pages{float:right;display:flex;gap:4px;padding:0;margin:0;border:0}.page
 /* 수당 계산. 비율은 모두 bp(1% = 100) 정수다. */
 const Plan=(()=>{
 const CAP=3500, MAX_PRICE=2000000, MAXN=14, STD=[1050,1050,350,350,350,350]; // 수익에 바로 곱하는 비율, 합계 35%. 수당 받는 인원은 비율의 개수이고 1~14명. 방문판매법 제20조 제3항: 한 판매의 수당 합계가 상품가의 35% 이내. 수익은 상품가보다 클 수 없으므로 수익의 35% 이내면 늘 지켜진다
+/* 화면에 보일 항목. 상품 원가는 지금 쓰지 않아 숨긴다. 다시 쓰려면 cost를 true로 바꾼다. 저장된 원가 값은 숨겨도 지우지 않는다 */
+const SHOW={cost:false};
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const today=()=>ymd(new Date()),ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return ymd(d)};
 const now=()=>{const d=new Date();return`${ymd(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
@@ -147,7 +149,7 @@ function addOrder(S,seller,prod,qty,day=today()){
 function refund(S,id){const o=S.orders.find(x=>x.id===id);if(!o||o.refunded)fail('이미 환불됐거나 없는 주문입니다.');o.refunded=true;log(S,`주문 ${id} 환불, 수당 전액 회수`)}
 function saveProduct(S,id,name,price,cost,off=false){
  name=text(name,'상품명');whole(price,'가격',1,MAX_PRICE);if(!off)within(S,'set',price);whole(cost,'원가',0,MAX_PRICE);
- if(id)Object.assign(S.products.find(p=>p.id===id)||fail('상품이 없습니다.'),{name,price,cost,off});else S.products.push({id:next(S.products),name,price,cost,off});log(S,`상품 저장: ${name} ${price.toLocaleString()}원, 원가 ${cost.toLocaleString()}원`)}
+ if(id)Object.assign(S.products.find(p=>p.id===id)||fail('상품이 없습니다.'),{name,price,cost,off});else S.products.push({id:next(S.products),name,price,cost,off});log(S,`상품 저장: ${name} ${price.toLocaleString()}원${SHOW.cost?`, 원가 ${cost.toLocaleString()}원`:''}`)}
 /* 상품 하나를 한 주문에 하나씩 팔고 수당 자리가 모두 찼을 때 남는 돈 */
 function unit(S,p){const l=planAt(S,today()),g=gain(S,p.price,p.cost),pay=sum(l.levels.map((v,k)=>share(l,k,g.profit)));return{...g,pay,left:p.price-(S.costs.use.card?g.card:0)-(S.costs.use.labor?g.labor:0)-(S.costs.use.vat?g.vat:0)-(S.costs.use.cost?g.cost:0)-(S.costs.use.ship?g.ship:0)-(S.costs.use.pay?pay:0)}}
 /* 최근 90일 실적을 한 달 평균으로 바꾼 회사 손익. 환불된 주문은 뺀다 */
@@ -245,10 +247,11 @@ function check(S){try{
  for(const p of S.products)A(I(p.id)&&T(p.name)&&I(p.price)&&p.price>0&&I(p.cost)&&p.cost>=0&&B(p.off));
  for(const o of S.orders){A(I(o.id)&&ids.has(o.seller)&&T(o.product)&&I(o.qty)&&I(o.amount)&&o.amount>0&&I(o.cost)&&o.cost>=0&&I(o.profit)&&o.profit>=0&&o.profit<=o.amount&&D(o.day)&&B(o.refunded)&&o.terms&&I(o.terms.card)&&I(o.terms.fee)&&I(o.terms.ship)&&Array.isArray(o.terms.use));for(const p of o.pay)A(ids.has(p.to)&&I(p.lv)&&p.lv>0&&p.lv<=S.plans.find(q=>q.id===o.plan).levels.length&&I(p.pt)&&p.pt>=0);A(sum(o.pay.map(p=>p.pt))*10000<=o.amount*CAP)}
  for(const a of S.audit)A(T(a.at)&&T(a.what));uniq(S.plans);uniq(S.products);uniq(S.orders);return true}catch{return false}}
-return{CAP,MAX_PRICE,RNG,MAXN,ranges,setRange,weights,rates,share,today,sum,text,whole,log,get,under,planAt,setPlan,addAgent,seats,who,split,addOrder,refund,saveProduct,setCosts,setUse,gain,guess,recalc,scaleTo,applyAll,layout,grow,current,project,apply,span,stdOf,unit,books,stats,seed,check,upgrade}})();
+return{SHOW,CAP,MAX_PRICE,RNG,MAXN,ranges,setRange,weights,rates,share,today,sum,text,whole,log,get,under,planAt,setPlan,addAgent,seats,who,split,addOrder,refund,saveProduct,setCosts,setUse,gain,guess,recalc,scaleTo,applyAll,layout,grow,current,project,apply,span,stdOf,unit,books,stats,seed,check,upgrade}})();
 if(typeof module!=='undefined')module.exports=Plan;
 </script>
 <script>{
+if(!Plan.SHOW.cost)for(const e of document.querySelectorAll('[data-cost]')){e.hidden=true;for(const q of e.querySelectorAll('input'))q.required=false}
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),N=n=>Number(n).toLocaleString('ko-KR'),pc=b=>(b/100).toLocaleString('ko-KR',{maximumFractionDigits:2})+'%',C=a=>'T'+String(a.id).padStart(3,'0');
 const L=['구매한 본인','추천인',...Array.from({length:12},(_,i)=>`윗사람 ${i+1}번째`)],CO=['#3b4fd8','#4fc1c6','#a5d48f','#f7e463','#f39a4b','#f2a0c4','#c3b1f0','#9fc3ff','#e8d0a0','#8fd9b6','#ffb3a1','#d5d9e8','#a9e0ea','#e3c1a6'],W={1:'왼쪽',2:'오른쪽'},T={home:'한눈에 보기',plan:'플랜 설정',agent:'회원',order:'구매·환불',set:'상품·설정',log:'이력'},KEY='coingo-plan-v1';
 let S,sel=0,adding=0,top=0,tt;
@@ -261,7 +264,7 @@ async function newest(){let raw=null;try{raw=localStorage.getItem(KEY)}catch{}co
 async function store(){S.saved=Math.max(Date.now(),last+1);last=S.saved;const t=JSON.stringify(S);let ok=false;try{const o=localStorage.getItem(KEY);if(o&&/^\{"v":([1-9]|1[0-2]),/.test(o))localStorage.setItem(KEY+'-before-v13',o)}catch{}try{localStorage.setItem(KEY,t);ok=true}catch{}try{await db(o=>o.put(t,KEY));ok=true}catch{}return ok}
 let last=0,busy=false;
 async function boot(){const{best,raw}=await newest();S=best||Plan.seed();last=age(best);
- if(raw&&!best){try{localStorage.setItem(KEY+'-unreadable',raw)}catch{}toast('저장된 내용을 읽지 못해 처음 상태로 열었습니다. 원본은 브라우저에 따로 보관했습니다.')}loadView();draw();if(tab!=='home')go(tab)}
+ if(raw&&!best){try{localStorage.setItem(KEY+'-unreadable',raw)}catch{}toast('저장된 내용을 읽지 못해 처음 상태로 열었습니다. 원본은 브라우저에 따로 보관했습니다.')}if(!Plan.SHOW.cost&&S.costs.use.cost){S.costs.use.cost=false;Plan.log(S,'상품 원가를 화면에서 숨겨 앞으로의 계산에서도 뺌');await store()}loadView();if(D&&!Plan.SHOW.cost)D.use.cost=false;draw();if(tab!=='home')go(tab)}
 /* 저장하기 전에 더 새로운 저장본이 있으면 덮어쓰지 않고 그것을 불러온다 */
 async function stale(){const{best}=await newest();if(age(best)<=last)return false;S=best;last=age(best);sel=adding=top=0;vb=null;draw();toast('다른 창에서 바뀐 더 새로운 내용을 불러왔습니다. 확인한 뒤 다시 해 주세요.');return true}
 /* 복사본에서 실행하고 성공했을 때만 반영한다 */
@@ -347,10 +350,10 @@ function draw(){
  orders();
  $('pd').min=Plan.today();if(!$('pd').value||$('pd').value<Plan.today())$('pd').value=Plan.today();
  $('pl').innerHTML=[...S.plans].sort((a,b)=>a.from<b.from?1:a.from>b.from?-1:b.id-a.id).map(p=>{const h=Plan.sum(p.levels);return`<tr><td>${p.from}<td>${p.levels.length}명<td>${Plan.rates(p).map(pc).join(' / ')}<td>${pc(h)}<td class="w">${E(p.why)}<td>${p.id===cur.id?'<b>적용 중</b>':p.from>Plan.today()?'예약':''}`}).join('');
- $('gl').innerHTML=S.products.map(p=>`<tr><td>${E(p.name)}<td class="r">${N(p.price)}원<td class="r">${N(p.cost)}원<td>${p.off?'중지':'판매 중'}<td><button data-prod="${p.id}">수정</button>`).join('');
+ $('gl').innerHTML=S.products.map(p=>`<tr><td>${E(p.name)}<td class="r">${N(p.price)}원${Plan.SHOW.cost?`<td class="r">${N(p.cost)}원`:''}<td>${p.off?'중지':'판매 중'}<td><button data-prod="${p.id}">수정</button>`).join('');
  limits();plan(true);$('sn').value=S.pointName;$('lg').innerHTML=S.audit.slice(0,200).map(a=>`<tr><td>${E(a.at)}<td class="w">${E(a.what)}`).join('')}
 /* ---- 플랜 설정. D: 아직 적용하지 않은 값. null이면 지금 설정 그대로다 */
-const CO1=[['card','결제 수수료','card','%',.1],['vat','수수료','fee','%',.1],['cost','상품 원가'],['ship','배송비','ship','원',500]],CO2=[['labor','인건비','labor','%',.5],['fixed','월 고정비','fixed','원',100000]],ALL=[...CO1,...CO2],RK={card:'card',vat:'vat',ship:'ship',labor:'labor',fixed:'fix'},sm=Plan.sum,MAN=v=>{const m=Math.round(Math.abs(v)/1e4);return(v<0?'-':'')+(m>=1e4?Math.floor(m/1e4).toLocaleString()+'억 '+(m%1e4?N(m%1e4)+'만 ':''):N(m)+'만 ').trimEnd()+'원'};
+const CO1=[['card','결제 수수료','card','%',.1],['vat','수수료','fee','%',.1],...(Plan.SHOW.cost?[['cost','상품 원가']]:[]),['ship','배송비','ship','원',500]],CO2=[['labor','인건비','labor','%',.5],['fixed','월 고정비','fixed','원',100000]],ALL=[...CO1,...CO2],RK={card:'card',vat:'vat',ship:'ship',labor:'labor',fixed:'fix'},sm=Plan.sum,MAN=v=>{const m=Math.round(Math.abs(v)/1e4);return(v<0?'-':'')+(m>=1e4?Math.floor(m/1e4).toLocaleString()+'억 '+(m%1e4?N(m%1e4)+'만 ':''):N(m)+'만 ').trimEnd()+'원'};
 const draft=()=>D||Plan.current(S),money_=v=>N(Math.round(v))+'원';
 const crow=([k,n,f,u,st],d)=>`<div class="cr" id="r-${k}"><label class="ck"><input type="checkbox" data-u="${k}">${n}</label>${f?`<span class="amt">${k==='fixed'?`<button type="button" data-st="-1" aria-label="10만원 줄이기">−</button>`:''}<input type="number" data-f="${f}" step="${u==='%'?'any':st}" aria-label="${n} (${u})">${k==='fixed'?`<button type="button" data-st="1" aria-label="10만원 늘리기">+</button>`:''}<i>${u}</i></span>${k==='fixed'?'<small id="fxt" style="flex-basis:100%;text-align:right"></small>':''}`:'<span class="dim">상품마다 정한 원가</span>'}</div>`;
 $('c1').innerHTML=CO1.map(x=>crow(x)).join('');$('c2').innerHTML=CO2.map(x=>crow(x)).join('');
@@ -370,7 +373,7 @@ function plan(full){const d=draft(),n=d.levels.length,t=sm(d.levels),df=diff(d),
  $('mh').innerHTML=b.net>=0?`한 달에 회사에 ${MAN(b.net)}이 남는다`:`<span class="bad">회사는 한 달 ${MAN(-b.net)} 적자다</span>`;
  const dn=b.net-a.net,off=ALL.filter(x=>!U[x[0]]).map(x=>x[1]);$('mn').innerHTML=(ch?`지금 설정이면 ${MAN(a.net)}입니다. ${Math.abs(dn)<5e3?'차이가 거의 없습니다.':`<b>${MAN(Math.abs(dn))} ${dn>0?'늘어납니다':'줄어듭니다'}.</b>`} `:'')+'최근 90일 구매를 한 달 평균으로 계산했습니다.'+(off.length?` 꺼 둔 비용(${off.join(', ')})은 빼지 않았으므로 진짜 이익은 이보다 적습니다.`:'');
  const line=(l,x,y,cl='')=>`<tr class="${cl}"><td>${l}${ch?`<td class="r dim">${x}`:''}<td class="r${ch&&x!==y?' chg':''}">${y}`,hd=(x)=>`<thead><tr><th>${x}${ch?'<th class="r">지금<th class="r">바꾼 후':'<th class="r">'}</thead>`,amt=(z,k,f)=>z.use[k]?'-'+money_(f):'꺼짐';
- const uA=A.costs,uB=B.costs;$('mb').innerHTML=`<table>${hd('한 달 손익')}<tbody>${line('구매 금액',money_(a.sales),money_(b.sales))}${ALL.slice(0,4).map(([k,n])=>uA.use[k]||uB.use[k]?line(n,amt(uA,k,a[k]),amt(uB,k,b[k])):'').join('')}${line('수당','-'+money_(a.pay),'-'+money_(b.pay))}${ALL.slice(4).map(([k,n])=>uA.use[k]||uB.use[k]?line(n,amt(uA,k,a[k]),amt(uB,k,b[k])):'').join('')}${line('회사에 남는 돈',money_(a.net),money_(b.net),'sum')}${U.fixed?line('손익분기 월 실적',uA.use.fixed&&a.need!==null?money_(a.need):'-',b.need===null?'팔수록 손해':money_(b.need)):''}</tbody></table>`;
+ const uA=A.costs,uB=B.costs;$('mb').innerHTML=`<table>${hd('한 달 손익')}<tbody>${line('구매 금액',money_(a.sales),money_(b.sales))}${CO1.map(([k,n])=>uA.use[k]||uB.use[k]?line(n,amt(uA,k,a[k]),amt(uB,k,b[k])):'').join('')}${line('수당','-'+money_(a.pay),'-'+money_(b.pay))}${CO2.map(([k,n])=>uA.use[k]||uB.use[k]?line(n,amt(uA,k,a[k]),amt(uB,k,b[k])):'').join('')}${line('회사에 남는 돈',money_(a.net),money_(b.net),'sum')}${U.fixed?line('손익분기 월 실적',uA.use.fixed&&a.need!==null?money_(a.need):'-',b.need===null?'팔수록 손해':money_(b.need)):''}</tbody></table>`;
  const one=T=>{const p=Plan.planAt(T,Plan.today()),g=Plan.gain(T,1e5,Plan.guess(T,1e5)).profit;return{v:p.levels.map((_,k)=>Plan.share(p,k,g)),r:Plan.rates(p)}},x=one(A),y=one(B),pt=v=>v===undefined?'-':N(v)+'P';
  $('prev').innerHTML=`<table>${hd('받는 사람')}<tbody>${Array.from({length:Math.max(x.v.length,y.v.length)},(_,i)=>line(`${L[i]} <small class="dim">${y.r[i]===undefined?'':pc(y.r[i])}</small>`,pt(x.v[i]),pt(y.v[i]))).join('')}${line('수당 합계',pt(sm(x.v)),pt(sm(y.v)),'sum')}</tbody></table>`;
  const CL=[['상품가',u=>u.price],...CO1.filter(q=>U[q[0]]).map(([k,n])=>[n,u=>u[k]]),['수익',u=>u.profit],['수당 합계',u=>u.pay,'P'],...(U.labor?[['인건비',u=>u.labor]]:[]),['회사에 남는 돈',u=>u.left]];
@@ -394,7 +397,7 @@ $('ar').onchange=()=>{$('as').innerHTML='';seat()};$('aq').oninput=()=>{AP=0;age
 /* 최저·최고 설정 */
 const big=v=>{const m=Math.floor(v/1e4);return v<1e4?'':(m>=1e4?Math.floor(m/1e4).toLocaleString()+'억'+(m%1e4?' '+N(m%1e4)+'만':''):N(m)+'만')+'원'};
 function limits(){const c=S.costs,p=Plan.planAt(S,Plan.today()),pr=S.products.filter(x=>!x.off).map(x=>x.price),now={rate:Plan.sum(p.levels)/100+'%',n:p.levels.length+'명',sale:N(+$('amt').value||0)+'원',set:pr.length?`${N(Math.min(...pr))}~${N(Math.max(...pr))}원`:'-',mem:S.agents.length+'명',card:c.card/100+'%',vat:c.fee/100+'%',cost:pc(Plan.guess(S,1e6)/100),ship:N(c.ship)+'원',labor:c.labor/100+'%',sc:N(Math.round(Plan.books(S).sales))+'원',fix:N(c.fixed)+'원'};
- $('rg').innerHTML=Object.entries(Plan.RNG).map(([k,g])=>{const i=j=>`<td><input type="number" data-rg="${k}" data-j="${j}" min="${g[2]}" max="${g[3]}" step="any" value="${S.range[k][j]}" aria-label="${g[0]} ${j?'최고치':'최저치'}"> ${g[1]}<small>${g[1]==='원'?big(S.range[k][j]):''}</small>`;return`<tr><td>${g[0]}${i(0)}<td>${now[k]}${i(1)}`}).join('');
+ $('rg').innerHTML=Object.entries(Plan.RNG).filter(q=>q[0]!=='cost'||Plan.SHOW.cost).map(([k,g])=>{const i=j=>`<td><input type="number" data-rg="${k}" data-j="${j}" min="${g[2]}" max="${g[3]}" step="any" value="${S.range[k][j]}" aria-label="${g[0]} ${j?'최고치':'최저치'}"> ${g[1]}<small>${g[1]==='원'?big(S.range[k][j]):''}</small>`;return`<tr><td>${g[0]}${i(0)}<td>${now[k]}${i(1)}`}).join('');
  const m=(id,k)=>{$(id).min=S.range[k][0];$(id).max=S.range[k][1]};m('gp','set');m('amt','sale');$('gp').min=Math.max(1,S.range.set[0]);$('gc').max=Plan.MAX_PRICE}
 $('rg').onchange=async e=>{const{rg:k,j}=e.target.dataset;if(!k)return;const v=[...S.range[k]];v[j]=e.target.value===''?NaN:+e.target.value;if(!await run(s=>Plan.setRange(s,k,...v),`${Plan.RNG[k][0]} 범위를 저장했습니다.`))limits()};
 const pick=e=>{const u=e.target.closest('.more');if(u){top=+u.dataset.top;if(!adding)sel=top;return tree()}const v=e.target.closest('.seat');if(v)return place(+v.dataset.up,+v.dataset.line);const g=e.target.closest('.n');if(!g)return;if(adding)return begin(+g.dataset.id);sel=+g.dataset.id;tree();$('svg').querySelector(`[data-id="${sel}"]`).focus({preventScroll:true})};
@@ -411,6 +414,6 @@ $('reset').onclick=()=>ask('<p>추가하거나 고친 내용이 모두 사라집
 document.addEventListener('click',e=>{const go=e.target.closest?.('[data-go]');if(go){const id=+go.dataset.go;if(adding){top=id;return tree()}sel=id;if(go.closest('#crumb')){top=id;return tree()}return show_(id)}const d=e.target.dataset||{};
  if(d.refund)ask(`<p>주문 ${d.refund}번을 환불하고 지급한 수당을 모두 회수합니다.</p>`,()=>run(s=>Plan.refund(s,+d.refund),'환불했습니다.'),'환불');
  if(d.agent){const a=Plan.get(S,+d.agent);ask(`<label>이름<input id="en" maxlength="60" value="${E(a.name)}" required></label><label>상태<select id="es"><option value="0">활동</option><option value="1"${a.off?' selected':''}>정지</option></select></label>`,()=>{const n=$('en').value,o=$('es').value==='1';run(s=>{const b=Plan.get(s,a.id);b.name=Plan.text(n,'이름');b.off=o;Plan.log(s,`회원 수정: ${C(b)} ${b.name} (${b.off?'정지':'활동'})`)})})}
- if(d.prod){const p=S.products.find(x=>x.id===+d.prod);ask(`<label>상품명<input id="en" maxlength="60" value="${E(p.name)}" required></label><label>가격 (원)<input id="ep" type="number" min="1" max="${Plan.MAX_PRICE}" value="${p.price}" required></label><label>원가 (원)<input id="ec" type="number" min="0" max="${Plan.MAX_PRICE}" value="${p.cost}" required></label><label>상태<select id="es"><option value="0">판매 중</option><option value="1"${p.off?' selected':''}>중지</option></select></label>`,()=>{const v=[$('en').value,+$('ep').value,+$('ec').value,$('es').value==='1'];run(s=>Plan.saveProduct(s,p.id,...v))})}});
+ if(d.prod){const p=S.products.find(x=>x.id===+d.prod);ask(`<label>상품명<input id="en" maxlength="60" value="${E(p.name)}" required></label><label>가격 (원)<input id="ep" type="number" min="1" max="${Plan.MAX_PRICE}" value="${p.price}" required></label>${Plan.SHOW.cost?`<label>원가 (원)<input id="ec" type="number" min="0" max="${Plan.MAX_PRICE}" value="${p.cost}" required></label>`:''}<label>상태<select id="es"><option value="0">판매 중</option><option value="1"${p.off?' selected':''}>중지</option></select></label>`,()=>{const v=[$('en').value,+$('ep').value,Plan.SHOW.cost?+$('ec').value:p.cost,$('es').value==='1'];run(s=>Plan.saveProduct(s,p.id,...v))})}});
 boot();
 }</script></body></html>

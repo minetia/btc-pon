@@ -50,6 +50,8 @@ dialog{border:1px solid var(--line);border-radius:8px;background:var(--bg);color
 /* 수당 계산. 비율은 모두 bp(1% = 100) 정수다. */
 const Plan=(()=>{
 const CAP=3500, MAX_PRICE=2000000, MAXN=14, STD=[1050,1050,350,350,350,350]; // 수익에 바로 곱하는 비율, 합계 35%. 수당 받는 인원은 비율의 개수이고 1~14명. 방문판매법 제20조 제3항: 한 판매의 수당 합계가 상품가의 35% 이내. 수익은 상품가보다 클 수 없으므로 수익의 35% 이내면 늘 지켜진다
+/* 화면에 보일 항목. 상품 원가는 지금 쓰지 않아 숨긴다. 다시 쓰려면 cost를 true로 바꾼다. 저장된 원가 값은 숨겨도 지우지 않는다 */
+const SHOW={cost:false};
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const today=()=>ymd(new Date()),ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return ymd(d)};
 const now=()=>{const d=new Date();return`${ymd(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
@@ -125,7 +127,7 @@ function addOrder(S,seller,prod,qty,day=today()){
 function refund(S,id){const o=S.orders.find(x=>x.id===id);if(!o||o.refunded)fail('이미 환불됐거나 없는 주문입니다.');o.refunded=true;log(S,`주문 ${id} 환불, 수당 전액 회수`)}
 function saveProduct(S,id,name,price,cost,off=false){
  name=text(name,'상품명');whole(price,'가격',1,MAX_PRICE);if(!off)within(S,'set',price);whole(cost,'원가',0,MAX_PRICE);
- if(id)Object.assign(S.products.find(p=>p.id===id)||fail('상품이 없습니다.'),{name,price,cost,off});else S.products.push({id:next(S.products),name,price,cost,off});log(S,`상품 저장: ${name} ${price.toLocaleString()}원, 원가 ${cost.toLocaleString()}원`)}
+ if(id)Object.assign(S.products.find(p=>p.id===id)||fail('상품이 없습니다.'),{name,price,cost,off});else S.products.push({id:next(S.products),name,price,cost,off});log(S,`상품 저장: ${name} ${price.toLocaleString()}원${SHOW.cost?`, 원가 ${cost.toLocaleString()}원`:''}`)}
 /* 상품 하나를 한 주문에 하나씩 팔고 수당 자리가 모두 찼을 때 남는 돈 */
 function unit(S,p){const l=planAt(S,today()),g=gain(S,p.price,p.cost),pay=sum(l.levels.map((v,k)=>share(l,k,g.profit)));return{...g,pay,left:p.price-(S.costs.use.card?g.card:0)-(S.costs.use.labor?g.labor:0)-(S.costs.use.vat?g.vat:0)-(S.costs.use.cost?g.cost:0)-(S.costs.use.ship?g.ship:0)-(S.costs.use.pay?pay:0)}}
 /* 최근 90일 실적을 한 달 평균으로 바꾼 회사 손익. 환불된 주문은 뺀다 */
@@ -223,7 +225,7 @@ function check(S){try{
  for(const p of S.products)A(I(p.id)&&T(p.name)&&I(p.price)&&p.price>0&&I(p.cost)&&p.cost>=0&&B(p.off));
  for(const o of S.orders){A(I(o.id)&&ids.has(o.seller)&&T(o.product)&&I(o.qty)&&I(o.amount)&&o.amount>0&&I(o.cost)&&o.cost>=0&&I(o.profit)&&o.profit>=0&&o.profit<=o.amount&&D(o.day)&&B(o.refunded)&&o.terms&&I(o.terms.card)&&I(o.terms.fee)&&I(o.terms.ship)&&Array.isArray(o.terms.use));for(const p of o.pay)A(ids.has(p.to)&&I(p.lv)&&p.lv>0&&p.lv<=S.plans.find(q=>q.id===o.plan).levels.length&&I(p.pt)&&p.pt>=0);A(sum(o.pay.map(p=>p.pt))*10000<=o.amount*CAP)}
  for(const a of S.audit)A(T(a.at)&&T(a.what));uniq(S.plans);uniq(S.products);uniq(S.orders);return true}catch{return false}}
-return{CAP,MAX_PRICE,RNG,MAXN,ranges,setRange,weights,rates,share,today,sum,text,whole,log,get,under,planAt,setPlan,addAgent,seats,who,split,addOrder,refund,saveProduct,setCosts,setUse,gain,guess,recalc,scaleTo,applyAll,layout,grow,current,project,apply,span,stdOf,unit,books,stats,seed,check,upgrade}})();
+return{SHOW,CAP,MAX_PRICE,RNG,MAXN,ranges,setRange,weights,rates,share,today,sum,text,whole,log,get,under,planAt,setPlan,addAgent,seats,who,split,addOrder,refund,saveProduct,setCosts,setUse,gain,guess,recalc,scaleTo,applyAll,layout,grow,current,project,apply,span,stdOf,unit,books,stats,seed,check,upgrade}})();
 if(typeof module!=='undefined')module.exports=Plan;
 </script>
 <script>{
