@@ -14,6 +14,25 @@ p{margin:12px 0 0;max-width:62ch}.dim{color:var(--dim)}
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1180px;margin:auto}.alt{background:var(--panel)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .ttl{display:flex;align-items:center;gap:12px}.help{margin-left:auto;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 12px;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap}.help:hover{background:#fff;color:#3b4fd8}.pages{max-width:1180px;margin:auto;padding:4px 16px;display:flex;gap:4px;justify-content:flex-end;font-size:15px}.pages a{color:var(--dim);padding:8px 10px;text-decoration:none}.pages a[aria-current]{color:var(--ink);font-weight:700}.pages a:hover{text-decoration:underline}
+</style><style id="rsp">
+/* 메뉴는 줄을 바꿔 다 보이게 한다 (옆으로 밀지 않는다) */
+nav,.tabs{flex-wrap:wrap;overflow-x:visible!important}
+/* 표 글자는 칸 안에서 줄을 바꾼다. 숫자는 한 덩어리로 둔다 */
+.scroll{overflow-x:visible!important}
+.scroll>table th,.scroll>table td{white-space:normal;overflow-wrap:break-word}
+.scroll>table td.r,.scroll>table th.r,.scroll>table td.nw{white-space:nowrap}
+/* 휴대폰에서는 위쪽 메뉴를 붙여 두지 않는다 (화면을 너무 가린다) */
+@media (max-width:700px){.law{position:static!important}.law nav a,.law .tabs button{padding:7px 10px 9px;font-size:15px;min-height:40px}}
+/* 넓혀도 들어가지 않는 표만 한 줄을 한 묶음으로 세워서 보여 준다 */
+.stk>table,.stk>table>tbody,.stk>table>tbody>tr,.stk>table>tbody>tr>td{display:block;width:100%}
+.stk>table>thead{display:none}
+.stk>table>tbody>tr{border-bottom:1px solid var(--line);padding:8px 0}
+.stk>table>tbody>tr>td{border:0;padding:4px 0;display:flow-root;text-align:right;white-space:normal!important}
+.stk>table>tbody>tr>td::before{content:attr(data-label);float:left;width:42%;padding-right:10px;text-align:left;color:var(--dim);font-size:14px;font-weight:400;white-space:normal}
+.stk>table>tbody>tr>td.full,.stk>table>tbody>tr>td[data-label=""]{text-align:left}
+.stk>table>tbody>tr>td.full::before,.stk>table>tbody>tr>td[data-label=""]::before{content:none}
+.stk>table>tbody>tr>td:first-child{font-weight:700}
+.stk>table>tbody>tr>td button{margin:2px 0 2px 6px}
 </style></head><body>
 <style>
 [hidden]{display:none!important}
@@ -406,4 +425,8 @@ if(EMB){const up=m=>parent.postMessage({goplan:1,...m},'*'),tall=()=>up({h:docum
   $('emb').textContent=EMB==='user'?`회사가 정한 기준: 총 지급률 ${f(x.rate)}%, 수당 받는 인원 ${x.zn}명${x.zn>1?` (내 밑 ${x.zn-1}단계까지)`:''}`:`관리자에 저장된 설정으로 시작했습니다: 총 지급률 ${f(x.rate)}%, 수당 받는 인원 ${x.zn}명. 여기서 바꾼 값은 실제 설정에 저장되지 않습니다.`});
  up({ready:1});tall()}
 {let armed=0;$('g-all').onclick=()=>{if(Date.now()-armed>6000){armed=Date.now();$('g-msg').textContent='가격, 비용, 인원, 조직도까지 모든 값이 처음으로 돌아갑니다. 되돌리려면 6초 안에 한 번 더 누르세요.';return}armed=0;restore(JSON.parse(DEF));$('g-msg').textContent='모든 값을 처음으로 되돌렸습니다.'}}
-}</script></body></html>
+}</script><script id="rsp-js">{/* 좁은 화면에서 칸 이름을 보여 주려고 표 머리글을 칸마다 붙인다 */
+let q=0;const lab=()=>{q=0;for(const t of document.querySelectorAll('.scroll>table')){const h=[...(t.tHead?.rows[0]?.cells||[])].map(c=>c.textContent.trim());for(const b of t.tBodies)for(const r of b.rows){let i=0;for(const d of r.cells){if(/^\d{4}-\d\d-\d\d( \d\d:\d\d)?$/.test(d.textContent.trim()))d.classList.add('nw');if(d.colSpan>1){d.classList.add('full');d.dataset.label=''}else if(d.dataset.label!==(h[i]||''))d.dataset.label=h[i]||'';i+=d.colSpan}}}};
+const fit=e=>{if(!e.offsetParent)return;e.classList.remove('stk');if(e.scrollWidth>e.clientWidth+1)e.classList.add('stk')},ro=new ResizeObserver(es=>{for(const x of es)fit(x.target)}),seen=new WeakSet;
+const all=()=>{lab();for(const e of document.querySelectorAll('.scroll')){if(!e.querySelector(':scope>table'))continue;if(!seen.has(e)){seen.add(e);ro.observe(e)}fit(e)}};
+new MutationObserver(()=>{if(!q)q=requestAnimationFrame(all)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});all()}</script></body></html>
