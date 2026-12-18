@@ -28,6 +28,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 10px;
 .wbal{display:flex;flex-direction:column;gap:2px;margin:16px 0 8px}.wbal b{font-size:34px;line-height:1.2}.wbal small{color:var(--dim);font-size:15px}
 .addr{font-family:ui-monospace,Consolas,monospace;word-break:break-all}.mine{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--panel);border-radius:8px;padding:14px 16px}.mine .addr{font-size:16px;flex:1 1 240px}
 #fs{display:grid;gap:12px;max-width:460px}#fs label{display:grid;gap:4px;font-size:14px;color:var(--dim)}#shint{margin:0;min-height:1.4em}#shint.ok{color:var(--ink)}.plus{font-weight:700}
+.nextpay{background:var(--panel);border-radius:8px;padding:12px 16px;margin:4px 0 8px}.nextpay b{font-size:19px}
 .filt{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}
 dialog{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:400px}dialog form{display:grid;gap:14px}dialog label{display:grid;gap:4px;font-size:14px;color:var(--dim)}.btns{display:flex;gap:10px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:6px;max-width:90vw;z-index:9}
@@ -37,7 +38,7 @@ dialog{border:1px solid var(--line);border-radius:8px;background:var(--bg);color
 <main>
 <h1 id="hi"></h1><div id="off" class="bad" hidden>활동이 정지된 상태입니다. 구매와 추천을 할 수 없고 수당도 지급되지 않습니다.</div>
 <nav class="tabs" id="nav" role="tablist"></nav>
-<section id="t-hist"><div class="kpi" id="kpi"></div>
+<section id="t-hist"><div class="kpi" id="kpi"></div><p class="nextpay" id="npay"></p>
 <h2>내 구매·수당 내역</h2>
 <form id="fq"><label>시작일<input id="qa" type="date" required></label><label>끝일<input id="qb" type="date" required></label><button class="go">조회</button><div class="view" id="qk"></div></form>
 <dl id="qs"></dl>
@@ -250,6 +251,18 @@ function send(S,from,to,amt,memo='',day=today()){const a=get(S,from);if(!a)fail(
  log(S,o?`LUX 내부 이동: T${pad3(from)} → T${pad3(o)} ${amt.toLocaleString()} LUX`:`LUX 외부 출금 요청: T${pad3(from)} ${amt.toLocaleString()} LUX → ${to.slice(0,10)}…`);return id}
 function decide(S,id,ok){const t=(S.lux?.tx||[]).find(x=>x.id===id);if(!t||t.kind!=='out'||t.st!=='wait')fail('이미 처리했거나 없는 출금 요청입니다.');t.st=ok?'done':'no';t.done=now();log(S,`LUX 외부 출금 ${ok?'승인':'거절'}: T${pad3(t.from)} ${t.amt.toLocaleString()} LUX`)}
 const pad3=n=>String(n).padStart(3,'0');
+/* ---- 수당 지급일. 한 달 주기로 회원마다 지급일을 정하고, 지난 지급일 다음 날부터 이번 지급일까지 받은 포인트를 지급한다.
+ 기준은 변수 S.payday: 가입일 기준(join) 또는 매월 같은 날(fixed). 없으면 가입일 기준이다. 그달에 그 날이 없으면 마지막 날로 한다 */
+const PAYDAY={mode:'join',day:10},payday=S=>S.payday??PAYDAY;
+function setPayday(S,mode,day){if(!['join','fixed'].includes(mode))fail('지급일 기준을 골라 주세요.');if(mode==='fixed')whole(day,'매월 지급일',1,28);const o=payday(S);S.payday={mode,day:mode==='fixed'?day:o.day};log(S,mode==='join'?'수당 지급일 기준: 가입일':`수당 지급일 기준: 매월 ${day}일`)}
+const payIn=(S,a,y,m)=>{const last=new Date(y,m,0).getDate(),p=payday(S),d=p.mode==='fixed'?p.day:Number(a.joined.slice(8,10));return ymd(new Date(y,m-1,Math.min(d,last)))};
+const ym=(d,k=0)=>{const x=new Date(+d.slice(0,4),+d.slice(5,7)-1+k,1);return[x.getFullYear(),x.getMonth()+1]};
+/* 그 날짜가 지급일인 회원과 정산할 포인트. 0P인 회원도 넣고 화면에서 거른다 */
+function dueOn(S,day){const[y,m]=ym(day),[py,pm]=ym(day,-1),out=[];for(const a of S.agents){if(a.joined>day||payIn(S,a,y,m)!==day)continue;const from=payIn(S,a,py,pm);
+  let pt=0;for(const o of S.orders)if(!o.refunded&&o.day>from&&o.day<=day)for(const q of o.pay)if(q.to===a.id)pt+=q.pt;const done=(S.settle||[]).find(x=>x.agent===a.id&&x.to===day);out.push({id:a.id,from,to:day,pt:done?done.pt:pt,done:done||null})}return out}
+function nextPay(S,id,from=today()){const a=get(S,id),[y,m]=ym(from),p=payIn(S,a,y,m);if(p>=from)return p;const[ny,nm]=ym(from,1);return payIn(S,a,ny,nm)}
+function settle(S,id,day){const r=dueOn(S,day).find(x=>x.id===id);if(!r)fail('그날 지급일인 회원이 아닙니다.');if(r.done)fail('이미 지급을 완료했습니다.');if(day>today())fail('지급일이 지난 뒤에 지급 완료로 바꿀 수 있습니다.');
+ const L=S.settle??=[];L.push({id:next(L),agent:id,from:r.from,to:day,pt:r.pt,at:now()});log(S,`수당 지급 완료: T${pad3(id)} ${r.pt.toLocaleString()}P (${r.from} 다음 날 ~ ${day})`)}
 function check(S){try{
  const I=Number.isInteger,T=x=>typeof x==='string',B=x=>typeof x==='boolean',D=x=>/^\d{4}-\d\d-\d\d$/.test(x),A=(x)=>{if(!x)throw 0},ids=new Set(),seat=new Set(),uniq=a=>A(new Set(a.map(x=>x.id)).size===a.length);
  A(S.v===13&&Object.keys(RNG).every(k=>{const a=S.range[k];return Array.isArray(a)&&a.length===2&&a.every(v=>typeof v==='number'&&v>=RNG[k][2]&&v<=RNG[k][3])&&a[0]<=a[1]})&&I(S.costs.labor)&&S.costs.labor>=0&&S.costs.labor<=10000&&I(S.costs.fee)&&S.costs.fee>=0&&S.costs.fee<=5000&&Object.keys(COSTS.use).every(k=>B(S.costs.use[k]))&&I(S.costs.ship)&&S.costs.ship>=0&&I(S.costs.card)&&S.costs.card>=0&&I(S.costs.fixed)&&S.costs.fixed>=0&&T(S.pointName)&&I(S.priceCap)&&(S.saved===undefined||I(S.saved))&&S.priceCap<=MAX_PRICE&&S.agents.length&&S.plans.length);
@@ -258,9 +271,11 @@ function check(S){try{
  for(const p of S.products)A(I(p.id)&&T(p.name)&&I(p.price)&&p.price>0&&I(p.cost)&&p.cost>=0&&B(p.off));
  for(const o of S.orders){A(I(o.id)&&ids.has(o.seller)&&T(o.product)&&I(o.qty)&&I(o.amount)&&o.amount>0&&I(o.cost)&&o.cost>=0&&I(o.profit)&&o.profit>=0&&o.profit<=o.amount&&D(o.day)&&B(o.refunded)&&o.terms&&I(o.terms.card)&&I(o.terms.fee)&&I(o.terms.ship)&&Array.isArray(o.terms.use));for(const p of o.pay)A(ids.has(p.to)&&I(p.lv)&&p.lv>0&&p.lv<=S.plans.find(q=>q.id===o.plan).levels.length&&I(p.pt)&&p.pt>=0);A(sum(o.pay.map(p=>p.pt))*10000<=o.amount*CAP)}
  for(const a of S.audit)A(T(a.at)&&T(a.what));
+ if(S.payday!==undefined)A(S.payday&&['join','fixed'].includes(S.payday.mode)&&I(S.payday.day)&&S.payday.day>=1&&S.payday.day<=28);
+ if(S.settle!==undefined){A(Array.isArray(S.settle));uniq(S.settle);const k=new Set();for(const x of S.settle){A(I(x.id)&&ids.has(x.agent)&&D(x.from)&&D(x.to)&&x.from<x.to&&I(x.pt)&&x.pt>=0&&T(x.at)&&!k.has(x.agent+x.to));k.add(x.agent+x.to)}}
  if(S.lux!==undefined){A(S.lux&&Array.isArray(S.lux.tx));uniq(S.lux.tx);for(const t of S.lux.tx){A(I(t.id)&&D(t.day)&&T(t.at)&&I(t.amt)&&t.amt>0&&t.amt<=MAXLUX&&['done','wait','no'].includes(t.st)&&T(t.memo)&&isAddr(t.addr)&&(t.done===undefined||T(t.done)));
   if(t.kind==='in')A(t.from===null&&ids.has(t.to)&&t.st==='done');else if(t.kind==='move')A(ids.has(t.from)&&ids.has(t.to)&&t.from!==t.to&&t.st==='done');else A(t.kind==='out'&&ids.has(t.from)&&t.to===null)}for(const a of S.agents)A(bal(S,a.id)>=0)}uniq(S.plans);uniq(S.products);uniq(S.orders);return true}catch{return false}}
-return{SHOW,CAP,MAX_PRICE,RNG,MAXN,ranges,setRange,weights,rates,share,today,sum,text,whole,log,get,under,planAt,setPlan,addAgent,seats,who,split,addOrder,refund,saveProduct,setCosts,setUse,gain,guess,recalc,scaleTo,applyAll,layout,grow,current,project,apply,span,stdOf,unit,books,MAXLUX,addr,hex,isAddr,owner,bal,txOf,credit,send,decide,stats,seed,check,upgrade}})();
+return{SHOW,CAP,MAX_PRICE,RNG,MAXN,ranges,setRange,weights,rates,share,today,sum,text,whole,log,get,under,planAt,setPlan,addAgent,seats,who,split,addOrder,refund,saveProduct,setCosts,setUse,gain,guess,recalc,scaleTo,applyAll,layout,grow,current,project,apply,span,stdOf,unit,books,PAYDAY,payday,setPayday,dueOn,nextPay,settle,MAXLUX,addr,hex,isAddr,owner,bal,txOf,credit,send,decide,stats,seed,check,upgrade}})();
 if(typeof module!=='undefined')module.exports=Plan;
 </script>
 <script>{
@@ -369,6 +384,7 @@ function draw(){
  $('hi').textContent=`${a.name}님의 페이지`;$('off').hidden=!a.off;
  $('kpi').innerHTML=[[N(Plan.sum(all.map(q=>q.pt)))+'P','내 '+E(S.pointName)],[N(Plan.sum(all.filter(q=>q.day.startsWith(mon)).map(q=>q.pt)))+'P','이번 달 받은 포인트'],[[...org.values()].filter(q=>q.a.ref===me).length+'명','내가 직접 추천한 사람'],[org.size-1+'명','내 아래 조직 전체']].map(q=>`<div><b>${q[0]}</b><span class="dim">${q[1]}</span></div>`).join('');
  {const p=Plan.planAt(S,Plan.today()),n=p.levels.length;$('rule').textContent=n>1?`수당은 내 밑 ${n-1}단계까지 들어옵니다.`:'지금은 내가 직접 구매한 것만 수당이 됩니다.'}
+ {const p=Plan.nextPay(S,me),r=Plan.dueOn(S,p).find(x=>x.id===me),b=p===Plan.today()?'오늘':p;$('npay').innerHTML=r?`다음 수당 지급일 <b>${b}</b> · 지금까지 쌓인 금액 <b>${N(r.pt)}P</b> <span class="dim">(${r.from} 다음 날부터 받은 포인트${r.done?', 지급 완료':''})</span>`:''}
  side(tree());log();mineRate();shop();wallet();keepView()}
 async function run(f,ok){if(busy)return false;busy=true;try{if(await stale())return false;const c=structuredClone(S);try{f(c)}catch(e){toast(e.message);return false}S=c;const done=await store();toast(done?ok:'브라우저에 저장하지 못했습니다.');return true}finally{busy=false}}
 function place(up,line){const n=num.get(up);$('df').innerHTML=`<div><b>${up===me?'내 바로 밑':n+'번 밑'} ${W[line]}</b><div class="dim">추천인은 나입니다.</div></div><label>새 사람 이름<input id="en" maxlength="60" required autofocus></label><div class="btns"><button type="button" id="dx">취소</button><button class="go" value="ok">이 자리에 넣기</button></div>`;$('dx').onclick=()=>$('dlg').close('');$('dlg').returnValue='';
