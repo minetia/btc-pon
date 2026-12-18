@@ -126,3 +126,7 @@
 ## LUX 가격 (시험용 기준)
 
 LUX 1개 가격은 처음에 30원입니다(`LUXWON`). 관리자 **지갑 관리**의 "LUX 1개 가격"에서 바꾸면 `S.lux.won`에 저장되고(`Plan.setLuxWon`), 회사 지갑·회원 지갑·보내는 LUX 옆의 원화 금액(`Plan.luxKRW`)과 플랜 설명의 가격 표시가 이 값을 따릅니다. 수당과는 관계없습니다.
+
+## lux-terminal에서 LUX 받기 (시험용, 한 방향)
+
+`lux_bridge_in.js`가 같은 브라우저의 lux-terminal 자료(`lux_terminal_v1`)를 **읽기만** 해서, lux-terminal에서 끝난 외부 출금 중 gofoint 회원 주소로 간 건을 관리자 **지갑 관리 → lux-terminal에서 온 LUX**의 "새로 온 LUX 넣기"로 넣습니다(`kind:'in'`, `from:null`, 고유번호 `ref`로 한 번만). gofoint 회사 지갑 주소로 온 건은 표시만 합니다. lux-terminal 자료는 쓰지 않습니다.
