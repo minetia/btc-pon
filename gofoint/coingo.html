@@ -53,10 +53,10 @@ details summary{cursor:pointer;min-height:42px;display:flex;align-items:center;f
 <div class="cr"><span>수당 받는 인원<small id="znt"></small></span><span class="zs"><button type="button" data-zn="-1" aria-label="한 명 줄이기">−</button><b id="znv"></b><button type="button" data-zn="1" aria-label="한 명 늘리기">+</button></span></div></fieldset>
 <fieldset><legend>먼저 빼는 비용 <small>켜면 수당도 줄어듭니다</small></legend><div id="c1"></div></fieldset>
 <fieldset><legend>회사 몫에서 빼는 비용 <small>수당은 그대로입니다</small></legend><div id="c2"></div></fieldset>
-<details id="more"><summary>자세히: 자리별 비율, 적용일, 최저·최고</summary>
+<details id="more"><summary>자세히: 자리별 비율, 적용일, 최저·최고 설정</summary>
 <h3>자리별 비율 (수익의 %)</h3><div id="rates"></div><button type="button" id="std">기본 비중으로 되돌리기</button>
 <h3>지급률 적용일</h3><input id="pd" type="date" aria-label="지급률 적용일"><p class="dim">비용은 바로 적용되고, 지급률과 인원은 이 날짜부터 적용됩니다. 실제 영업에서는 원칙적으로 적용일 3개월 전에 회원에게 알려야 합니다.</p>
-<h3>최저·최고</h3><p class="dim">여기서 정한 범위를 벗어난 값은 적용되지 않습니다. 이 표는 고치면 바로 저장됩니다.</p><div class="scroll"><table><thead><tr><th>항목<th>최저치<th>지금 값<th>최고치</thead><tbody id="rg"></tbody></table></div></details></form>
+<h3>최저·최고 설정</h3><p class="dim">여기서 정한 범위를 벗어난 값은 적용되지 않습니다. 플랜 설명 페이지의 계산 칸과 막대도 이 범위를 그대로 따릅니다. 이 표는 고치면 바로 저장됩니다.</p><div class="scroll"><table><thead><tr><th>항목<th>최저치<th>지금 값<th>최고치</thead><tbody id="rg"></tbody></table></div></details></form>
 <div class="res"><h2 id="mh"></h2><p class="dim" id="mn"></p><div id="mb"></div><h3>100,000원을 구매하면</h3><div id="prev"></div></div></div>
 <div id="bar"><div id="df2"></div><label class="ck"><input type="checkbox" id="pa">지난 구매도 다시 계산 (테스트용)</label><button id="undo">되돌리기</button><button class="go" id="ps">적용하기</button></div>
 <h2>상품별로 보면</h2><p class="dim">수당을 받을 사람이 모두 있을 때입니다. 상품 이름과 가격은 <button type="button" class="tx" data-tab="set">상품·설정</button>에서 바꿉니다.</p><div class="scroll"><table><thead id="muh"></thead><tbody id="mu"></tbody></table></div>
@@ -74,7 +74,7 @@ details summary{cursor:pointer;min-height:42px;display:flex;align-items:center;f
 <h2>회원별 지갑</h2><form id="fwq" onsubmit="return false"><label>이름·코드·주소 검색<input id="wsq" type="search"></label></form><div class="scroll"><table><thead><tr><th>코드<th>이름<th>지갑 주소<th class="r">보유 LUX<th class="r">승인 대기<th>받기 · 보내기</thead><tbody id="wl"></tbody></table></div><div class="pg" id="wp"></div>
 <h2>전체 이동 내역</h2><div class="scroll"><table><thead><tr><th>시각<th>종류<th>보낸 곳<th>받는 곳<th class="r">LUX<th>상태</thead><tbody id="wt"></tbody></table></div><div class="pg" id="wtp"></div></section>
 <section id="t-set" hidden><h2>상품</h2><form id="fg"><label>상품명<input id="gn" maxlength="60" required></label><label>상품가 (원)<input id="gp" type="number" min="1" required></label><label data-cost>원가 (원)<input id="gc" type="number" min="0" required></label><button class="go">상품 추가</button></form><div class="scroll"><table><thead><tr><th>상품<th class="r">상품가<th class="r" data-cost>원가<th>상태<th></thead><tbody id="gl"></tbody></table></div>
-<h2>기본 설정</h2><form id="fs"><label>포인트 이름<input id="sn" maxlength="20" required></label><button class="go">저장</button></form><p class="dim">1포인트는 1원으로 고정입니다. 상품 가격의 최저와 최고는 '플랜 설정'의 '자세히'에서 정합니다.</p>
+<h2>기본 설정</h2><form id="fs"><label>포인트 이름<input id="sn" maxlength="20" required></label><button class="go">저장</button></form><p class="dim">1포인트는 1원으로 고정입니다. 상품 가격의 최저와 최고는 '플랜 설정 → 자세히 → 최저·최고 설정'에서 정합니다.</p>
 <h2>백업</h2><p class="dim">고친 내용은 지금 쓰는 브라우저에만 저장됩니다. 다른 컴퓨터로 옮기거나 방문 기록을 지우기 전에 백업 파일을 받아 두세요.</p>
 <div class="btns"><button id="save">백업 파일 받기</button><button id="open">백업 불러오기</button><button id="reset">테스트 요원 200명 처음 상태로</button></div><input type="file" id="file" accept=".json" hidden></section>
 <section id="t-log" hidden><h2>작업 이력</h2><div class="scroll"><table><tbody id="lg"></tbody></table></div></section>
@@ -96,7 +96,7 @@ const whole=(v,l,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi?v:fail(`${l}: ${lo.to
 /* 최저·최고 범위. [이름, 단위, 넘을 수 없는 최저, 최고, 처음 최저, 처음 최고, 간격] 설명 페이지의 RG와 같은 항목이다 */
 const RNG={rate:['총 지급률','%',1,35,1,35,.5],n:['수당 받는 인원','명',1,MAXN,1,MAXN,1],sale:['한 사람의 구매 금액','원',1,1e8,1000,1e8,1000],set:['상품가','원',0,MAX_PRICE,0,MAX_PRICE,1000],mem:['회원 수','명',1,1e6,1,1e4,1],card:['결제 수수료','%',0,20,0,20,.1],vat:['수수료','%',0,50,0,50,.1],cost:['상품 원가','%',0,100,0,100,.5],ship:['배송비','원',0,1e5,0,1e5,100],labor:['인건비','%',0,100,0,100,.5],sc:['월 실적','원',1e5,1e10,1e6,1e9,1e4],fix:['월 고정비','원',0,1e10,0,1e9,1e5]};
 const ranges=()=>Object.fromEntries(Object.entries(RNG).map(([k,v])=>[k,[v[4],v[5]]]));
-const within=(S,k,v)=>{const a=S.range[k];if(!(v>=a[0]&&v<=a[1]))fail(`${RNG[k][0]}: 정해 둔 범위 ${a[0].toLocaleString()}~${a[1].toLocaleString()}${RNG[k][1]} 안에서만 저장할 수 있습니다. 범위는 '플랜 설정'의 '자세히'에서 바꿉니다.`);return v};
+const within=(S,k,v)=>{const a=S.range[k];if(!(v>=a[0]&&v<=a[1]))fail(`${RNG[k][0]}: 정해 둔 범위 ${a[0].toLocaleString()}~${a[1].toLocaleString()}${RNG[k][1]} 안에서만 저장할 수 있습니다. 범위는 '플랜 설정 → 자세히 → 최저·최고 설정'에서 바꿉니다.`);return v};
 function setRange(S,k,lo,hi){
  const g=RNG[k]||fail('없는 항목입니다.');if(![lo,hi].every(v=>typeof v==='number'&&isFinite(v)&&v>=g[2]&&v<=g[3]))fail(`${g[0]}: ${g[2].toLocaleString()}~${g[3].toLocaleString()}${g[1]} 사이로 적어 주세요.`);
  if(lo>hi)fail(`${g[0]}: 최저치가 최고치보다 클 수 없습니다.`);if(k==='n'&&!(Number.isInteger(lo)&&Number.isInteger(hi)))fail('수당 받는 인원은 정수로 적어 주세요.');
